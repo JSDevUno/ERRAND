@@ -102,7 +102,6 @@ appId: io.github.jsdevuno.lakad
     timeout: 20000
 - takeScreenshot: 13-replan
 - back
-- back
 - tapOn: 'Nandito na'
 - tapOn: 'Tapos na'
 - tapOn: 'Nandito na'
