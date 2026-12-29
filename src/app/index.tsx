@@ -96,6 +96,14 @@ export default function Home() {
           </Pressable>
         </View>
         <ScrollView contentContainerStyle={styles.signs}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={text.explore.button}
+            onPress={() => router.push('/explore/new')}
+            style={[styles.sign, styles.explore]}
+          >
+            <Body size={17}>{text.explore.button}</Body>
+          </Pressable>
           {hasSaveProblem ? <Notice>{text.notices.save}</Notice> : null}
           {sorted.length === 0 ? (
             <View
@@ -312,6 +320,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: color.ink,
   },
+  explore: { backgroundColor: color.yellow },
   grille: {
     flexDirection: 'row',
     alignItems: 'center',

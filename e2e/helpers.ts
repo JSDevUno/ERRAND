@@ -17,7 +17,7 @@ export const test = base.extend<{ problems: string[] }>({
         }
       });
       await page.clock.install({ time: START });
-      await page.route(/openfreemap|valhalla|nominatim|githubusercontent/, (route) =>
+      await page.route(/openfreemap|valhalla|nominatim|githubusercontent|jsdelivr/, (route) =>
         route.abort(),
       );
       await use(problems);
@@ -113,4 +113,64 @@ export async function orderOf(page: Page, names: readonly string[]): Promise<str
     if (box) found.push([box.y, name]);
   }
   return found.sort((a, b) => a[0] - b[0]).map(([, name]) => name);
+}
+
+type Place = [string, string, number, number, number, string, string];
+const area = (id: string, name: string, type: string, inside: string, count: number) => [
+  id,
+  name,
+  [],
+  type,
+  inside,
+  14.1,
+  120.94,
+  count * 10,
+  count,
+];
+const beaches = Array.from({ length: 25 }, (_, i): Place => [
+  `Beach ${i + 1}`,
+  'dagat',
+  14.1,
+  120.94,
+  0,
+  '',
+  '',
+]);
+const LISTS: Record<string, { places: Place[]; near: Place[] }> = {
+  r1: {
+    places: [
+      ['People’s Park', 'parke', 14.13, 121.02, 13655, 'Mo-Su 06:00-18:00', ''],
+      ['Sky Ranch', 'saya', 14.095, 120.938, 304, '', '0461234567'],
+      ['Taal Vista', 'tanawin', 14.09, 120.93, 0, '', ''],
+      ['Maliit na Plaza', 'parke', 14.1, 120.94, 0, '', ''],
+      ['Bulalohan', 'kainan', 14.11, 120.95, 0, '', ''],
+      ...beaches,
+    ],
+    near: [],
+  },
+  r2: { places: [['Talon', 'kalikasan', 14.1, 120.94, 0, '', '']], near: [] },
+  r3: { places: [], near: [['Isla', 'isla', 14.2, 120.9, 5, '', '']] },
+};
+
+/** Small lists of places, in the shape GitHub publishes them. Returns what was asked for. */
+export async function serveLists(page: Page): Promise<string[]> {
+  const asked: string[] = [];
+  await page.route(/jsdelivr/, async (route) => {
+    const name = new URL(route.request().url()).pathname.split('/').pop()!.replace('.json', '');
+    asked.push(name);
+    const index = {
+      updated: '2027-01-02',
+      source: 'test',
+      areas: [
+        area('r1', 'Tagaytay', 'town', 'Cavite', 30),
+        area('r2', 'San Jose', 'town', 'Batangas', 1),
+        area('r3', 'San Jose', 'town', 'Romblon', 0),
+      ],
+    };
+    await route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: { format: 1, ...(name === 'index' ? index : LISTS[name]) },
+    });
+  });
+  return asked;
 }

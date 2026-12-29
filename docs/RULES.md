@@ -21,16 +21,21 @@ broken file keeps its old copy.
 |---|---|
 | `planning` | Usual leaving and return times, buffer before appointments, last ride home |
 | `travel` | Speeds, waiting, fares, gas, parking, rush hour. All estimates |
+| `explore` | Words for looking around, what people can like, which map categories count, and what is left out |
 | `vehicle` | Expressway limit, engine choices, number coding |
 | `holidays` | Fixed dates, yearly dates, dates counted from Easter |
 | `examples` | Sample sentences that show the AI how to answer |
 | `items` | IDs and papers, and which stop gives each one |
 | `meals` | Mealtimes |
-| `kinds` | Kinds of stops: words, usual minutes, hours, what they need and give |
+| `kinds` | Kinds of stops: words, usual minutes, hours, what they need and give. Offices also have `services`: purpose, checklist, booking link, official source, and the day it was checked |
 | `branches`, `areas` | Starter places, approximate |
 
 - Times are 24-hour, like `"08:30"`.
 - `words` are plain words. `*` means any one word, as in `"kay *"`.
+- In `explore`, `presets` and `ifKnown` are category names from OpenStreetMap's
+  [tag list](https://github.com/openstreetmap/id-tagging-schema). `ifKnown` ones are listed
+  only when they have a Wikipedia page. A change there makes GitHub build new lists.
+- Office details older than `recheckAfterDays` are shown as old.
 - `cost` may be left out when it is not known. The app then says so.
 - The kind `other` must stay.
 
@@ -45,6 +50,7 @@ broken file keeps its old copy.
 
 - Add the holidays from the new proclamation.
 - Check the coding rules and the expressway limit.
+- Check every office checklist against its official site and update `checkedOn`.
 
 ## Still in the code, on purpose
 

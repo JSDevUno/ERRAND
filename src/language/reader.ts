@@ -112,7 +112,14 @@ interface Vocabulary {
   meals: { name: string; pattern: RegExp }[];
   items: { id: string; pattern: string }[];
   services: { kind: string; id: string; pattern: RegExp }[];
+  /** Words for looking around, followed by the name of an area. */
+  explore: RegExp;
+  interests: { id: string; pattern: RegExp }[];
 }
+
+/** Up to five words, ending before a word that starts something else. */
+const NOT_A_NAME = String.raw`sa|ng|nang|at|and|para|for|with|kasama|muna|tapos|then|saka|gusto|yung|may|lang|po|mga`;
+const AREA_NAME = String.raw`(?!(?:${NOT_A_NAME})(?!\w))[a-z0-9][\w'.-]*(?: (?!(?:${NOT_A_NAME})(?!\w))[\w'.-]+){0,4}`;
 
 const vocabularies = new WeakMap<BaseRules, Vocabulary>();
 
@@ -143,6 +150,13 @@ function vocabularyOf(rules: BaseRules): Vocabulary {
         pattern: new RegExp(word(anyOf(words))),
       })),
     ),
+    explore: new RegExp(
+      String.raw`${word(anyOf(rules.explore.words))}(?:[ ·]+(?:kami|tayo|ako|lang|muna|naman|ulit|ng|sa|in|of|to|at|around|near))*[ ·]+(?<name>${AREA_NAME})`,
+    ),
+    interests: rules.explore.interests.map(({ id, words }) => ({
+      id,
+      pattern: new RegExp(word(anyOf(words)), 'g'),
+    })),
   };
   vocabularies.set(rules, made);
   return made;
@@ -184,6 +198,44 @@ function titleOf(kindId: string, words: string, rules: BaseRules, { meals }: Voc
 const DESTINATION = new RegExp(
   String.raw`(?<!\w)(?:p?u?punta|pupuntahan|dadaan|daan|bibisita|bisita|go|visit|stop by|drop by)(?:ng| muna| din| rin| ako| kami| tayo| ulit)*(?: sa| kay| kina| to| ni)? (?<name>[a-z0-9][\w'&.-]*(?: (?!sa |ng |nang |at |para |muna|din|rin|mga |tapos)[\w'&.-]+){0,3})`,
 );
+
+/** Reads "gala sa Batangas". The rest of the sentence can say what the user likes. */
+function readArea(text: string, vocabulary: Vocabulary) {
+  const match = vocabulary.explore.exec(text);
+  const full = match?.groups?.name;
+  if (!match || !full) return null;
+  // Speech has no commas, so what the user likes can follow the name right away.
+  const likes = vocabulary.interests
+    .flatMap(({ pattern }) => allMatches(pattern, full).map((like) => like.index))
+    .filter((index) => index > 0);
+  const name = full.slice(0, Math.min(full.length, ...likes)).trim();
+  // "Gala sa mall" is an ordinary stop.
+  const isStop = findKinds(name, vocabulary).some(({ from, to }) => to - from === name.length);
+  if (isStop) return null;
+  const length = match[0].length - full.length + name.length;
+  return { place: titleCase(name), text: blank(text, match.index, length) };
+}
+
+const FILLER = new RegExp(
+  word(
+    'at|and|mga|ng|sa|yung|ang|saka|lang|po|with|may|gusto|ko|namin|natin|sana|some|puro|tsaka|or|o',
+  ),
+  'g',
+);
+
+/** What the user likes, when the words say nothing else. */
+function likesIn(text: string, { interests }: Vocabulary): string[] | null {
+  const liked: string[] = [];
+  let rest = text;
+  for (const { id, pattern } of interests) {
+    const matches = allMatches(pattern, rest);
+    if (matches.length === 0) continue;
+    liked.push(id);
+    for (const match of matches) rest = blank(rest, match.index, match[0].length);
+  }
+  const isOnlyLikes = !/[a-z0-9]/.test(rest.replace(FILLER, ' '));
+  return liked.length > 0 && isOnlyLikes ? liked : null;
+}
 
 export function readErrands(input: string, rules: BaseRules): Errands {
   const vocabulary = vocabularyOf(rules);
@@ -229,6 +281,10 @@ export function readErrands(input: string, rules: BaseRules): Errands {
     take(new RegExp(String.raw`(?<!\w)(?:(?:sa|this|next|on) )?(?:${names})(?!\w)`)),
   );
 
+  const area = readArea(text, vocabulary);
+  if (area) text = area.text;
+  const liked = new Set<string>();
+
   const clauses = text
     .replace(new RegExp(`(${OPTIONAL}),`, 'g'), '$1 ')
     .split(/[.,;\n]| (?:tapos|then|saka|pagkatapos|after(?: that)?|bago|and|pati) | at (?!\d|alas)/)
@@ -257,6 +313,12 @@ export function readErrands(input: string, rules: BaseRules): Errands {
       if (at === null) continue;
       times.push({ at, from: match.index });
       clause = blank(clause, match.index, match[0].length);
+    }
+
+    const likes = area && times.length === 0 ? likesIn(clause, vocabulary) : null;
+    if (likes) {
+      likes.forEach((like) => liked.add(like));
+      continue;
     }
 
     const found: { kind: string; title: string | null; from: number }[] = findKinds(
@@ -305,6 +367,7 @@ export function readErrands(input: string, rules: BaseRules): Errands {
       ? Math.min(1_000_000, Number(budgetMatch.groups.amount.replace(/,/g, '')))
       : null,
     ride: ride ?? null,
+    explore: area ? { place: area.place, interests: [...liked] } : null,
   });
 }
 

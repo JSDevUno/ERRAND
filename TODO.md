@@ -1,6 +1,6 @@
 # TODO and handover
 
-Last updated: 29 December 2026. Start here on a new laptop.
+Last updated: 30 December 2026. Start here on a new laptop.
 
 ## Set up on a new laptop
 
@@ -47,7 +47,7 @@ if the step "Build the APK" is green.
 - [x] A\* planner: hours, budget, items, vehicle rules, coding, holidays, commuting,
       Plan B, best day, and ways to make a trip fit
 - [x] A\* compared with every possible order on 3,000 random trips
-- [x] Taglish reader, tested on 51 sentences
+- [x] Taglish reader, tested on over 100 sentences
 - [x] Saved trips, items, settings, and learned times (SQLite)
 - [x] All app screens, in Filipino and English
 - [x] Finish, repeat, stop halfway, and continue after closing the app
@@ -60,7 +60,9 @@ if the step "Build the APK" is green.
 - [x] Edit what a stop needs and gives, add your own kinds of stops, correct fares
 - [x] Learns real durations and travel pace from finished trips
 - [x] Late trips, trips past midnight, undo, two trips at once, failed saving
-- [x] 309 unit tests, 22 browser journeys, every screen at 6 sizes in 2 languages, and random users that tap anything
+- [x] Offices: asks the purpose and the appointment, shows the checklist and official link
+- [x] Explore: any area in the Philippines, with places to visit from OpenStreetMap
+- [x] 390 unit tests, 29 browser journeys, every screen at 6 sizes in 2 languages, and random users that tap anything
 - [x] Android APK built by GitHub, with a short test on an emulator
 
 ## Written, but not tested for real
@@ -83,8 +85,9 @@ if the step "Build the APK" is green.
 6. [ ] Ask 5 people to finish a real errand with it, and fix what confuses them.
 7. [ ] Before the Play Store: make a private signing key, never commit it, and
        write a privacy policy.
-8. [ ] Before many users: the map, search, and road servers are free shared ones.
-       Host them or pay for them.
+8. [ ] Before many users: the map, place search, and road servers are free shared ones.
+       Host them or pay for them. Explore already works for any number of users.
+9. [ ] Weather, and better commute fares (transfers, trains, discounts).
 
 ## Where things are
 

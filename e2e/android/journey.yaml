@@ -112,3 +112,22 @@ appId: io.github.jsdevuno.lakad
 - takeScreenshot: 14-done
 - tapOn: 'Balik sa simula'
 - assertVisible: 'Saan tayo\?'
+
+# Finds a real place online, picks one sight, and puts it in a trip.
+- tapOn: 'Gumala.*'
+- tapOn: 'Saan mo gustong gumala\?'
+- inputText: 'Tagaytay'
+- hideKeyboard
+- tapOn: 'Hanapin'
+- extendedWaitUntil:
+    visible: 'Mula sa OpenStreetMap.*|.*Mula sa OpenStreetMap.*'
+    timeout: 60000
+- takeScreenshot: 15-explore
+- scrollUntilVisible:
+    element: 'Isama'
+- tapOn:
+    text: 'Isama'
+    index: 0
+- tapOn: 'Idagdag ang 1 lugar'
+- assertVisible: 'Buuin ang lakad'
+- takeScreenshot: 16-explore-trip

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "revision": 3,
+  "revision": 4,
   "updated": "2026-12-30",
   "planning": {
     "departAt": "08:00",
@@ -12,6 +12,323 @@
     "comeBackAfter": 60,
     "remindBefore": 30,
     "recheckAfterDays": 180
+  },
+  "explore": {
+    "words": [
+      "gala",
+      "gagala",
+      "gumala",
+      "mag gala",
+      "galaan",
+      "magagalaan",
+      "pasyal",
+      "papasyal",
+      "mamasyal",
+      "mag pasyal",
+      "pasyalan",
+      "mapapasyalan",
+      "explore",
+      "tour",
+      "mag tour",
+      "road trip",
+      "outing",
+      "mag outing",
+      "bakasyon",
+      "mag bakasyon",
+      "places to visit",
+      "things to do",
+      "tourist spots"
+    ],
+    "areaWords": [
+      "city of",
+      "city",
+      "province of",
+      "province",
+      "municipality of",
+      "lungsod ng",
+      "lungsod",
+      "bayan ng",
+      "probinsya ng",
+      "probinsya",
+      "lalawigan ng",
+      "isla ng",
+      "island"
+    ],
+    "refreshDays": 7,
+    "nearKm": 15,
+    "spotKm": 3,
+    "few": 5,
+    "most": 60,
+    "biggestKm": 12,
+    "knownFrom": 500,
+    "volcanoKm": 4,
+    "never": ["natural/volcano", "historic/memorial/plaque"],
+    "notForVisitors": [
+      "private",
+      "convent",
+      "seminary",
+      "novitiate",
+      "formation",
+      "congregation",
+      "sisters",
+      "residence",
+      "retreat house",
+      "staff house",
+      "subdivision",
+      "homeowners",
+      "clubhouse",
+      "village",
+      "villas",
+      "phase",
+      "estates",
+      "for sale"
+    ],
+    "interests": [
+      {
+        "id": "kainan",
+        "name": {
+          "fil": "Kainan",
+          "en": "Food"
+        },
+        "words": [
+          "kain",
+          "kakain",
+          "kumain",
+          "kainan",
+          "pagkain",
+          "food",
+          "food trip",
+          "restaurant",
+          "resto",
+          "karinderya"
+        ],
+        "kind": "meal",
+        "presets": ["amenity/restaurant", "amenity/food_court"],
+        "ifKnown": [],
+        "isUsual": false
+      },
+      {
+        "id": "kapehan",
+        "name": {
+          "fil": "Kapehan",
+          "en": "Cafés"
+        },
+        "words": ["kape", "mag kape", "kapehan", "coffee", "coffee shop", "cafe", "milk tea"],
+        "kind": "coffee",
+        "presets": ["amenity/cafe"],
+        "ifKnown": [],
+        "isUsual": false
+      },
+      {
+        "id": "tanawin",
+        "name": {
+          "fil": "Tanawin",
+          "en": "Views"
+        },
+        "words": ["tanawin", "view", "views", "view deck", "viewpoint", "overlooking"],
+        "kind": "sights",
+        "minutes": 45,
+        "presets": ["tourism/viewpoint"],
+        "ifKnown": [],
+        "isUsual": true
+      },
+      {
+        "id": "dagat",
+        "name": {
+          "fil": "Beach",
+          "en": "Beaches"
+        },
+        "words": [
+          "beach",
+          "beaches",
+          "dagat",
+          "swimming",
+          "mag swimming",
+          "maligo",
+          "langoy",
+          "resort"
+        ],
+        "kind": "sights",
+        "minutes": 180,
+        "presets": ["natural/beach", "leisure/beach_resort"],
+        "ifKnown": [],
+        "isUsual": true
+      },
+      {
+        "id": "isla",
+        "name": {
+          "fil": "Isla",
+          "en": "Islands"
+        },
+        "words": ["isla", "island", "islands", "island hopping"],
+        "kind": "sights",
+        "minutes": 180,
+        "presets": [],
+        "ifKnown": ["place/island", "place/islet"],
+        "isUsual": true
+      },
+      {
+        "id": "saya",
+        "name": {
+          "fil": "Saya at hayop",
+          "en": "Fun and animals"
+        },
+        "words": ["theme park", "amusement park", "rides", "zoo", "aquarium", "water park"],
+        "kind": "sights",
+        "minutes": 150,
+        "presets": ["tourism/theme_park", "tourism/zoo", "tourism/aquarium", "leisure/water_park"],
+        "ifKnown": [],
+        "isUsual": true
+      },
+      {
+        "id": "kalikasan",
+        "name": {
+          "fil": "Kalikasan",
+          "en": "Nature"
+        },
+        "words": [
+          "kalikasan",
+          "nature",
+          "falls",
+          "waterfalls",
+          "talon",
+          "kuweba",
+          "cave",
+          "caves",
+          "hot spring",
+          "hot springs",
+          "botanical garden"
+        ],
+        "kind": "sights",
+        "minutes": 90,
+        "presets": [
+          "waterway/waterfall",
+          "natural/cave_entrance",
+          "natural/hot_spring",
+          "leisure/nature_reserve",
+          "leisure/garden/botanical"
+        ],
+        "ifKnown": ["natural/water/lake"],
+        "isUsual": true
+      },
+      {
+        "id": "akyat",
+        "name": {
+          "fil": "Akyat bundok",
+          "en": "Hiking"
+        },
+        "words": [
+          "akyat",
+          "akyat bundok",
+          "umakyat",
+          "bundok",
+          "hike",
+          "hiking",
+          "mag hike",
+          "trek",
+          "trekking",
+          "mountain"
+        ],
+        "kind": "sights",
+        "minutes": 240,
+        "presets": [],
+        "ifKnown": ["natural/peak"],
+        "isUsual": true
+      },
+      {
+        "id": "simbahan",
+        "name": {
+          "fil": "Simbahan",
+          "en": "Churches"
+        },
+        "words": ["simbahan", "church", "churches", "bisita iglesia", "visita iglesia", "temple"],
+        "kind": "church",
+        "minutes": 40,
+        "presets": [],
+        "ifKnown": ["amenity/place_of_worship"],
+        "isUsual": true
+      },
+      {
+        "id": "pamimili",
+        "name": {
+          "fil": "Pamimili",
+          "en": "Shopping"
+        },
+        "words": [
+          "shopping",
+          "mag shopping",
+          "mamili",
+          "pamimili",
+          "pasalubong",
+          "mall",
+          "palengke",
+          "market"
+        ],
+        "kind": "mall",
+        "presets": ["shop/mall", "amenity/marketplace"],
+        "ifKnown": [],
+        "isUsual": false
+      },
+      {
+        "id": "parke",
+        "name": {
+          "fil": "Parke",
+          "en": "Parks"
+        },
+        "words": ["parke", "park", "parks", "plaza", "garden", "picnic", "mag picnic"],
+        "kind": "park",
+        "presets": ["leisure/park", "leisure/garden", "tourism/picnic_site"],
+        "ifKnown": [],
+        "isUsual": false
+      },
+      {
+        "id": "kasaysayan",
+        "name": {
+          "fil": "Kasaysayan at sining",
+          "en": "History and art"
+        },
+        "words": [
+          "museum",
+          "museums",
+          "museo",
+          "kasaysayan",
+          "history",
+          "historical",
+          "heritage",
+          "sining",
+          "art",
+          "gallery"
+        ],
+        "kind": "sights",
+        "minutes": 75,
+        "presets": [
+          "tourism/museum",
+          "tourism/gallery",
+          "historic/monument",
+          "historic/castle",
+          "historic/fort",
+          "historic/ruins",
+          "historic/archaeological_site",
+          "historic/city_gate",
+          "man_made/lighthouse"
+        ],
+        "ifKnown": ["historic", "tourism/artwork"],
+        "isUsual": true
+      },
+      {
+        "id": "pasyalan",
+        "name": {
+          "fil": "Ibang pasyalan",
+          "en": "Other sights"
+        },
+        "words": ["pasyalan", "sights", "attraction", "attractions", "tourist spot"],
+        "kind": "sights",
+        "minutes": 60,
+        "presets": ["tourism/attraction"],
+        "ifKnown": [],
+        "isUsual": true
+      }
+    ]
   },
   "travel": {
     "note": "Pamasahe: modern jeep ayon sa LTFRB mula Setyembre 28, 2026. Toll: karaniwan ng NLEX at SLEX, mas mahal ang Skyway. Tantiya ang bilis, gas at parking.",

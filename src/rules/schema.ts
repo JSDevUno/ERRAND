@@ -83,7 +83,11 @@ const weeklyHours = z
   );
 
 /** Opened in the browser, so only secure addresses are allowed. */
-const link = z.url({ protocol: /^https$/ }).max(300);
+const link = z
+  .string()
+  .max(300)
+  // Checked as text, because `z.url` needs the browser's URL reader, which phones may lack.
+  .regex(/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i, 'Must be a secure web address');
 
 /** One thing people do at an office, with what its official site asks for. */
 const serviceSchema = z.object({
@@ -136,6 +140,18 @@ const itemSchema = z.object({
   from: id.optional(),
 });
 
+/** Something people go somewhere for, and which map categories count as it. */
+const interestSchema = z.object({
+  id,
+  name: bothNames,
+  words,
+  /** Kind of stop a chosen place becomes. */
+  kind: id,
+  minutes: z.number().int().min(1).max(720).optional(),
+  /** Shown without being asked for. Others show only when well known. */
+  isUsual: z.boolean(),
+});
+
 export const rulesSchema = z
   .object({
     format: z.literal(1),
@@ -154,6 +170,17 @@ export const rulesSchema = z
       remindBefore: z.number().int().min(0).max(240),
       /** Office details older than this are shown as old. */
       recheckAfterDays: z.number().int().min(7).max(1000),
+    }),
+    /** The weekly list of places also reads this part. See docs/RULES.md. */
+    explore: z.object({
+      /** Words that mean the user wants to look around. */
+      words,
+      /** Left out when comparing names, so "Vigan City" finds "Vigan". */
+      areaWords: words,
+      refreshDays: z.number().int().min(1).max(365),
+      /** With fewer places than this, the app also offers Google Maps. */
+      few: z.number().int().min(0).max(100),
+      interests: z.array(interestSchema).min(1).max(30),
     }),
     travel: travelSchema,
     vehicle: z.object({
@@ -216,6 +243,9 @@ export const rulesSchema = z
       if (item.from && !source?.gives.includes(item.id))
         fail(`${item.from} does not give ${item.id}`);
     }
+    for (const interest of rules.explore.interests) {
+      if (!kinds.has(interest.kind)) fail(`${interest.id} has an unknown kind`);
+    }
     for (const branch of rules.branches) {
       if (!kinds.has(branch.kind)) fail(`${branch.name} has an unknown kind`);
     }
@@ -232,6 +262,7 @@ export type Kind = BaseRules['kinds'][number] & {
   /** True when the user taught their own values, which then win over a service. */
   isMine?: boolean;
 };
+export type Interest = BaseRules['explore']['interests'][number];
 export type RuleItem = BaseRules['items'][number];
 export type Travel = BaseRules['travel'];
 export type RideType = 'commute' | 'motor' | 'car';

@@ -6,8 +6,11 @@ Home -> Say or type -> Build -> Ticket -> Before leaving -> On the trip -> Home
 
 | From | Goes to |
 |---|---|
-| Home | Say or type, Build by hand, My ride, What I have, Settings, or a saved trip |
-| Build | A stop, My ride, Best day, Ticket |
+| Home | Say or type, Explore, Build by hand, My ride, What I have, Settings, or a saved trip |
+| Say or type | Build, or Explore when the words name a place to look around |
+| Explore | Build, with the chosen places added |
+| Build | A stop, Explore, My ride, Best day, Office questions, Ticket |
+| Office questions | Ticket. Shown only when an office's purpose or appointment is unknown |
 | A stop | What it needs, what it gives, Place |
 | Settings | Values and rules |
 | Ticket | Map, Why this order, Does not fit, Before leaving |

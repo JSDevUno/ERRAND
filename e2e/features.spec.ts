@@ -46,8 +46,8 @@ test('knows holidays and weekends when choosing a day', async ({ page }) => {
 
 test('uses road times and real hours when online', async ({ page }) => {
   let roadCalls = 0;
-  await page.unroute(/openfreemap|valhalla|nominatim|githubusercontent/);
-  await page.route(/openfreemap|githubusercontent/, (route) => route.abort());
+  await page.unroute(/openfreemap|valhalla|nominatim|githubusercontent|jsdelivr/);
+  await page.route(/openfreemap|githubusercontent|jsdelivr/, (route) => route.abort());
   await page.route(/valhalla/, async (route) => {
     roadCalls += 1;
     const { sources } = route.request().postDataJSON() as { sources: unknown[] };

@@ -2,11 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { Errands } from '@/language/errands';
 import { useItemName, useText, useTrip, openFromHome } from '@/state/hooks';
-import { todayDate, tripDefaults, useApp } from '@/state/store';
+import { emptyTrip, todayDate, useApp } from '@/state/store';
 import type { Trip } from '@/trip/model';
-import { createTrip, needsPlace, officeQuestions } from '@/trip/trip';
+import { needsPlace, officeQuestions } from '@/trip/trip';
 import {
   Body,
   AmountField,
@@ -24,17 +23,6 @@ import {
 import { longDay, rideName } from '@/ui/format';
 import { color } from '@/ui/theme';
 
-const NOTHING: Errands = {
-  errands: [],
-  has: [],
-  dayOffset: null,
-  weekday: null,
-  departAt: null,
-  returnBy: null,
-  budget: null,
-  ride: null,
-};
-
 export default function BuildRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return id === 'new' ? <NewTrip /> : <Build />;
@@ -42,17 +30,12 @@ export default function BuildRoute() {
 
 /** Makes an empty trip, then opens it, so every change is saved as it happens. */
 function NewTrip() {
-  const saveTrip = useApp((state) => state.saveTrip);
   const isMade = useRef(false);
   useEffect(() => {
     if (isMade.current) return;
     isMade.current = true;
-    // Reuse one that was opened and left empty, so they do not pile up.
-    const empty = useApp.getState().trips.find((other) => other.stops.length === 0);
-    const trip = { ...createTrip(NOTHING, tripDefaults()), ...(empty ? { id: empty.id } : {}) };
-    saveTrip(trip);
-    router.replace(`/build/${trip.id}`);
-  }, [saveTrip]);
+    router.replace(`/build/${emptyTrip().id}`);
+  }, []);
   return null;
 }
 
@@ -193,6 +176,11 @@ function Build() {
       })}
       <Row>
         <Button label={text.build.add} onPress={() => router.push(`/add/${trip.id}`)} />
+        <Button
+          label={text.explore.title}
+          tint={color.green}
+          onPress={() => router.push(`/explore/${trip.id}`)}
+        />
         <Button label={text.build.delete} onPress={confirm.ask} size={15} />
       </Row>
       {confirm.dialog}

@@ -10,7 +10,6 @@ import {
   type MyKind,
   NO_VALUES,
   paceFrom,
-  parseRules,
   termsOf,
   parseRules,
 } from '../rules';
@@ -104,6 +103,7 @@ describe('no facts in the code', () => {
     ...json.items.map((item) => item.id),
     ...json.branches.map((branch) => branch.name),
     ...json.areas.map((area) => area.name),
+    ...json.explore.interests.map((interest) => interest.id),
     ...json.holidays.list.map((holiday) => holiday.name),
     ...json.meals.flatMap((meal) => [meal.name.fil, meal.name.en]),
   ];

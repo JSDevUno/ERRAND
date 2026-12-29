@@ -26,9 +26,28 @@ export const errandsSchema = z.object({
   returnBy: minute.nullable(),
   budget: z.number().min(0).max(1_000_000).nullable(),
   ride: z.enum(['commute', 'motor', 'car']).nullable(),
+  /** Somewhere to look around, and what the user likes there. */
+  explore: z
+    .object({
+      place: z.string().trim().min(1).max(60),
+      interests: z.array(z.string().max(64)).max(30),
+    })
+    .nullable()
+    .default(null),
 });
 
 export type Errands = z.infer<typeof errandsSchema>;
+export const NO_ERRANDS: Errands = {
+  errands: [],
+  has: [],
+  dayOffset: null,
+  weekday: null,
+  departAt: null,
+  returnBy: null,
+  budget: null,
+  ride: null,
+  explore: null,
+};
 export type Errand = Errands['errands'][number];
 export type CompleteErrand = Errand & { neededBy: string | null };
 

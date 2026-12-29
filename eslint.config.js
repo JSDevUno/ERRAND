@@ -20,6 +20,8 @@ module.exports = defineConfig([
       'no-console': ['error', { allow: ['error'] }],
     },
   },
+  // These run on GitHub and print their progress.
+  { files: ['tools/**'], rules: { 'no-console': 'off' } },
   {
     files: ['src/**'],
     ignores: ['**/__tests__/**'],
