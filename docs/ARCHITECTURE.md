@@ -1,60 +1,73 @@
 # Architecture
 
-Planned choices. Nothing here is built yet.
+## Parts
 
-## Stack
+| Folder | What it does | Depends on the phone? |
+|---|---|---|
+| `src/engine` | A\*, travel estimates, vehicle rules, holidays, Plan B, best day | No |
+| `src/language` | Reads Taglish, checks AI answers | No |
+| `src/trip` | Trip data and what can happen to it | No |
+| `src/data` | SQLite tables and saving | Only `openDatabase.ts` |
+| `src/services` | AI, voice, location, reminders, road times, place search, sharing | Yes |
+| `src/state` | App state shared by screens | Yes |
+| `src/app` | One file per screen (Expo Router) | Yes |
 
-| Part | Choice |
-|---|---|
-| App | React Native + Expo, TypeScript, Android first |
-| Planner | Our own A\*, plain TypeScript with no phone code, so it can be tested alone |
-| Storage | SQLite on the phone (`expo-sqlite`) |
-| Map | MapLibre React Native with OpenStreetMap-based tiles |
-| Directions | Google Maps opened by link, so no API key |
-| Travel times | Valhalla on the phone; straight-line estimate until Phase 4 |
-| AI | Gemma 4 E2B on the phone, optional, about 1 GB |
+The parts that decide things have no phone code, so they are tested alone.
 
-## A\* model
+## A\*
 
-- **State:** stops finished, items held, place, time, money spent.
-- **Move:** go to a stop that is open on arrival, affordable, and whose needed items are held.
-- **g:** time used so far.
-- **h:** a lower bound on the time left. It must never be higher than the real time, or the result may not be the best one.
-- **Plan B:** run again with the riskiest stop failed.
-- **Best day:** run once for each upcoming day.
-- **Does not fit:** say what to drop or change.
+- **State:** stops finished and current place. Items held follow from the stops finished.
+- **g:** the clock. **h:** time for the work still required, or the last fixed
+  appointment, whichever is later. It never overestimates, so the first
+  finished plan is the best one.
+- **Best** means: all required stops, then the most optional stops, then the
+  earliest time home. Optional stops may not leave less than 20 minutes before an
+  appointment. Equal plans are settled by the most room before appointments.
+- Leaving earlier never arrives later, even with rush hour and coding. The search
+  relies on this, and a test checks it minute by minute.
+
+## Online first
+
+| Needs internet | Source | Without it |
+|---|---|---|
+| Driving times | Valhalla by FOSSGIS | Estimate, labelled |
+| Places, hours, phone | OpenStreetMap Nominatim | Usual hours, labelled |
+| Map | OpenFreeMap | A notice; the plan still works |
+| Actual jeep, bus, train, live traffic | Google Maps, by link | Estimate, labelled |
+| AI model | Hugging Face, once | Quick reader |
+
+All are free and need no key. They are shared public servers with fair-use rules
+and no guarantee. Before many people use the app, host these or pay for them.
+
+No free source says whether an office is offline right now. The app says to call
+or check first, and Plan B covers the rest.
+
+## AI
+
+Qwen3 1.7B, 4-bit, about 1.1 GB, Apache 2.0, run on the phone by llama.cpp. It
+lists stops and rewrites explanations. It never decides the plan. Its answers
+must match a fixed shape, and explanations with a number that is not in the
+facts are rejected.
 
 ## Vehicle rules
 
-- Motorcycles need at least 400 cc, as written on the OR/CR, to use expressways.
-- Motorcycles are exempt from MMDA number coding. City rules can differ; Makati sources conflict, so the app says to check first.
-- Rules change. Store them as data with a source and a last-checked date.
+- Motorcycles need 400 cc on the OR/CR for expressways.
+- Number coding applies to cars on ordinary weekdays, 7 to 10 AM and 5 to 8 PM.
+  City rules such as Makati's are not included.
 
-## Commuting
+## Privacy and safety
 
-A\* stays the same. Only the travel between stops changes. Each trip has:
+- Trips are saved only on the phone. No login, no tracking, no backup to the cloud.
+- Road times and place search send stop locations to the servers above. Road
+  times can be turned off.
+- Shared links hide the starting place unless the user adds it, and never include
+  the engine size or plate digit. Links from others are checked before use.
 
-- **Time:** walk to the ride + wait + ride + walk to the stop.
-- **Cost:** total fare. No gas, parking, toll or coding.
-- **Limit:** the last trip home. A plan that misses it is not valid.
+## Known limits
 
-**First version:** time and fare are estimates, always labelled "tantiya", and
-Google Maps opens in transit mode for the actual ride.
-
-**Later:** exact rides inside the app, only where we find free route data that
-is current and that we are allowed to use. This has not been checked yet.
-
-The routes, fares and times on the design screens are samples, not checked data.
-
-## Input
-
-Typing and voice are equal. Both give the AI the same text. The user confirms
-the list of stops before A\* runs. Tapping works without the AI.
-
-## Known risks
-
-1. Opening hours, fees and requirements have no single reliable free source. Start with places checked by hand and show the last-checked date.
-2. The AI may be too slow or too large for cheap phones. Test in Phase 2.
-3. The 3D map may lag on older phones. Fall back to 2D.
-4. Google Maps may route small motorcycles onto expressways. Warn the user, and test it.
-5. Jeepney routes, waiting times and last trips are poorly recorded. Label estimates clearly and never show them as exact.
+- Travel times, fares, and starter places are estimates.
+- Holidays are complete for 2026 and 2027, except Eid and local holidays.
+- Release builds are signed with a test key. Make a private key before
+  publishing to the Play Store.
+- `npm audit` lists issues in build tools and in an SVG stylesheet reader the app
+  does not use. The suggested fixes would install old versions.

@@ -1,32 +1,70 @@
 {
   "expo": {
-    "name": "scaffold",
-    "slug": "scaffold",
+    "name": "Lakad",
+    "slug": "lakad",
     "version": "1.0.0",
+    "scheme": "lakad",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "platforms": ["android", "ios", "web"],
+    "android": {
+      "package": "io.github.jsdevuno.lakad",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#FFD400",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "RECORD_AUDIO",
+        "POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
     "ios": {
+      "bundleIdentifier": "io.github.jsdevuno.lakad",
       "supportsTablet": true
     },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
-    },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/icon.png"
     },
     "plugins": [
-      "expo-router",
+      ["expo-router", { "asyncRoutes": false }],
       "expo-sqlite",
       "expo-font",
-      "expo-splash-screen",
-      "expo-build-properties"
-    ]
+      [
+        "expo-splash-screen",
+        { "image": "./assets/adaptive-icon.png", "imageWidth": 220, "backgroundColor": "#FFD400" }
+      ],
+      [
+        "expo-location",
+        { "locationWhenInUsePermission": "Ginagamit para malaman kung saan ka aalis." }
+      ],
+      ["expo-notifications", { "color": "#D91E18" }],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Ginagamit para marinig kung saan ka pupunta.",
+          "speechRecognitionPermission": "Ginagamit para isulat ang sinabi mo.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.as"
+          ]
+        }
+      ],
+      "@maplibre/maplibre-react-native",
+      ["llama.rn", { "enableOpenCLAndHexagon": false }],
+      ["expo-build-properties", { "android": { "minSdkVersion": 26 } }]
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
   }
 }

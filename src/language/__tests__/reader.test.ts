@@ -5,7 +5,10 @@ const h = (hour: number, minute = 0): number => hour * 60 + minute;
 
 /** [sentence, errands as kind, kind@minute, or kind? when optional] */
 const SENTENCES: readonly [string, readonly string[]][] = [
-  ['Kukuha ako ng passport, 2 PM ang appointment ko sa DFA. Dadaan din ako sa parcel, tapos kakain. Kung kaya, mag-grocery.', [`dfa@${h(14)}`, 'parcel', 'meal', 'grocery?']],
+  [
+    'Kukuha ako ng passport, 2 PM ang appointment ko sa DFA. Dadaan din ako sa parcel, tapos kakain. Kung kaya, mag-grocery.',
+    [`dfa@${h(14)}`, 'parcel', 'meal', 'grocery?'],
+  ],
   ['Pupunta ako sa DFA ng 2pm', [`dfa@${h(14)}`]],
   ['Kailangan ko ng NBI clearance at police clearance', ['nbi', 'police']],
   ['Magbabayad ako ng Meralco tapos mag-grocery', ['bills', 'grocery']],

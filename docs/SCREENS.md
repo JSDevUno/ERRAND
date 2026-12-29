@@ -16,13 +16,14 @@ Home -> Say or type -> Build -> Ticket -> Before leaving -> On the trip -> Home
 | Problem: something is missing | What I have |
 | Problem: no ride | My ride |
 
-## Rules for the real app
+## Rules
 
 - **Commute is the default.** Setup is never forced. Ask for engine size only for
   motorcycles, and the last plate digit only for cars.
 - **Each trip has its own ride.** "Sa lakad na ito" changes one trip.
   "Palagi" changes the default.
-- **Back returns to the previous screen.** The design has fixed back links, so it
-  cannot show this for screens that open from more than one place.
+- **Back returns to the previous screen.**
 - **A changed answer changes the plan.** Changing the ride, day, items or stops
-  runs A\* again. The design shows sample results only.
+  runs A\* again.
+- **A finished trip can be repeated.** A running trip can be stopped, and it
+  continues where it was if the app is closed.

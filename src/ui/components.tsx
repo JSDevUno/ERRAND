@@ -1,0 +1,458 @@
+import { type ReactNode, useState } from 'react';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  type StyleProp,
+  StyleSheet,
+  Text as NativeText,
+  type TextProps,
+  type TextStyle,
+  View,
+  type ViewStyle,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+
+import { formatMinute } from '@/engine';
+import { goBack, useText } from '@/state/hooks';
+import { color, font, space } from './theme';
+
+type LabelProps = TextProps & { size?: number; tint?: string; align?: TextStyle['textAlign'] };
+
+/** Signboard lettering. */
+export function Sign({ size = 20, tint = color.ink, align, style, ...props }: LabelProps) {
+  return (
+    <NativeText
+      maxFontSizeMultiplier={1.2}
+      {...props}
+      style={[
+        {
+          fontFamily: font.display,
+          fontSize: size,
+          lineHeight: size * 1.18,
+          color: tint,
+          textAlign: align,
+        },
+        style,
+      ]}
+    />
+  );
+}
+
+export function Body({ size = 17, tint = color.ink, align, style, ...props }: LabelProps) {
+  return (
+    <NativeText
+      maxFontSizeMultiplier={1.4}
+      {...props}
+      style={[
+        {
+          fontFamily: font.bold,
+          fontSize: size,
+          lineHeight: size * 1.35,
+          color: tint,
+          textAlign: align,
+        },
+        style,
+      ]}
+    />
+  );
+}
+
+interface ScreenProps {
+  title?: string;
+  back?: string;
+  tint: string;
+  /** White title for dark backgrounds. */
+  isDark?: boolean;
+  footer?: ReactNode;
+  right?: ReactNode;
+  children: ReactNode;
+}
+
+export function Screen({ title, tint, isDark = false, footer, right, children }: ScreenProps) {
+  const insets = useSafeAreaInsets();
+  const text = useText();
+  return (
+    <View style={[styles.screen, { backgroundColor: tint, paddingTop: insets.top }]}>
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={text.common.back}
+          onPress={goBack}
+          style={styles.back}
+        >
+          <Svg width={22} height={22} viewBox="0 0 24 24">
+            <Path d="M15 4l-8 8 8 8" fill="none" stroke={color.ink} strokeWidth={3} />
+          </Svg>
+        </Pressable>
+        <Sign
+          accessibilityRole="header"
+          size={24}
+          tint={isDark ? color.white : color.ink}
+          numberOfLines={2}
+          adjustsFontSizeToFit
+          style={styles.title}
+        >
+          {title}
+        </Sign>
+        {right}
+      </View>
+      <ScrollView
+        style={styles.fill}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        {children}
+      </ScrollView>
+      {footer ? (
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
+          {footer}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+interface ButtonProps {
+  label: string;
+  onPress: () => void;
+  tint?: string;
+  labelTint?: string;
+  grow?: number;
+  size?: number;
+  isDisabled?: boolean;
+  icon?: ReactNode;
+}
+
+export function Button({
+  label,
+  onPress,
+  tint = color.white,
+  labelTint = color.ink,
+  grow = 1,
+  size = 17,
+  isDisabled = false,
+  icon,
+}: ButtonProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled }}
+      disabled={isDisabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: tint, flexGrow: grow, opacity: isDisabled ? 0.45 : pressed ? 0.8 : 1 },
+      ]}
+    >
+      {icon}
+      <Sign size={size} tint={labelTint} align="center" numberOfLines={2} style={styles.shrink}>
+        {label}
+      </Sign>
+    </Pressable>
+  );
+}
+
+export const Row = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (
+  <View style={[styles.row, style]}>{children}</View>
+);
+
+interface CardProps {
+  tint?: string;
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  onPress?: () => void;
+  label?: string;
+  isSelected?: boolean;
+}
+
+/** Outlined box. Becomes a button when `onPress` is given. */
+export function Card({
+  tint = color.white,
+  children,
+  style,
+  onPress,
+  label,
+  isSelected,
+}: CardProps) {
+  const look = [styles.card, { backgroundColor: tint }, style];
+  if (!onPress) return <View style={look}>{children}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={isSelected === undefined ? undefined : { selected: isSelected }}
+      onPress={onPress}
+      style={({ pressed }) => [look, pressed && styles.pressed]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+interface CheckProps {
+  title: string;
+  note?: string;
+  state?: string;
+  isOn: boolean;
+  onPress: () => void;
+}
+
+export function Check({ title, note, state, isOn, onPress }: CheckProps) {
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityLabel={title}
+      accessibilityState={{ checked: isOn }}
+      aria-checked={isOn}
+      onPress={onPress}
+      style={[styles.card, styles.check, { backgroundColor: isOn ? color.green : color.white }]}
+    >
+      <View style={[styles.dot, isOn && { backgroundColor: color.ink }]} />
+      <View style={styles.fill}>
+        <Sign size={18}>{title}</Sign>
+        {note ? <Body size={15}>{note}</Body> : null}
+      </View>
+      {state ? <Body size={15}>{state}</Body> : null}
+    </Pressable>
+  );
+}
+
+interface StepperProps {
+  label: string;
+  value: string;
+  onLess: () => void;
+  onMore: () => void;
+}
+
+export function Stepper({ label, value, onLess, onMore }: StepperProps) {
+  const text = useText();
+  const side = (sign: string, name: string, onPress: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}: ${label}`}
+      onPress={onPress}
+      style={styles.step}
+    >
+      <Body size={26} tint={color.white} style={styles.stepSign}>
+        {sign}
+      </Body>
+    </Pressable>
+  );
+  return (
+    <View style={styles.fill}>
+      <Body size={16} style={styles.fieldLabel}>
+        {label}
+      </Body>
+      <View style={styles.stepper}>
+        {side('−', text.common.less, onLess)}
+        <Sign size={14} align="center" numberOfLines={2} style={styles.fill}>
+          {value}
+        </Sign>
+        {side('+', text.common.more, onMore)}
+      </View>
+    </View>
+  );
+}
+
+interface TimeStepperProps {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  step?: number;
+  min?: number;
+  max?: number;
+}
+
+export function TimeStepper({
+  label,
+  value,
+  onChange,
+  step = 15,
+  min = 0,
+  max = 1440,
+}: TimeStepperProps) {
+  const move = (by: number) => {
+    const snapped = by > 0 ? Math.floor(value / step) * step : Math.ceil(value / step) * step;
+    onChange(Math.min(max, Math.max(min, snapped + by)));
+  };
+  return (
+    <Stepper
+      label={label}
+      value={formatMinute(value, true)}
+      onLess={() => move(-step)}
+      onMore={() => move(step)}
+    />
+  );
+}
+
+/** Row of punched half circles along the edge of a ticket. */
+export function TicketEdge({ behind, isTop = false }: { behind: string; isTop?: boolean }) {
+  return (
+    <View style={[styles.edge, { alignItems: isTop ? 'flex-start' : 'flex-end' }]} aria-hidden>
+      {Array.from({ length: 18 }, (_, index) => (
+        <View
+          key={index}
+          style={{
+            width: 12,
+            height: 6,
+            backgroundColor: behind,
+            borderBottomLeftRadius: isTop ? 6 : 0,
+            borderBottomRightRadius: isTop ? 6 : 0,
+            borderTopLeftRadius: isTop ? 0 : 6,
+            borderTopRightRadius: isTop ? 0 : 6,
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+interface ConfirmProps {
+  question: string;
+  yes: string;
+  isOpen: boolean;
+  onYes: () => void;
+  onNo: () => void;
+}
+
+export function Confirm({ question, yes, isOpen, onYes, onNo }: ConfirmProps) {
+  const text = useText();
+  return (
+    <Modal visible={isOpen} transparent animationType="fade" onRequestClose={onNo}>
+      <View style={styles.shade}>
+        <View style={[styles.card, styles.dialog]} accessibilityViewIsModal>
+          <Body size={19} accessibilityRole="alert">
+            {question}
+          </Body>
+          <Row>
+            <Button label={text.common.cancel} onPress={onNo} />
+            <Button label={yes} onPress={onYes} tint={color.red} labelTint={color.white} />
+          </Row>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+/** Asks before doing something that cannot be undone. */
+export function useConfirm(question: string, yes: string, onYes: () => void) {
+  const [isOpen, setOpen] = useState(false);
+  return {
+    ask: () => setOpen(true),
+    dialog: (
+      <Confirm
+        question={question}
+        yes={yes}
+        isOpen={isOpen}
+        onNo={() => setOpen(false)}
+        onYes={() => {
+          setOpen(false);
+          onYes();
+        }}
+      />
+    ),
+  };
+}
+
+export const Notice = ({ children }: { children: ReactNode }) => (
+  <View style={[styles.card, styles.notice]} accessibilityLiveRegion="polite">
+    <Body size={16}>{children}</Body>
+  </View>
+);
+
+export function Missing() {
+  const text = useText();
+  return (
+    <Screen title="" tint={color.yellow}>
+      <Notice>{text.common.notFound}</Notice>
+    </Screen>
+  );
+}
+
+export const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  fill: { flex: 1 },
+  shrink: { flexShrink: 1 },
+  pressed: { opacity: 0.8 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: space.edge,
+    paddingBottom: 12,
+  },
+  title: { flex: 1, paddingTop: 4 },
+  back: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.white,
+    borderWidth: 3,
+    borderColor: color.ink,
+  },
+  content: { paddingHorizontal: space.edge, paddingBottom: 24, gap: space.gap, flexGrow: 1 },
+  footer: { paddingHorizontal: space.edge, paddingTop: 10, gap: space.gap },
+  row: { flexDirection: 'row', gap: space.gap },
+  button: {
+    flexBasis: 0,
+    minHeight: 60,
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+    paddingTop: 12,
+    paddingBottom: 8,
+    borderWidth: 4,
+    borderColor: color.ink,
+  },
+  card: {
+    borderWidth: 3,
+    borderColor: color.ink,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 9,
+  },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 },
+  dot: { width: 32, height: 32, borderRadius: 16, borderWidth: 4, borderColor: color.ink },
+  fieldLabel: { marginBottom: 6 },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 56,
+    borderWidth: 3,
+    borderColor: color.ink,
+    backgroundColor: color.white,
+  },
+  step: {
+    width: 44,
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.ink,
+  },
+  stepSign: { lineHeight: 34 },
+  edge: {
+    height: 8,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    backgroundColor: color.pink,
+    overflow: 'hidden',
+  },
+  shade: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(23,21,92,0.7)' },
+  dialog: { backgroundColor: color.white, gap: 16, paddingVertical: 18 },
+  notice: { backgroundColor: color.white },
+  input: {
+    minHeight: 54,
+    paddingHorizontal: 12,
+    borderWidth: 3,
+    borderColor: color.ink,
+    backgroundColor: color.white,
+    color: color.ink,
+    fontFamily: font.bold,
+    fontSize: 18,
+  },
+});

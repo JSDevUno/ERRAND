@@ -1,7 +1,8 @@
 import type { OpenHours } from '@/engine';
 
 const DAYS = ['su', 'mo', 'tu', 'we', 'th', 'fr', 'sa'];
-const RULE = /^(?:([a-z]{2}(?:-[a-z]{2})?(?:,[a-z]{2}(?:-[a-z]{2})?)*) )?(off|closed|\d{1,2}:\d{2}-\d{1,2}:\d{2}(?:,\d{1,2}:\d{2}-\d{1,2}:\d{2})*)$/;
+const RULE =
+  /^(?:([a-z]{2}(?:-[a-z]{2})?(?:,[a-z]{2}(?:-[a-z]{2})?)*) )?(off|closed|\d{1,2}:\d{2}-\d{1,2}:\d{2}(?:,\d{1,2}:\d{2}-\d{1,2}:\d{2})*)$/;
 
 function daysIn(text: string): number[] | null {
   const days: number[] = [];
@@ -29,7 +30,10 @@ function toMinute(text: string): number {
  * about, because a wrong guess is worse than none.
  */
 export function parseOpeningHours(value: string): (OpenHours | null)[] | null {
-  const text = value.trim().toLowerCase().replace(/\s*([,-])\s*/g, '$1');
+  const text = value
+    .trim()
+    .toLowerCase()
+    .replace(/\s*([,-])\s*/g, '$1');
   if (text === '24/7') return Array.from({ length: 7 }, () => ({ open: 0, close: 1440 }));
 
   const week: (OpenHours | null)[] = Array(7).fill(null);

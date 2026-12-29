@@ -33,6 +33,15 @@ describe('suggestFixes', () => {
     expect(later?.type === 'later' && later.returnBy).toBeGreaterThan(trip.returnBy);
   });
 
+  it('keeps other optional stops when making room for one', () => {
+    const trip = problem(
+      [stop('a'), stop('gym', { must: false, duration: 75 }), stop('shop', { must: false })],
+      { returnBy: hm(9, 50) },
+    );
+    const drop = suggestFixes(trip, 'shop').find((fix) => fix.type === 'drop');
+    expect(drop?.plan.visits.map((visit) => visit.stopId)).toContain('gym');
+  });
+
   it('asks for the exact extra budget', () => {
     const fixes = suggestFixes(problem([stop('fee', { cost: 900 })], { budget: 500 }));
     expect(fixes).toContainEqual(expect.objectContaining({ type: 'budget', budget: 900 }));

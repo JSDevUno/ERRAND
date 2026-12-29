@@ -3,8 +3,18 @@ export const fil = {
   days: ['Linggo', 'Lunes', 'Martes', 'Miyerkoles', 'Huwebes', 'Biyernes', 'Sabado'],
   daysShort: ['Lin', 'Lun', 'Mar', 'Miy', 'Huw', 'Biy', 'Sab'],
   months: [
-    'Enero', 'Pebrero', 'Marso', 'Abril', 'Mayo', 'Hunyo',
-    'Hulyo', 'Agosto', 'Setyembre', 'Oktubre', 'Nobyembre', 'Disyembre',
+    'Enero',
+    'Pebrero',
+    'Marso',
+    'Abril',
+    'Mayo',
+    'Hunyo',
+    'Hulyo',
+    'Agosto',
+    'Setyembre',
+    'Oktubre',
+    'Nobyembre',
+    'Disyembre',
   ],
   items: {
     'valid-id': 'Valid ID',
@@ -20,7 +30,9 @@ export const fil = {
   minutes: (n: number) => {
     const hours = Math.floor(n / 60);
     const rest = n % 60;
-    return [hours && `${hours} oras`, (rest || !hours) && `${rest} minuto`].filter(Boolean).join(' ');
+    return [hours && `${hours} oras`, (rest || !hours) && `${rest} minuto`]
+      .filter(Boolean)
+      .join(' ');
   },
   common: {
     back: 'Bumalik',
@@ -148,13 +160,22 @@ export const fil = {
     save: 'I-save',
     rules: {
       last: ['Huling biyahe', 'Uuwi ka bago magsara ang tren at bus.'],
-      guess: ['Tantiya muna', 'Tantiya ang oras at pamasahe. Nasa Google Maps ang aktuwal na sakay.'],
+      guess: [
+        'Tantiya muna',
+        'Tantiya ang oras at pamasahe. Nasa Google Maps ang aktuwal na sakay.',
+      ],
       noCoding: ['Walang coding', 'Hindi kailangan ng parking o toll.'],
       express: ['Puwede sa expressway', 'Kasama ang tantiyang toll sa gastos.'],
-      noExpress: ['Bawal sa expressway', 'Kulang sa 400 cc. Hindi ka dadaan doon, kahit mas mabilis.'],
+      noExpress: [
+        'Bawal sa expressway',
+        'Kulang sa 400 cc. Hindi ka dadaan doon, kahit mas mabilis.',
+      ],
       motorCoding: ['Coding', 'Exempt sa MMDA. Sa Makati, tingnan muna ang patakaran.'],
       parking: ['Parking', 'May dagdag na oras at bayad bawat hinto.'],
-      coding: ['Coding', '7 hanggang 10 AM at 5 hanggang 8 PM. May sariling oras ang ilang lungsod.'],
+      coding: [
+        'Coding',
+        '7 hanggang 10 AM at 5 hanggang 8 PM. May sariling oras ang ilang lungsod.',
+      ],
       askPlate: ['Dulo ng plaka', 'Ilagay para maiwasan ang coding.'],
     },
   },
@@ -194,6 +215,7 @@ export const fil = {
     impossible: 'Hindi kasya ang lakad na ito',
     seeWhy: 'Tingnan kung paano aayusin',
     wait: (time: string) => `Hintay ${time}`,
+    noPrice: (names: string) => `Hindi pa kasama ang bayad sa ${names}. Ilagay sa Baguhin.`,
     empty: 'Nasa iyo na ang lahat. Wala nang kailangang puntahan.',
   },
   why: {
@@ -204,8 +226,10 @@ export const fil = {
     tried: (n: number) => `${n} hakbang ang sinuri.`,
     byAi: 'Paliwanag ng AI',
     back: 'Balik sa ticket',
-    before: (a: string, item: string, b: string) => `Nauna ang ${a} dahil kailangan ang ${item} sa ${b}.`,
-    appointment: (a: string, time: string) => `Nakatakda ang ${a} ng ${time}, kaya doon umikot ang iba.`,
+    before: (a: string, item: string, b: string) =>
+      `Nauna ang ${a} dahil kailangan ang ${item} sa ${b}.`,
+    appointment: (a: string, time: string) =>
+      `Nakatakda ang ${a} ng ${time}, kaya doon umikot ang iba.`,
     fastest: 'Ito ang ayos na pinakamaaga kang makakauwi.',
     skipped: (a: string) => `Iniwan ang ${a} dahil hindi na kasya.`,
   },
@@ -217,7 +241,7 @@ export const fil = {
     later: (time: string) => `Uwi nang ${time}`,
     budget: (amount: string) => `Budget na ${amount}`,
     shorten: (name: string) => `Paikliin ang ${name}`,
-    laterNote: 'Kasya lahat, pero mas gagabihin ka.',
+    laterNote: 'Kasya lahat, pero mas matagal ka sa labas.',
     budgetNote: 'Kasama ang tantiyang pamasahe o gas.',
     shortenNote: (time: string) => `Gawing ${time}.`,
     dropNote: (time: string) => `Uwi mo ay ${time}.`,
@@ -232,6 +256,7 @@ export const fil = {
     changeTime: 'Palitan ang oras',
     tooMany: (max: number) => `Hanggang ${max} hinto lang bawat lakad`,
     edit: 'Baguhin ang lakad',
+    fits: 'Kasya na ang lakad mo.',
   },
   map: {
     you: 'Ikaw',
@@ -341,7 +366,8 @@ export const fil = {
   },
   problem: {
     title: 'Ano ang nangyari?',
-    intro: (name: string, time: string) => `${name}, ${time}. Pumili ng isa, aayusin agad ang natitira.`,
+    intro: (name: string, time: string) =>
+      `${name}, ${time}. Pumili ng isa, aayusin agad ang natitira.`,
     closed: 'Sarado o offline',
     closedNote: 'Ibang sangay o bumalik mamaya',
     full: 'Puno na',
@@ -397,13 +423,22 @@ export const fil = {
     voice: 'Boses sa biyahe',
     voiceNote: 'Babasahin ang susunod na hinto para hindi ka titingin sa phone.',
     roads: 'Totoong oras sa kalsada',
-    roadsNote: 'Para sa motor at kotse. Ipapadala ang lugar ng mga hinto sa libreng server ng OpenStreetMap.',
+    roadsNote:
+      'Para sa motor at kotse. Kailangan ng internet. Ipinapadala ang lugar ng mga hinto sa libreng server ng OpenStreetMap.',
     english: 'English',
     englishNote: 'Palitan ang wika ng app.',
-    privacy: 'Nasa phone mo lang ang mga lakad at sakay mo. Walang login. Gumagamit ng internet ang mapa at paghahanap ng lugar.',
+    privacy:
+      'Naka-save sa phone mo lang ang mga lakad. Walang login. Kailangan ng internet para sa tamang oras, lugar at mapa. Kapag wala, tantiya muna.',
     delete: 'Burahin lahat ng data',
     deleteAsk: 'Burahin ang lahat ng lakad, gamit at ayos? Hindi na ito maibabalik.',
     deleteYes: 'Burahin lahat',
+  },
+  accuracy: {
+    checking: 'Kinukuha ang bagong oras at lugar online',
+    roads: 'Online: totoong oras sa kalsada, walang live na trapik.',
+    commute: 'Online: nasa Google Maps ang aktuwal na jeep, bus at tren.',
+    estimate: 'Hindi makuha ang oras sa kalsada. Tantiya muna ito.',
+    offline: 'Walang internet. Tantiya lang ang mga oras. Kumonekta para maging tama.',
   },
   doneScreen: {
     title: 'Nakauwi ka na',
@@ -419,5 +454,9 @@ export const fil = {
     look: 'Tingnan sa Google Maps',
     fromMap: 'Oras mula sa OpenStreetMap. Tingnan muna kung tama pa.',
   },
-  error: { title: 'May nasira', note: 'Hindi mabuksan ang naka-save na data.', retry: 'Subukan ulit' },
+  error: {
+    title: 'May nasira',
+    note: 'Hindi mabuksan ang naka-save na data.',
+    retry: 'Subukan ulit',
+  },
 };

@@ -53,7 +53,9 @@ export function createSchedule(problem: Problem, lookup?: LegLookup): Schedule {
   const anchors = points.flatMap((point, index) => (point && index !== home ? [index] : []));
   const cheapest = points.map((_, to) =>
     Math.min(
-      ...anchors.filter((from) => from !== to).map((from) => leg(from, to).moving + leg(from, to).fixed),
+      ...anchors
+        .filter((from) => from !== to)
+        .map((from) => leg(from, to).moving + leg(from, to).fixed),
     ),
   );
 

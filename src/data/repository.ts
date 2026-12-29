@@ -16,8 +16,8 @@ export const settingsSchema = z.object({
   home: placeSchema.nullable().default(null),
   is3D: z.boolean().default(true),
   isVoiceOn: z.boolean().default(true),
-  /** Off by default because it sends stop locations to a routing server. */
-  usesRoadTimes: z.boolean().default(false),
+  /** Real driving times. Sends stop locations to a routing server, so it can be turned off. */
+  usesRoadTimes: z.boolean().default(true),
   isAiOn: z.boolean().default(true),
   lastRideHome: z
     .number()
@@ -94,8 +94,12 @@ export class Repository {
   }
 
   async settings(): Promise<Settings> {
-    const rows = await this.db.all<{ key: string; value: string }>('SELECT key, value FROM settings');
-    const stored = Object.fromEntries(rows.map((row) => [row.key, parseJson(row.value, z.unknown())]));
+    const rows = await this.db.all<{ key: string; value: string }>(
+      'SELECT key, value FROM settings',
+    );
+    const stored = Object.fromEntries(
+      rows.map((row) => [row.key, parseJson(row.value, z.unknown())]),
+    );
     const parsed = settingsSchema.safeParse(stored);
     return parsed.success ? parsed.data : settingsSchema.parse({});
   }

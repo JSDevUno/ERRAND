@@ -8,7 +8,7 @@ export interface Answer {
 }
 
 /** Tries every order of every subset. Slow, simple, and written apart from A*. */
-export function bruteForce(problem: Problem): Answer | null {
+export function bruteForce(problem: Problem, buffer: number): Answer | null {
   const clock = createClock(problem.ride, problem.date);
   const deadline =
     problem.ride.type === 'commute'
@@ -35,7 +35,7 @@ export function bruteForce(problem: Problem): Answer | null {
       const leg = stop.at ? estimateLeg(at, stop.at, problem.ride) : NEARBY_LEG;
       const trip = clock.travel(time, leg);
       if (!trip) continue;
-      if (stop.appointment !== null && trip.arriveAt > stop.appointment) continue;
+      if (stop.appointment !== null && trip.arriveAt > stop.appointment - buffer) continue;
       const startAt = Math.max(
         trip.arriveAt,
         open.open,

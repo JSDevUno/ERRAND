@@ -95,6 +95,4 @@ export type Issue =
   | { type: 'appointment-past'; stopId: string }
   | { type: 'too-many-stops'; max: number };
 
-export type PlanResult =
-  | { ok: true; plan: Plan }
-  | { ok: false; issues: Issue[] };
+export type PlanResult = { ok: true; plan: Plan } | { ok: false; issues: Issue[] };

@@ -4,8 +4,18 @@ export const en: Text = {
   days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   months: [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ],
   items: {
     'valid-id': 'Valid ID',
@@ -195,6 +205,7 @@ export const en: Text = {
     impossible: 'This trip does not fit',
     seeWhy: 'See how to fix it',
     wait: (time) => `Wait ${time}`,
+    noPrice: (names) => `Fees at ${names} are not included yet. Add them in Edit.`,
     empty: 'You already have everything. There is nowhere to go.',
   },
   why: {
@@ -218,7 +229,7 @@ export const en: Text = {
     later: (time) => `Home at ${time}`,
     budget: (amount) => `Budget of ${amount}`,
     shorten: (name) => `Shorten ${name}`,
-    laterNote: 'Everything fits, but you get home later.',
+    laterNote: 'Everything fits, but you are out longer.',
     budgetNote: 'Includes estimated fare or gas.',
     shortenNote: (time) => `Make it ${time}.`,
     dropNote: (time) => `You get home at ${time}.`,
@@ -233,6 +244,7 @@ export const en: Text = {
     changeTime: 'Change the time',
     tooMany: (max) => `Only ${max} stops per trip`,
     edit: 'Edit the trip',
+    fits: 'Your trip fits now.',
   },
   map: {
     you: 'You',
@@ -397,13 +409,22 @@ export const en: Text = {
     voice: 'Voice on the trip',
     voiceNote: 'Reads the next stop aloud so you can keep your eyes up.',
     roads: 'Real road times',
-    roadsNote: 'For motorcycles and cars. Sends your stops to a free OpenStreetMap server.',
+    roadsNote:
+      'For motorcycles and cars. Needs internet. Sends your stops to a free OpenStreetMap server.',
     english: 'English',
     englishNote: 'Change the app language.',
-    privacy: 'Your trips and ride stay on this phone. No login. The map and place search use the internet.',
+    privacy:
+      'Trips are saved only on this phone. No login. Internet is needed for accurate times, places, and maps. Without it, times are estimates.',
     delete: 'Delete all data',
     deleteAsk: 'Delete every trip, item, and setting? This cannot be undone.',
     deleteYes: 'Delete everything',
+  },
+  accuracy: {
+    checking: 'Getting current hours and places online',
+    roads: 'Online: real road times, without live traffic.',
+    commute: 'Online: Google Maps has the actual jeeps, buses, and trains.',
+    estimate: 'Road times are not available. These are estimates.',
+    offline: 'No internet. Times are only estimates. Connect to make them accurate.',
   },
   doneScreen: {
     title: 'You are home',
@@ -419,5 +440,9 @@ export const en: Text = {
     look: 'See on Google Maps',
     fromMap: 'Hours from OpenStreetMap. Check that they are still right.',
   },
-  error: { title: 'Something broke', note: 'Your saved data could not be opened.', retry: 'Try again' },
+  error: {
+    title: 'Something broke',
+    note: 'Your saved data could not be opened.',
+    retry: 'Try again',
+  },
 };

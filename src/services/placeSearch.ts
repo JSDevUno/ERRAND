@@ -26,7 +26,10 @@ export interface FoundPlace extends Place {
   phone: string | null;
 }
 
-export async function searchPlaces(query: string, fetcher: typeof fetch = fetch): Promise<FoundPlace[]> {
+export async function searchPlaces(
+  query: string,
+  fetcher: typeof fetch = fetch,
+): Promise<FoundPlace[]> {
   const text = query.trim().slice(0, 100);
   if (text.length < 3) return [];
   const wait = lastCall + MIN_GAP_MS - Date.now();

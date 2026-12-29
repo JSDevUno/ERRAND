@@ -1,0 +1,6 @@
+design/
+dist/
+android/
+ios/
+package-lock.json
+*.md

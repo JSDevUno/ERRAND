@@ -121,7 +121,8 @@ describe('a trip in progress', () => {
     const psa = trip.stops.find((stop) => stop.kind === 'psa')!;
     const { today, later } = moveToNewTrip(trip, psa.id, context, newId);
     expect(today.stops.map((stop) => stop.kind).sort()).toEqual(['atm', 'meal', 'parcel']);
-    expect(later.stops.map((stop) => stop.kind).sort()).toEqual(['dfa', 'psa']);
+    expect(later.stops.map((stop) => stop.kind).sort()).toEqual(['atm', 'dfa', 'psa']);
+    expect(solveTrip(later, context)?.ok).toBe(true);
     expect(later.date).toBe('2027-01-06');
   });
 });

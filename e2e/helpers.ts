@@ -1,0 +1,89 @@
+import { expect, type Page, test as base } from '@playwright/test';
+
+/** An ordinary Tuesday, 7:00 AM in Manila. */
+export const START = new Date('2027-01-05T07:00:00+08:00');
+
+export const test = base.extend<{ problems: string[] }>({
+  problems: [
+    async ({ page }, use) => {
+      const problems: string[] = [];
+      page.on('pageerror', (error) => problems.push(`Crash: ${error.message}`));
+      page.on('console', (message) => {
+        const text = message.text();
+        // Map tiles are blocked on purpose, and leaving a page cancels its SQLite worker.
+        const isExpected = /Failed to load resource|openfreemap|AJAXError|Worker failed to load/;
+        if (message.type() === 'error' && !isExpected.test(text)) {
+          problems.push(text);
+        }
+      });
+      await page.clock.install({ time: START });
+      await page.route(/openfreemap|valhalla|nominatim/, (route) => route.abort());
+      await use(problems);
+      expect(problems).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+export { expect };
+
+export const button = (page: Page, name: string | RegExp) =>
+  page
+    .getByRole('button', { name, exact: typeof name === 'string' })
+    .filter({ visible: true })
+    .last();
+export const press = (page: Page, name: string | RegExp) => button(page, name).click();
+export const see = (page: Page, text: string | RegExp) =>
+  expect(
+    page
+      .getByText(text, { exact: typeof text === 'string' })
+      .filter({ visible: true })
+      .last(),
+  ).toBeVisible();
+
+/** From the first screen to a plan for the given sentence, leaving from Cubao. */
+export async function plan(
+  page: Page,
+  sentence: string,
+  places: Record<string, string> = {},
+): Promise<void> {
+  await page.goto('/');
+  await press(page, 'Sabihin');
+  await page.getByLabel('Saan ka pupunta?').fill(sentence);
+  await press(page, 'Tama, tuloy');
+  await see(page, 'Buuin ang lakad');
+  if (await button(page, 'Pumili kung saan ka aalis').count()) {
+    await press(page, 'Pumili kung saan ka aalis');
+    await press(page, 'Cubao, Quezon City');
+  }
+  for (const [stop, place] of Object.entries(places)) {
+    await press(page, `Pumili ng lugar para sa ${stop}`);
+    await press(page, place);
+  }
+  await press(page, 'Ayusin ang ruta');
+}
+
+export async function planPassport(page: Page): Promise<void> {
+  await plan(
+    page,
+    'Kukuha ako ng passport, 2 PM sa DFA. Dadaan ako sa parcel, tapos kakain. Kung kaya, mag-grocery.',
+  );
+  await press(page, 'Ayusin');
+  await press(page, 'Meron ako nito');
+  await see(page, 'Kasya na ang lakad mo.');
+  await press(page, 'Balik sa ticket');
+  await see(page, 'Ito ang ruta mo');
+}
+
+/** Order of the stops on the ticket, top to bottom. */
+export async function orderOf(page: Page, names: readonly string[]): Promise<string[]> {
+  const found: [number, string][] = [];
+  for (const name of names) {
+    const box = await page
+      .getByText(name, { exact: true })
+      .filter({ visible: true })
+      .last()
+      .boundingBox();
+    if (box) found.push([box.y, name]);
+  }
+  return found.sort((a, b) => a[0] - b[0]).map(([, name]) => name);
+}

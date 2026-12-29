@@ -5,7 +5,7 @@ You say or type where you need to go. It works for commuters, motorcycles and ca
 travel time, budget, how you travel, and what must come first. If something goes
 wrong on the way, it replans.
 
-**Status:** design finished (22 screens). No app code yet.
+**Status:** working app, tested in a browser. It still needs testing on real phones.
 
 ## Rules of the project
 
@@ -15,15 +15,33 @@ wrong on the way, it replans.
 - Trips, location and vehicle details stay on the phone.
 - Never commit keys, passwords or signing files.
 
-## Folders
+## Run it
 
-| Path | What it is |
-|---|---|
-| `design/screens/` | Source of the 22 screens and the canvas layout |
-| `design/gen.py` | Script that generated the screens, except Home |
-| `docs/SCREENS.md` | How the screens connect, and rules for the real app |
-| `docs/PLAN.md` | Phases and what "done" means for each |
-| `docs/ARCHITECTURE.md` | Tech choices, A\* model, vehicle rules, risks |
+Needs Node 22.
 
-The screens are design source files made for a Claude design canvas. They are a
-reference for building the app, and are not the app itself.
+```bash
+npm ci
+npm run web          # in a browser, without the AI
+npm run android      # on a phone or emulator, needs Android Studio
+```
+
+The app uses native code, so it does not run in Expo Go.
+
+## Get the APK
+
+Open the **Actions** tab on GitHub, choose the latest green run, and download
+`lakad-apk`.
+
+## Check it
+
+```bash
+npm run check        # types, code style, and unit tests
+npm run build:web && npm run e2e
+```
+
+## Read more
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Plan and phone checklist](docs/PLAN.md)
+- [Screens](docs/SCREENS.md)
+- [Design source](design/screens)

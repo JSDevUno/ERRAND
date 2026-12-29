@@ -73,7 +73,11 @@ const MEALTIMES: Readonly<Record<string, readonly [Minute, Minute]>> = {
   Hapunan: [17 * 60, 22 * 60],
 };
 
-function mealHours(title: string | null, departAt: Minute, returnBy: Minute): TripStop['hours'] | null {
+function mealHours(
+  title: string | null,
+  departAt: Minute,
+  returnBy: Minute,
+): TripStop['hours'] | null {
   const [lunchFrom, lunchUntil] = MEALTIMES.Tanghalian as readonly [Minute, Minute];
   const spansLunch = departAt < lunchFrom && returnBy > lunchUntil;
   const window = title ? MEALTIMES[title] : spansLunch ? MEALTIMES.Tanghalian : undefined;
@@ -293,12 +297,21 @@ export function moveToNewTrip(
   const keptIds = new Set(dropWithDependents(problem, stopId).stops.map((stop) => stop.id));
   const moved = problem.stops.filter((stop) => !keptIds.has(stop.id)).map((stop) => stop.id);
   const movedStops = trip.stops.filter((stop) => moved.includes(stop.id));
+  // Something used up today, such as cash from an ATM, must be fetched again.
+  for (const stop of movedStops) {
+    for (const item of stop.needs) {
+      const isCovered =
+        context.held.includes(item) || movedStops.some((other) => other.gives.includes(item));
+      const source = trip.stops.find((other) => other.gives.includes(item));
+      if (!isCovered && source) movedStops.push(source);
+    }
+  }
   return {
     today: { ...trip, stops: trip.stops.filter((stop) => !moved.includes(stop.id)) },
     later: {
       ...trip,
       id: newId(),
-      name: movedStops[0]?.name ?? trip.name,
+      name: trip.stops.find((stop) => stop.id === stopId)?.name ?? trip.name,
       date: addDays(trip.date, 1),
       status: 'planned',
       departAt: 8 * 60,
@@ -315,3 +328,6 @@ export function moveToNewTrip(
     },
   };
 }
+
+/** Opening hours of a stop on a date, or null when closed. */
+export const hoursToday = (stop: TripStop, date: IsoDate) => stop.hours[weekday(date)] ?? null;

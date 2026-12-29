@@ -27,7 +27,10 @@ describe('acceptErrands', () => {
 
   it.each([
     ['broken JSON', '{"errands": ['],
-    ['an invented kind', answer({ errands: [{ kind: 'casino', title: null, at: null, must: true }] })],
+    [
+      'an invented kind',
+      answer({ errands: [{ kind: 'casino', title: null, at: null, must: true }] }),
+    ],
     ['no errands', answer({ errands: [] })],
     ['a wrong type', answer({ budget: 'marami' })],
   ])('falls back on %s', (_, text) => {

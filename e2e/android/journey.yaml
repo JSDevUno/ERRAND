@@ -1,0 +1,40 @@
+# Runs on a real Android build: plan a trip, start it, close the app, continue.
+appId: io.github.jsdevuno.lakad
+---
+- launchApp:
+    clearState: true
+    permissions: { all: deny }
+- extendedWaitUntil:
+    visible: 'WALA PANG LAKAD|Wala pang lakad'
+    timeout: 60000
+- takeScreenshot: 1-home
+- tapOn: 'Sabihin'
+- tapOn: 'Saan ka pupunta?'
+- inputText: 'Botika tapos grocery'
+- hideKeyboard
+- assertVisible: '2 hinto ang nakuha'
+- takeScreenshot: 2-speak
+- tapOn: 'Tama, tuloy'
+- tapOn: 'Pumili kung saan ka aalis'
+- tapOn: 'Cubao, Quezon City'
+- tapOn: 'Ayusin ang ruta'
+- extendedWaitUntil:
+    visible: 'Ito ang ruta mo'
+    timeout: 20000
+- takeScreenshot: 3-ticket
+- tapOn: 'Mapa'
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: 4-map
+- back
+- tapOn: 'Bakit?'
+- assertVisible: 'Balik sa ticket'
+- takeScreenshot: 5-why
+- tapOn: 'Balik sa ticket'
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Saan tayo?'
+    timeout: 60000
+- tapOn: 'Buksan ang Botika'
+- assertVisible: 'Ito ang ruta mo'

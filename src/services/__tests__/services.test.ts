@@ -4,6 +4,7 @@ import { createTrip } from '@/trip/trip';
 import { directionsUrl } from '../googleMaps';
 import { parseOpeningHours } from '../openingHours';
 import { searchPlaces } from '../placeSearch';
+import { refreshStops } from '../refresh';
 import { clearRoads, loadRoads, roadLookup } from '../roads';
 import { fromLinkData, LINK_PREFIX, toLink } from '../share';
 
@@ -62,7 +63,12 @@ describe('road times', () => {
 
   it('replaces the estimated driving time', async () => {
     const cell = { time: 1500, distance: 9 };
-    const fetcher = reply({ sources_to_targets: [[cell, cell], [cell, cell]] });
+    const fetcher = reply({
+      sources_to_targets: [
+        [cell, cell],
+        [cell, cell],
+      ],
+    });
     expect(await loadRoads(points, ride, fetcher)).toBe(true);
     expect(roadLookup(ride)(points[0]!, points[1]!)?.moving).toBe(25);
     expect(JSON.stringify(fetcher.mock.calls)).toContain('motor_scooter');
@@ -85,6 +91,27 @@ describe('road times', () => {
   });
 });
 
+describe('refreshing places online', () => {
+  const place = trip.stops[0]!.place!;
+  const week = Array(7).fill({ open: 540, close: 960 });
+  const found = { name: 'x', at: { ...place.at }, hours: week, phone: '0281234567' };
+
+  it('uses real hours and phone for the same place', async () => {
+    const stops = await refreshStops(trip, async () => [found]);
+    expect(stops?.[0]).toMatchObject({ hours: week, hoursFrom: 'map', phone: '0281234567' });
+  });
+  it('ignores a place with the same name far away', async () => {
+    const far = { ...found, at: { lat: 7, lng: 125 } };
+    expect(await refreshStops(trip, async () => [far])).toBeNull();
+  });
+  it('never replaces hours the user entered', async () => {
+    const mine = { ...trip, stops: trip.stops.map((s) => ({ ...s, hoursFrom: 'user' as const })) };
+    const search = jest.fn(async () => [found]);
+    expect(await refreshStops(mine, search)).toBeNull();
+    expect(search).not.toHaveBeenCalled();
+  });
+});
+
 describe('opening hours', () => {
   const day = (open: number, close: number) => ({ open: open * 60, close: close * 60 });
   it.each([
@@ -96,17 +123,27 @@ describe('opening hours', () => {
   ])('reads %s', (text, expected) => {
     expect(parseOpeningHours(text)).toEqual(expected);
   });
-  it.each(['', 'sunrise-sunset', 'Mo-Fr 08:00-12:00,13:00-17:00', 'by appointment', 'Jan-Mar 08:00-10:00'])(
-    'does not guess at "%s"',
-    (text) => expect(parseOpeningHours(text)).toBeNull(),
-  );
+  it.each([
+    '',
+    'sunrise-sunset',
+    'Mo-Fr 08:00-12:00,13:00-17:00',
+    'by appointment',
+    'Jan-Mar 08:00-10:00',
+  ])('does not guess at "%s"', (text) => expect(parseOpeningHours(text)).toBeNull());
 });
 
 describe('place search', () => {
   it('returns short names with coordinates', async () => {
     const found = await searchPlaces(
       'megamall',
-      reply([{ display_name: 'SM Megamall, EDSA, Mandaluyong, 1550', lat: '14.58', lon: '121.05', extratags: { opening_hours: 'Mo-Su 10:00-22:00', phone: '+63 2 8633 1234' } }]),
+      reply([
+        {
+          display_name: 'SM Megamall, EDSA, Mandaluyong, 1550',
+          lat: '14.58',
+          lon: '121.05',
+          extratags: { opening_hours: 'Mo-Su 10:00-22:00', phone: '+63 2 8633 1234' },
+        },
+      ]),
     );
     expect(found).toEqual([
       {

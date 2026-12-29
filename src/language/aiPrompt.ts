@@ -95,4 +95,3 @@ export function acceptExplanation(answer: string, facts: string): string | null 
   const isGrounded = (text.match(/\d+/g) ?? []).every((number) => known.has(number));
   return isGrounded ? text : null;
 }
-

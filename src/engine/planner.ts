@@ -1,6 +1,12 @@
 import { MinHeap } from './heap';
 import { holidayName } from './holidays';
-import { createSchedule, type Homecoming, hoursOn, type LegLookup, type Schedule } from './schedule';
+import {
+  createSchedule,
+  type Homecoming,
+  hoursOn,
+  type LegLookup,
+  type Schedule,
+} from './schedule';
 import { DAY_MINUTES } from './time';
 import type { Attempt, Issue, Minute, Plan, PlanResult, Problem, Stop, Visit } from './types';
 
@@ -9,8 +15,10 @@ export const MAX_STOPS = 10;
 /** Larger than any day, so visiting one more stop always beats getting home sooner. */
 const SKIP_PENALTY = DAY_MINUTES * 10;
 const MAX_ATTEMPTS = 40;
+/** Optional stops may never leave less room than this before an appointment. */
+export const SAFE_BUFFER: Minute = 20;
 /** Buffers to try before appointments, largest first. */
-const BUFFERS: readonly Minute[] = [120, 90, 60, 45, 30, 20, 10];
+const BUFFERS: readonly Minute[] = [120, 90, 60, 45, 30, SAFE_BUFFER, 10];
 
 /** Problems that can be named without searching. */
 export function findIssues(problem: Problem): Issue[] {
@@ -38,7 +46,8 @@ export function findIssues(problem: Problem): Issue[] {
 
 /**
  * Finds the order that visits every required stop, then as many optional stops
- * as fit, then gets home earliest. Among equally good orders it keeps the one
+ * as fit, then gets home earliest. It arrives early for appointments when it can,
+ * even if that means leaving out an optional stop. Among equally good orders it keeps the one
  * that leaves the most room before each appointment.
  */
 export function planTrip(problem: Problem, lookup?: LegLookup): PlanResult {
@@ -50,7 +59,8 @@ export function planTrip(problem: Problem, lookup?: LegLookup): PlanResult {
     problem.ride.type === 'commute'
       ? Math.min(problem.returnBy, problem.lastRideHome)
       : problem.returnBy;
-  const fastest = search(problem, schedule, deadline, 0);
+  const fastest =
+    search(problem, schedule, deadline, SAFE_BUFFER) ?? search(problem, schedule, deadline, 0);
   if (!fastest) return { ok: false, issues: [] };
 
   let chosen = fastest;

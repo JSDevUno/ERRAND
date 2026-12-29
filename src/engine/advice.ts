@@ -28,14 +28,10 @@ const without = (problem: Problem, stopId: string): Problem => {
  * Pass `focus` to ask how one skipped optional stop could still fit.
  */
 export function suggestFixes(problem: Problem, focus?: string, lookup?: LegLookup): Fix[] {
-  const target: Problem = focus
-    ? {
-        ...problem,
-        stops: problem.stops
-          .filter((stop) => stop.must || stop.id === focus)
-          .map((stop) => (stop.id === focus ? { ...stop, must: true } : stop)),
-      }
-    : problem;
+  const target: Problem = {
+    ...problem,
+    stops: problem.stops.map((stop) => (stop.id === focus ? { ...stop, must: true } : stop)),
+  };
   const fixes: Fix[] = [];
 
   const later = planTrip({ ...target, returnBy: DAY_MINUTES }, lookup);
@@ -187,7 +183,9 @@ export function recover(
     const result = planTrip(next, lookup);
     if (result.ok) found.push({ type: 'branch', problem: next, plan: result.plan, branch });
   }
-  found.sort((a, b) => a.plan.skipped.length - b.plan.skipped.length || a.plan.homeAt - b.plan.homeAt);
+  found.sort(
+    (a, b) => a.plan.skipped.length - b.plan.skipped.length || a.plan.homeAt - b.plan.homeAt,
+  );
 
   const notBefore = problem.departAt + RETURN_AFTER;
   const later = change((stop) => ({ ...stop, notBefore }));

@@ -1,10 +1,17 @@
 import { z } from 'zod';
 
-import { canUseExpressway, estimateLeg, type LatLng, type Leg, type LegLookup, type Ride } from '@/engine';
+import {
+  canUseExpressway,
+  estimateLeg,
+  type LatLng,
+  type Leg,
+  type LegLookup,
+  type Ride,
+} from '@/engine';
 
 /**
- * Optional road times from the public Valhalla server run by FOSSGIS.
- * Off by default: using it shares the coordinates of the stops.
+ * Real road times from the public Valhalla server run by FOSSGIS. When it cannot
+ * be reached, planning continues with estimates. It has no live traffic.
  */
 const SERVER = 'https://valhalla1.openstreetmap.de/sources_to_targets';
 const TIMEOUT_MS = 8000;
@@ -21,7 +28,10 @@ const keyOf = (from: LatLng, to: LatLng, ride: Ride): string =>
   [
     ride.type,
     canUseExpressway(ride),
-    round(from.lat), round(from.lng), round(to.lat), round(to.lng),
+    round(from.lat),
+    round(from.lng),
+    round(to.lat),
+    round(to.lng),
   ].join('|');
 
 export const roadLookup =
@@ -36,17 +46,23 @@ export async function loadRoads(
   fetcher: typeof fetch = fetch,
 ): Promise<boolean> {
   if (ride.type === 'commute' || points.length < 2) return false;
-  if (points.every((a) => points.every((b) => a === b || cache.has(keyOf(a, b, ride))))) return true;
+  if (hasRoads(points, ride)) return true;
 
   const locations = points.map(({ lat, lng }) => ({ lat, lon: lng }));
-  const costing = ride.type === 'car' ? 'auto' : canUseExpressway(ride) ? 'motorcycle' : 'motor_scooter';
+  const costing =
+    ride.type === 'car' ? 'auto' : canUseExpressway(ride) ? 'motorcycle' : 'motor_scooter';
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {
     const response = await fetcher(SERVER, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sources: locations, targets: locations, costing, units: 'kilometers' }),
+      body: JSON.stringify({
+        sources: locations,
+        targets: locations,
+        costing,
+        units: 'kilometers',
+      }),
       signal: abort.signal,
     });
     if (!response.ok) return false;
@@ -69,3 +85,8 @@ export async function loadRoads(
 }
 
 export const clearRoads = (): void => cache.clear();
+
+/** True when every trip between these points uses a real road time. */
+export const hasRoads = (points: readonly LatLng[], ride: Ride): boolean =>
+  points.length > 1 &&
+  points.every((a) => points.every((b) => a === b || cache.has(keyOf(a, b, ride))));

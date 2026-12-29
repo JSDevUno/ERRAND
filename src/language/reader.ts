@@ -7,13 +7,41 @@ import { ITEM_WORDS, type ItemId, type KindId, KINDS } from './kinds';
  */
 
 const NUMBER_WORDS: Readonly<Record<string, number>> = {
-  una: 1, isa: 1, dos: 2, dalawa: 2, tres: 3, tatlo: 3, kuwatro: 4, kwatro: 4, apat: 4,
-  singko: 5, lima: 5, sais: 6, anim: 6, siyete: 7, syete: 7, pito: 7, otso: 8, walo: 8,
-  nuwebe: 9, nwebe: 9, siyam: 9, diyes: 10, dyes: 10, sampu: 10, onse: 11, dose: 12,
+  una: 1,
+  isa: 1,
+  dos: 2,
+  dalawa: 2,
+  tres: 3,
+  tatlo: 3,
+  kuwatro: 4,
+  kwatro: 4,
+  apat: 4,
+  singko: 5,
+  lima: 5,
+  sais: 6,
+  anim: 6,
+  siyete: 7,
+  syete: 7,
+  pito: 7,
+  otso: 8,
+  walo: 8,
+  nuwebe: 9,
+  nwebe: 9,
+  siyam: 9,
+  diyes: 10,
+  dyes: 10,
+  sampu: 10,
+  onse: 11,
+  dose: 12,
 };
 const WEEKDAYS: readonly string[] = [
-  'linggo|sunday', 'lunes|monday', 'martes|tuesday', 'miyerkoles|miyerkules|wednesday',
-  'huwebes|thursday', 'biyernes|friday', 'sabado|saturday',
+  'linggo|sunday',
+  'lunes|monday',
+  'martes|tuesday',
+  'miyerkoles|miyerkules|wednesday',
+  'huwebes|thursday',
+  'biyernes|friday',
+  'sabado|saturday',
 ];
 const TIME =
   String.raw`(?:(?:alas?|ala)[ -]?(?<word>${Object.keys(NUMBER_WORDS).join('|')})|(?<hour>\d{1,2})(?::(?<minute>\d{2}))?)` +
@@ -79,7 +107,10 @@ function findKinds(text: string): Found[] {
 }
 
 const titleCase = (text: string): string =>
-  text.replace(/(^|[\s-])(\w)/g, (_, space: string, letter: string) => space + letter.toUpperCase());
+  text.replace(
+    /(^|[\s-])(\w)/g,
+    (_, space: string, letter: string) => space + letter.toUpperCase(),
+  );
 
 const MEALS: readonly (readonly [RegExp, string])[] = [
   [/almusal|breakfast/, 'Almusal'],
@@ -142,9 +173,7 @@ export function readErrands(input: string): Errands {
 
   const clauses = text
     .replace(new RegExp(`(${OPTIONAL}),`, 'g'), '$1 ')
-    .split(
-      /[.,;\n]| (?:tapos|then|saka|pagkatapos|after(?: that)?|bago|and|pati) | at (?!\d|alas)/,
-    )
+    .split(/[.,;\n]| (?:tapos|then|saka|pagkatapos|after(?: that)?|bago|and|pati) | at (?!\d|alas)/)
     .map((clause) => clause.trim())
     .filter(Boolean);
 

@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 
-import { findIssues, MAX_STOPS, planTrip } from '../planner';
+import { findIssues, MAX_STOPS, planTrip, SAFE_BUFFER } from '../planner';
 import type { Plan, Problem, Ride, Stop } from '../types';
 import { bruteForce } from './bruteForce';
 import { CUBAO, everyDay, hm, passportTrip, problem, stop } from './fixtures';
@@ -52,6 +52,14 @@ describe('planTrip', () => {
     expect(dfa?.slack).toBeGreaterThanOrEqual(45);
   });
 
+  it('drops an optional stop rather than risk an appointment', () => {
+    const trip = problem([
+      stop('work', { duration: 60, appointment: hm(10) }),
+      stop('coffee', { duration: 110, must: false, hours: everyDay(hm(7), hm(10)) }),
+    ]);
+    expect(solve(trip).skipped).toEqual(['coffee']);
+  });
+
   it('waits for opening time', () => {
     const plan = solve(problem([stop('shop', { hours: everyDay(hm(10), hm(20)) })]));
     expect(plan.visits[0]?.startAt).toBe(hm(10));
@@ -96,9 +104,7 @@ describe('planTrip', () => {
 describe('findIssues', () => {
   it('names a missing requirement', () => {
     const trip = passportTrip({ held: [] });
-    expect(findIssues(trip)).toEqual([
-      { type: 'missing-item', stopId: 'dfa', item: 'valid-id' },
-    ]);
+    expect(findIssues(trip)).toEqual([{ type: 'missing-item', stopId: 'dfa', item: 'valid-id' }]);
   });
 
   it('knows offices close on a holiday', () => {
@@ -131,7 +137,10 @@ const randomStop = (index: number): fc.Arbitrary<Stop> =>
       duration: fc.integer({ min: 1, max: 12 }).map((n) => n * 10),
       cost: fc.integer({ min: 0, max: 400 }),
       must: fc.boolean(),
-      appointment: fc.option(fc.integer({ min: 9, max: 16 }).map((h) => hm(h)), { freq: 1 }),
+      appointment: fc.option(
+        fc.integer({ min: 9, max: 16 }).map((h) => hm(h)),
+        { freq: 1 },
+      ),
       need: fc.option(fc.constantFrom('a', 'b'), { freq: 1 }),
       give: fc.option(fc.constantFrom('a', 'b'), { freq: 1 }),
     })
@@ -161,7 +170,7 @@ describe('A* against brute force', () => {
         ({ stops, ...change }) => {
           const trip = problem(stops, change);
           const result = planTrip(trip);
-          const best = bruteForce(trip);
+          const best = bruteForce(trip, SAFE_BUFFER) ?? bruteForce(trip, 0);
           if (!best) {
             expect(result.ok).toBe(false);
             return;
