@@ -47,6 +47,7 @@ adb shell cmd location set-location-enabled false
 flow gps-off <<'Y'
 - tapOn: '.*Kasalukuyang lugar.*'
 - tapOn: 'Nandito ako ngayon'
+- tapOn: { text: 'No thanks', optional: true }
 - extendedWaitUntil: { visible: 'Hindi makuha ang lokasyon.*', timeout: 30000 }
 Y
 adb shell cmd location set-location-enabled true
@@ -87,6 +88,17 @@ flow search2 <<'Y'
 - waitForAnimationToEnd: { timeout: 25000 }
 Y
 sleep 12; shot map
+flow motor <<'Y'
+- back
+- tapOn: 'Baguhin'
+- tapOn: '.*Sakay: .*'
+- tapOn: 'Motor'
+- waitForAnimationToEnd: { timeout: 3000 }
+- back
+- tapOn: 'Ayusin ang ruta'
+- extendedWaitUntil: { visible: '.*(totoong oras|kalsada|OpenStreetMap|Online).*', timeout: 20000 }
+Y
+texts
 echo '--- REMINDER'
 flow reminder <<'Y'
 - launchApp: { permissions: { all: unset } }
@@ -103,15 +115,15 @@ flow reminder <<'Y'
 Y
 adb shell dumpsys alarm | grep -B2 -A6 "$APP" | grep -E 'RTC|when=|origWhen|window=' | head -8
 adb shell dumpsys alarm | grep -A4 "tag=.*$APP" | head
-WHEN=$(adb shell dumpsys alarm | grep -A8 "$APP" | grep -oE 'origWhen=[0-9-]+ [0-9:.]+' | head -1 | cut -d= -f2)
-say "alarm at $WHEN"
+WHEN=$(adb shell dumpsys alarm | grep "$APP" | grep -oE 'origWhen [0-9]+' | head -1 | grep -oE '[0-9]+')
+say "alarm at $(TZ=Asia/Manila date -d @$((WHEN/1000)))"
 if [ -n "$WHEN" ]; then
-  E=$(( $(TZ=Asia/Manila date -d "$WHEN" +%s) - 20 ))
+  E=$(( WHEN/1000 - 20 ))
   adb shell am force-stop com.nothing; adb shell input keyevent HOME
   adb shell settings put global auto_time 0
-  adb shell date "@$E"; say "clock set to $(adb shell date)"
-  for i in $(seq 1 30); do sleep 15; N=$(adb shell dumpsys notification --noredact | grep -A25 "pkg=$APP" | grep -oE 'android.(title|text)=.*'); [ -n "$N" ] && break; done
-  say "after $((i*15))s: ${N:-NO NOTIFICATION}"
+  adb shell date "$(date -u -d @$E +%m%d%H%M%Y.%S)"; say "clock set to $(adb shell date)"
+  for i in $(seq 1 12); do sleep 10; N=$(adb shell dumpsys notification --noredact | grep -A60 "pkg=$APP" | grep -oE 'android.(title|text)=.*'); [ -n "$N" ] && break; done
+  say "after $((i*10))s: ${N:-NO NOTIFICATION}"
   adb shell cmd statusbar expand-notifications; sleep 2; shot notification; adb shell cmd statusbar collapse
 fi
 
@@ -144,7 +156,7 @@ flow ai-read <<'Y'
 - back
 - tapOn: 'Sabihin'
 - tapOn: 'Saan ka pupunta?'
-- inputText: 'Botika ng 9 AM, tapos dadalhin ko ang aso sa vet'
+- inputText: 'DFA ng 2 PM, tapos parcel, tapos dadalhin ko ang aso sa vet'
 - hideKeyboard
 - tapOn: 'Ipabasa sa AI'
 - extendedWaitUntil: { visible: 'Binabasa ng AI', timeout: 5000 }
