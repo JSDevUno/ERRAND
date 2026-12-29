@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<title>Hindi kasya lahat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Overpass:wght@500;700;900&display=swap">
+<style>
+body{margin:0}
+a{color:#17155C;text-decoration:none}a:hover{color:#17155C}
+button{font-family:Overpass,sans-serif;color:#17155C;cursor:pointer;border-radius:0}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D91E18;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #D91E18; color: #17155C; font-family: Overpass, sans-serif; font-size: 16px; line-height: 1.3; display: flex; flex-direction: column">
+<div style="flex: none; display: flex; align-items: center; gap: 12px; padding: 18px 18px 12px">
+<a href="Build.dc.html" aria-label="Bumalik" style="flex: none; width: 46px; height: 46px; box-sizing: border-box; background: #fff; border: 3px solid #17155C; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17155C" stroke-width="3" aria-hidden="true"><path d="M15 4l-8 8 8 8"></path></svg></a>
+<h1 style="margin: 4px 0 0; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 25px; color: #fff">Hindi kasya lahat</h1>
+</div>
+
+<div style="margin: 0 18px; padding: 14px 16px 12px; background: #fff; border: 4px solid #17155C">
+<span style="display: block; font-size: 17px; font-weight: 700">Sa Grocery, lampas ka ng</span><span style="display: block; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 54px; color: #D91E18">55 min</span>
+<div style="position: relative; height: 40px; margin-top: 8px; border: 3px solid #17155C; background: #C9CCDA"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: 90%; background: #8FE0B0"></div><div style="position: absolute; left: 90%; right: 0; top: 0; bottom: 0; background: #D91E18; border-left: 3px solid #17155C"></div></div>
+<div style="display: flex; justify-content: space-between; margin-top: 5px; font-size: 15px; font-weight: 900"><span>8:00 alis</span><span>4:30 gusto mo, 5:25 abot</span></div>
+</div>
+<p style="margin: 20px 18px 10px; font-size: 18px; font-weight: 700; color: #fff">Tatlong paraan para kumasya</p>
+<div style="margin: 0 18px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ opts }}" as="o" hint-placeholder-count="3">
+<button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="padding: 14px 16px 11px; background: {{ o.bg }}; border: 4px solid #17155C; text-align: left"><span style="display: block; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 21px">{{ o.t }}</span><span style="display: block; margin-top: 4px; font-size: 17px; line-height: 1.3; font-weight: 700">{{ o.d }}</span></button>
+</sc-for>
+</div>
+<p style="margin: 14px 18px 0; font-size: 17px; line-height: 1.4; font-weight: 700; color: #fff">Payo ng AI: alisin ang Grocery. Puwede itong gawin sa ibang araw, ang DFA hindi.</p>
+<div style="flex: 1"></div>
+<a href="Ticket.dc.html" style="margin: 0 18px 22px; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; min-height: 62px; background: #17155C; color: #fff; font-size: 20px">Ayusin ang ruta</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { p: 0 };
+renderVals() {
+const O = [['Alisin ang Grocery','Uwi 4:15. May 40 minutong palugit bago ang DFA.'],['Uwi nang 5:30','Kasya lahat. Mas gagabihin ka ng isang oras.'],['Kumain nang 30 min','Uwi 4:15 pa rin, pero wala nang palugit sa DFA.']];
+return { opts: O.map((o, i) => ({ t: o[0], d: o[1], on: i === this.state.p, bg: i === this.state.p ? '#FFD400' : '#fff', pick: () => this.setState({ p: i }) })) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<title>Anong araw</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Overpass:wght@500;700;900&display=swap">
+<style>
+body{margin:0}
+a{color:#17155C;text-decoration:none}a:hover{color:#17155C}
+button{font-family:Overpass,sans-serif;color:#17155C;cursor:pointer;border-radius:0}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D91E18;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #2B2A86; color: #17155C; font-family: Overpass, sans-serif; font-size: 16px; line-height: 1.3; display: flex; flex-direction: column">
+<div style="flex: none; display: flex; align-items: center; gap: 12px; padding: 18px 18px 12px">
+<a href="Build.dc.html" aria-label="Bumalik" style="flex: none; width: 46px; height: 46px; box-sizing: border-box; background: #fff; border: 3px solid #17155C; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17155C" stroke-width="3" aria-hidden="true"><path d="M15 4l-8 8 8 8"></path></svg></a>
+<h1 style="margin: 4px 0 0; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 25px; color: #fff">Anong araw?</h1>
+</div>
+
+<p style="margin: 0 18px 14px; font-size: 18px; line-height: 1.35; font-weight: 700; color: #fff">Sinubukan ng A* ang lakad mo sa susunod na 8 araw.</p>
+<div style="margin: 0 18px; display: flex; flex-direction: column; gap: 7px">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="8">
+<button onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 12px 4px; background: {{ d.bg }}; color: {{ d.fg }}; border: 3px solid {{ d.bd }}; text-align: left">
+<span style="flex: none; width: 92px; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 20px">{{ d.n }}</span><span style="flex: 1; font-size: 16px; line-height: 1.2; font-weight: 700">{{ d.w }}</span><span style="flex: none; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 20px">{{ d.t }}</span></button>
+</sc-for>
+</div>
+<div style="margin: 14px 18px 0; padding: 13px 16px 11px; background: #fff; border: 4px solid #17155C; min-height: 92px; box-sizing: border-box"><span style="display: block; font-size: 15px; font-weight: 900; color: #B3140F">Paliwanag ng AI</span><span style="display: block; margin-top: 3px; font-size: 17px; line-height: 1.35; font-weight: 700">{{ why }}</span></div>
+<div style="flex: 1"></div>
+<a href="{{ go }}" style="margin: 0 18px 22px; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; min-height: 62px; background: #FFD400; font-size: 19px">{{ cta }}</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { p: 6 };
+renderVals() {
+const D = [['Mar 29','Ngayon, kaya pa','4:15',1,'Kaya pa ngayon, pero 40 minuto lang ang palugit mo bago ang DFA.'],['Miy 30','Rizal Day','',0,'Sarado ang mga opisina ng gobyerno.'],['Huw 31','Tumawag muna','?',2,'Huling araw ng taon. Tawagan muna kung bukas sila.'],['Biy 1','Bagong Taon','',0,'Sarado ang mga opisina ng gobyerno.'],['Sab, Lin','Sarado ang opisina','',0,'Walang pasok ang PSA at DFA sa plano mo.'],['Lun 4','Mahaba ang pila','5:10',3,'Malamang mahaba ang pila. Lampas ka sa 4:30.'],['Mar 5','Pinakamabilis','3:55',4,'Pinakamaaga ang uwi. Ilipat mo muna ang DFA appointment sa araw na ito.']];
+const s = this.state;
+return { why: D[s.p][4], cta: D[s.p][3] === 3 ? 'Bakit hindi kasya' : D[s.p][3] === 0 ? 'Pumili ng iba' : 'Gamitin ang araw na ito', go: D[s.p][3] === 3 ? 'NoFit.dc.html' : D[s.p][3] === 0 ? 'Days.dc.html' : 'Ticket.dc.html',
+days: D.map((d, i) => { const off = d[3] === 0, on = i === s.p; return { n: d[0], w: d[1], t: d[2], on, bg: on ? '#FFD400' : off ? '#17155C' : '#fff', fg: off && !on ? '#fff' : '#17155C', bd: on ? '#fff' : '#17155C', pick: () => this.setState({ p: i }) }; }) };
+}
+}
+</script>
+</body>
+</html>

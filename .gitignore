@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+
+# Expo / React Native
+.expo/
+dist/
+web-build/
+/android/
+/ios/
+*.apk
+*.aab
+
+# signing keys and secrets: never commit
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+credentials.json
+google-services.json
+
+# large AI models and map data: downloaded, not committed
+*.task
+*.litertlm
+*.gguf
+*.mbtiles
+*.pmtiles
+
+# local data, logs, OS files
+*.db
+*.sqlite
+*.log
+coverage/
+.DS_Store
+Thumbs.db
+*.bak
