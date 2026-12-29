@@ -1,5 +1,7 @@
 #!/bin/sh
 # Installs the APK, runs the journey, and prints what the phone logged if it fails.
+# A slow test phone shows "isn't responding" popups for its own apps, over ours.
+adb shell settings put global hide_error_dialogs 1
 adb install "$1"
 adb logcat -c
 if maestro test e2e/android/journey.yaml --debug-output maestro-output --flatten-debug-output; then
@@ -9,5 +11,5 @@ echo '=== On screen ==='
 adb shell uiautomator dump /sdcard/screen.xml >/dev/null
 adb shell cat /sdcard/screen.xml | grep -oE '(text|content-desc|package)="[^"]+"' | sort | uniq -c
 echo '=== App log ==='
-adb logcat -d -v time ReactNativeJS:V ReactNative:W AndroidRuntime:E ActivityManager:W DEBUG:F '*:S' | tail -n 150
+adb logcat -d -v time ReactNativeJS:V ReactNative:W AndroidRuntime:E DEBUG:F '*:S' | tail -n 150
 exit 1
