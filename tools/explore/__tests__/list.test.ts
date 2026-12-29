@@ -114,6 +114,8 @@ describe('places', () => {
     ];
     const linked = withPages(features, [page], RULES, PRESETS);
     expect(linked.map(({ tags }) => tags.wikidata ?? null)).toEqual(['Q4', null, null, null]);
+    const wide = feature({ leisure: 'nature_reserve', wikidata: 'Q4' }, at(14, 121, 0.4));
+    expect(withPages([wide, ...features], [page], RULES, PRESETS)[1]?.tags.wikidata).toBe('Q4');
     const taken = [feature({ tourism: 'attraction', wikidata: 'Q4' }), ...features];
     expect(withPages(taken, [page], RULES, PRESETS)).toEqual(taken);
   });
