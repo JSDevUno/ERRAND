@@ -153,5 +153,5 @@ function Replan({ open, stopId }: { open: OpenTrip; stopId: string }) {
 const styles = StyleSheet.create({
   crossed: { textDecorationLine: 'line-through', textDecorationColor: color.red },
   visit: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  time: { width: 66 },
+  time: { minWidth: 66, flexShrink: 0 },
 });

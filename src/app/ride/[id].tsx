@@ -10,7 +10,6 @@ import {
   Button,
   Card,
   Missing,
-  Fields,
   Row,
   Screen,
   Sign,
@@ -137,7 +136,7 @@ export default function RideScreen() {
               : words.carSub(codingDay == null ? null : (text.days[codingDay] ?? null))}
         </Body>
       </View>
-      <Fields>
+      <Row>
         {ride.type === 'commute' ? (
           <TimeStepper
             label={words.last}
@@ -159,7 +158,7 @@ export default function RideScreen() {
             onMore={() => stepPlate(1)}
           />
         )}
-      </Fields>
+      </Row>
       {shown.map(([title, note], index) => (
         <Card key={title} tint={index === 0 ? color.yellow : color.white}>
           <Sign size={17}>{title}</Sign>

@@ -10,11 +10,11 @@ function createRandom(seed: number): () => number {
 }
 
 for (const seed of [1, 2, 3, 4]) {
-  test(`never crashes or gets stuck, random user ${seed}`, async ({ page, context }) => {
+  test(`never crashes or gets stuck, random user ${seed}`, async ({ page }) => {
     test.setTimeout(180_000);
     const random = createRandom(seed);
-    await context.route(/google\.com/, (route) => route.fulfill({ body: 'maps' }));
-    context.on('page', (popup) => void popup.close());
+    // Google Maps and phone calls would open outside the app.
+    await page.addInitScript(() => (window.open = () => null));
     await planPassport(page);
 
     for (let step = 0; step < 150; step += 1) {

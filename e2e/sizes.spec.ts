@@ -52,6 +52,17 @@ const findProblems = (page: Page) =>
       if (text.scrollWidth > text.clientWidth + 2 && getComputedStyle(text).display !== 'inline') {
         found.push(`cut or spilling: ${nameOf(text)}`);
       }
+      // Words must not break in the middle.
+      for (const node of text.childNodes) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        for (const word of (node.textContent ?? '').matchAll(/[^\s-]+/g)) {
+          const range = document.createRange();
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          const lines = new Set([...range.getClientRects()].map((line) => Math.round(line.top)));
+          if (lines.size > 1) found.push(`broken word: ${word[0]}`);
+        }
+      }
       // Text taller than the box that holds it.
       for (let at = text.parentElement; at; at = at.parentElement) {
         const style = getComputedStyle(at);
@@ -84,20 +95,30 @@ const findProblems = (page: Page) =>
   });
 
 async function checkSizes(page: Page, paths: readonly string[], report: string[]): Promise<void> {
+  await page.waitForTimeout(400);
   for (const path of paths) {
-    for (const [name, size] of Object.entries(SIZES)) {
-      for (const isLarge of [false, true]) {
-        await page.setViewportSize(size);
-        await reopen(page, path);
-        await page.waitForTimeout(400);
-        if (isLarge) await growText(page);
-        await page.waitForTimeout(100);
-        const at = `${path.split('/').slice(0, 2).join('/')} ${name}${isLarge ? ', large text' : ''}`;
-        for (const problem of await findProblems(page)) report.push(`${at}: ${problem}`);
-        if (process.env.SHOTS) {
-          await page.screenshot({ path: `${process.env.SHOTS}/${at.replace(/[/, ]+/g, '-')}.png` });
-        }
+    const open = async () => {
+      await page.goto(path);
+      await page.waitForTimeout(400);
+    };
+    const look = async (name: string) => {
+      const at = `${path.split('/').slice(0, 2).join('/')} ${name}`;
+      for (const problem of await findProblems(page)) report.push(`${at}: ${problem}`);
+      if (process.env.SHOTS) {
+        await page.screenshot({ path: `${process.env.SHOTS}/${at.replace(/[/, ]+/g, '-')}.png` });
       }
+    };
+    await open();
+    for (const [name, size] of Object.entries(SIZES)) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(150);
+      await look(name);
+    }
+    for (const [name, size] of Object.entries(SIZES)) {
+      await page.setViewportSize(size);
+      await open();
+      await growText(page);
+      await look(`${name}, large text`);
     }
   }
   await page.setViewportSize({ width: 390, height: 844 });

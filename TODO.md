@@ -54,6 +54,7 @@ if the step "Build the APK" is green.
 - [x] Online first, with labelled estimates when offline
 - [x] Sharing by link and QR
 - [x] Fits small phones, tablets, split screen, and large phone text
+- [x] Android walkthrough on an emulator: plan, map, share, replan, finish
 - [x] Named E-Lakad. Taglish or English, switched in Settings
 - [x] No facts in the code: `rules.json`, updated online ([guide](docs/RULES.md))
 - [x] Edit what a stop needs and gives, add your own kinds of stops, correct fares

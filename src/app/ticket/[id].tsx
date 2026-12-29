@@ -159,10 +159,12 @@ function Punched({ open, plan }: { open: OpenTrip; plan: Plan }) {
               <View style={shared.fill}>
                 <Sign size={19}>{stop.name}</Sign>
                 <Body size={15}>{facts.join(', ')}</Body>
+                {stop.gives.length > 0 ? (
+                  <Body size={14}>
+                    {stop.gives.map((item) => `+ ${itemName(item)}`).join(', ')}
+                  </Body>
+                ) : null}
               </View>
-              <Body size={14} align="right" style={styles.gives}>
-                {stop.gives.map((item) => `+ ${itemName(item)}`).join('\n')}
-              </Body>
             </View>
           );
         })}
@@ -222,8 +224,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderColor: color.ink,
   },
-  time: { width: 66 },
-  gives: { maxWidth: 92 },
+  time: { minWidth: 66, flexShrink: 0 },
   total: {
     flexDirection: 'row',
     alignItems: 'center',

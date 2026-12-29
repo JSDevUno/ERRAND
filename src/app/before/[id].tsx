@@ -183,6 +183,6 @@ function Before({ open, plan }: { open: OpenTrip; plan: Plan }) {
 const styles = StyleSheet.create({
   running: { gap: 8 },
   leave: { alignItems: 'flex-end' },
-  column: { flexDirection: 'column', gap: 4 },
+  column: { flexWrap: 'nowrap', flexDirection: 'column', gap: 4 },
   latest: { flexShrink: 1, maxWidth: 136, paddingBottom: 8 },
 });

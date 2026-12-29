@@ -17,7 +17,6 @@ import {
   Missing,
   NameField,
   Notice,
-  Fields,
   Row,
   Screen,
   Sign,
@@ -97,7 +96,7 @@ export default function Stop() {
         </Sign>
       </Card>
 
-      <Fields>
+      <Row>
         <Stepper
           label={text.stop.duration}
           value={text.minutes(stop.duration)}
@@ -110,7 +109,7 @@ export default function Stop() {
           placeholder="?"
           onChange={(cost) => change({ cost: cost ?? 0, isPriced: cost !== null })}
         />
-      </Fields>
+      </Row>
       {usual ? <Body size={15}>{text.stop.usual(text.minutes(usual))}</Body> : null}
 
       <Check
@@ -120,16 +119,16 @@ export default function Stop() {
         onPress={() => change({ appointment: stop.appointment === null ? 14 * 60 : null })}
       />
       {stop.appointment === null ? null : (
-        <Fields>
+        <Row>
           <TimeStepper
             label={text.stop.appointment}
             value={stop.appointment}
             onChange={(appointment) => change({ appointment })}
           />
-        </Fields>
+        </Row>
       )}
 
-      <Fields>
+      <Row>
         <TimeStepper
           label={text.stop.opens}
           value={openDay.open}
@@ -144,7 +143,7 @@ export default function Stop() {
           min={openDay.open + 30}
           onChange={(value) => setHours(stop.hours.map((day) => day && { ...day, close: value }))}
         />
-      </Fields>
+      </Row>
       <View style={styles.week}>
         {stop.hours.map((day, index) => (
           <Card
@@ -157,7 +156,7 @@ export default function Stop() {
               setHours(stop.hours.map((d, i) => (i === index ? (d ? null : openDay) : d)))
             }
           >
-            <Body size={14} align="center">
+            <Body size={12} align="center" maxFontSizeMultiplier={1}>
               {text.daysShort[index]}
             </Body>
           </Card>
@@ -202,7 +201,7 @@ export default function Stop() {
       <Row>
         <Card
           tint={color.pink}
-          style={shared.fill}
+          style={shared.field}
           label={`${text.stop.needs}: ${listOf(stop.needs)}`}
           onPress={() => router.push(`/needs/${trip.id}?stop=${stop.id}&side=needs`)}
         >
@@ -211,7 +210,7 @@ export default function Stop() {
         </Card>
         <Card
           tint={color.yellow}
-          style={shared.fill}
+          style={shared.field}
           label={`${text.stop.gives}: ${listOf(stop.gives)}`}
           onPress={() => router.push(`/needs/${trip.id}?stop=${stop.id}&side=gives`)}
         >
