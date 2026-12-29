@@ -2,13 +2,7 @@ import { File, Paths } from 'expo-file-system';
 import { initLlama, type LlamaContext } from 'llama.rn';
 import { z } from 'zod';
 
-import {
-  acceptErrands,
-  acceptExplanation,
-  errandsJsonSchema,
-  explainPrompt,
-  readPrompt,
-} from '@/language/aiPrompt';
+import { acceptErrands, errandsJsonSchema, readPrompt } from '@/language/aiPrompt';
 import { type Ai, type AiStatus, MODEL } from './ai.types';
 
 /** The model runs on the phone. Text the user types never leaves it. */
@@ -77,7 +71,7 @@ async function download(): Promise<void> {
   }
 }
 
-async function ask(system: string, user: string, schema?: object): Promise<string | null> {
+async function ask(system: string, user: string, schema: object): Promise<string | null> {
   if (status.state !== 'ready') return null;
   const job = queue.then(async () => {
     try {
@@ -92,10 +86,8 @@ async function ask(system: string, user: string, schema?: object): Promise<strin
         jinja: true,
         enable_thinking: false,
         temperature: 0,
-        n_predict: schema ? 600 : 120,
-        ...(schema
-          ? { response_format: { type: 'json_schema', json_schema: { strict: true, schema } } }
-          : {}),
+        n_predict: 400,
+        response_format: { type: 'json_schema', json_schema: { strict: true, schema } },
       });
       return result.content || result.text;
     } catch {
@@ -128,11 +120,7 @@ export const ai: Ai = {
   async read(text, fallback, rules) {
     const answer = await ask(readPrompt(rules), text.slice(0, 600), errandsJsonSchema(rules));
     if (answer === null) return { errands: fallback, usedAi: false };
-    const errands = acceptErrands(answer, fallback, rules);
+    const errands = acceptErrands(answer, text, fallback, rules);
     return { errands, usedAi: errands !== fallback };
-  },
-  async explain(facts, language) {
-    const answer = await ask(explainPrompt(language), facts);
-    return answer === null ? null : acceptExplanation(answer, facts);
   },
 };

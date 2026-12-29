@@ -58,7 +58,6 @@ export const fil = {
     listening: 'Nakikinig',
     clear: 'Burahin',
     count: (n: number) => (n === 0 ? 'Wala pang nakuhang hinto' : `${n} hinto ang nakuha`),
-    byAi: 'Binasa ng AI',
     useAi: 'Ipabasa sa AI',
     reading: 'Binabasa ng AI',
     said: 'Sinabi mo',
@@ -122,6 +121,7 @@ export const fil = {
     go: 'Hanapin',
     here: 'Nandito ako ngayon',
     hereName: 'Kasalukuyang lugar',
+    locating: 'Hinahanap kung nasaan ka',
     searching: 'Hinahanap',
     none: 'Walang nahanap. Subukan ang ibang salita.',
     offline: 'Hindi makahanap ngayon. Tingnan ang internet.',
@@ -214,7 +214,6 @@ export const fil = {
     ticket: 'Lakad ticket',
     home: 'Oras ng uwi',
     tried: (n: number) => `${n} hakbang ang sinuri.`,
-    byAi: 'Paliwanag ng AI',
     back: 'Balik sa ticket',
     before: (a: string, item: string, b: string) =>
       `Nauna ang ${a} dahil kailangan ang ${item} sa ${b}.`,

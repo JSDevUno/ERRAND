@@ -14,14 +14,12 @@ export interface Ai {
   download(): Promise<void>;
   cancelDownload(): void;
   remove(): Promise<void>;
-  /** Never throws. Falls back to the rule-based reading. */
+  /** Never throws. Only adds stops the rule-based reading missed. */
   read(
     text: string,
     fallback: Errands,
     rules: BaseRules,
   ): Promise<{ errands: Errands; usedAi: boolean }>;
-  /** Null when the AI is not ready or its answer cannot be trusted. */
-  explain(facts: string, language: 'fil' | 'en'): Promise<string | null>;
 }
 
 /** Qwen3 1.7B, Apache 2.0, 4-bit. Pinned by its SHA-256. */

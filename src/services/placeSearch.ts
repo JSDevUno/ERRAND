@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { OpenHours } from '@/engine';
+import type { LatLng, OpenHours } from '@/engine';
 import type { Place } from '@/trip/model';
 import { parseOpeningHours } from './openingHours';
 
@@ -10,6 +10,11 @@ import { parseOpeningHours } from './openingHours';
  */
 const SERVER = 'https://nominatim.openstreetmap.org/search';
 const MIN_GAP_MS = 1100;
+/** Half the width of the area searched first, in degrees. About 55 km. */
+const NEAR_DEGREES = 0.5;
+const MAX_CLOSE = 5;
+const MAX_RESULTS = 8;
+
 let lastCall = 0;
 
 const resultsSchema = z.array(
@@ -26,17 +31,37 @@ export interface FoundPlace extends Place {
   phone: string | null;
 }
 
+/**
+ * Places near `near` come first, because a name such as "Luneta" exists in many
+ * provinces. The rest of the country follows, for trips out of town.
+ */
 export async function searchPlaces(
   query: string,
+  near: LatLng | null = null,
   fetcher: typeof fetch = fetch,
 ): Promise<FoundPlace[]> {
   const text = query.trim().slice(0, 100);
   if (text.length < 3) return [];
+  const close = near ? await request(text, near, fetcher) : [];
+  const anywhere = await request(text, null, fetcher);
+  const isListed = (place: FoundPlace): boolean =>
+    close.some((other) => other.at.lat === place.at.lat && other.at.lng === place.at.lng);
+  return [...close.slice(0, MAX_CLOSE), ...anywhere.filter((place) => !isListed(place))].slice(
+    0,
+    MAX_RESULTS,
+  );
+}
+
+async function request(
+  text: string,
+  near: LatLng | null,
+  fetcher: typeof fetch,
+): Promise<FoundPlace[]> {
   const wait = lastCall + MIN_GAP_MS - Date.now();
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   lastCall = Date.now();
 
-  const url = `${SERVER}?format=jsonv2&limit=6&extratags=1&countrycodes=ph&q=${encodeURIComponent(text)}`;
+  const url = `${SERVER}?format=jsonv2&limit=6&extratags=1&countrycodes=ph&q=${encodeURIComponent(text)}${near ? areaAround(near) : ''}`;
   const response = await fetcher(url, {
     headers: { 'User-Agent': 'E-Lakad/1.1 (https://github.com/JSDevUno/ERRAND)' },
   });
@@ -48,6 +73,9 @@ export async function searchPlaces(
     phone: cleanPhone(item.extratags?.phone ?? item.extratags?.['contact:phone']),
   }));
 }
+
+const areaAround = ({ lat, lng }: LatLng): string =>
+  `&bounded=1&viewbox=${[lng - NEAR_DEGREES, lat - NEAR_DEGREES, lng + NEAR_DEGREES, lat + NEAR_DEGREES].map((n) => n.toFixed(4)).join(',')}`;
 
 /** Keeps only characters that can be dialled. */
 function cleanPhone(value: string | undefined): string | null {

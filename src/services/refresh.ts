@@ -1,4 +1,4 @@
-import { distanceKm } from '@/engine';
+import { distanceKm, type LatLng } from '@/engine';
 import type { Trip, TripStop } from '@/trip/model';
 import { type FoundPlace, searchPlaces } from './placeSearch';
 
@@ -16,14 +16,14 @@ const canRefresh = (stop: TripStop): boolean =>
  */
 export async function refreshStops(
   trip: Trip,
-  search: (query: string) => Promise<FoundPlace[]> = searchPlaces,
+  search: (query: string, near: LatLng) => Promise<FoundPlace[]> = searchPlaces,
 ): Promise<TripStop[] | null> {
   let hasChanged = false;
   const stops = [...trip.stops];
   for (const stop of trip.stops.filter(canRefresh).slice(0, MAX_LOOKUPS)) {
     const place = stop.place;
     if (!place) continue;
-    const found = (await search(place.name)).find(
+    const found = (await search(place.name, place.at)).find(
       (item) => distanceKm(item.at, place.at) <= SAME_PLACE_KM,
     );
     if (!found) continue;

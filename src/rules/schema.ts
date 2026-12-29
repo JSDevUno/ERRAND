@@ -145,6 +145,16 @@ export const rulesSchema = z
       checkedOn: date,
       list: z.array(holiday).max(400),
     }),
+    /** Sample sentences that show the AI how to answer. */
+    examples: z
+      .array(
+        z.object({
+          text: z.string().max(200),
+          errands: z.array(z.object({ words: z.string().max(60), kind: id })).max(10),
+        }),
+      )
+      .max(6)
+      .default([]),
     items: z.array(itemSchema).min(1).max(100),
     meals: z
       .array(window.and(z.object({ name: bothNames, words, isUsual: z.boolean().default(false) })))

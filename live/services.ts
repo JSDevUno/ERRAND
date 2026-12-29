@@ -14,14 +14,9 @@ const tryIt = async (name: string, work: () => Promise<unknown>) => {
   catch (e) { log(name, 'ERROR', String(e), `${Date.now() - t}ms`); }
 };
 (async () => {
-  for (const p of [...rules.branches, ...rules.areas]) {
-    await tryIt(`place ${p.name}`, async () => {
-      const f = await searchPlaces(p.name);
-      return f.slice(0, 3).map((x) => [x.name, +distanceKm(x.at, p).toFixed(2), x.at.lat, x.at.lng, !!x.hours, x.phone]);
-    });
-  }
-  for (const q of ['SM Megamall', 'SM North EDSA', 'Mercury Drug Cubao', 'Jollibee Quiapo', 'BDO Ayala', 'Quiapo Church', 'Robinsons Galleria', 'NBI Clearance Center Manila', 'SSS Diliman', 'Philippine Statistics Authority', 'DFA Aseana', 'DFA Consular Office', 'Baguio Cathedral', 'NAIA Terminal 3', 'Luneta', 'Mang Inasal Marikina', 'zzqqxx'])
-    await tryIt(`search ${q}`, async () => (await searchPlaces(q)).slice(0, 3).map((x) => [x.name, x.at.lat, x.at.lng, x.hours ? 'hours' : 'no hours', x.phone]));
+  const near = { lat: 14.6195, lng: 121.0511 };
+  for (const q of ['Luneta', 'Robinsons Galleria', 'BDO Ayala', 'Baguio', 'Hobbies of Asia', 'Ayala Malls South Park', 'SM City Fairview', 'EDSA Taft', 'Ayala Triangle', 'Philippine Statistics Authority', 'NBI Clearance'])
+    await tryIt(`near ${q}`, async () => (await searchPlaces(q, near)).slice(0, 6).map((x) => [x.name, x.at.lat, x.at.lng]));
   const [a, b, c, d] = ['Cubao, Quezon City', 'Quiapo, Manila', 'Ayala, Makati', 'Alabang, Muntinlupa'].map((n) => rules.areas.find((x) => x.name === n)!);
   const pts = [a, b, c, d].map((x) => ({ lat: x!.lat, lng: x!.lng }));
   for (const ride of [{ type: 'car', plateEnd: null }, { type: 'motor', cc: 155, plateEnd: null }, { type: 'motor', cc: 650, plateEnd: null }] as never[])

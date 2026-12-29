@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
 
 import { formatMinute, type Plan } from '@/engine';
-import { ai } from '@/services/ai';
 import { goBack, type OpenTrip, useItemName, useText, useTrip } from '@/state/hooks';
-import { useApp } from '@/state/store';
 import { explainPlan } from '@/trip/explain';
 import { Body, Button, Missing, NoPlan, Row, Screen, Sign } from '@/ui/components';
 import { color } from '@/ui/theme';
@@ -26,22 +24,7 @@ export default function WhyRoute() {
 function Why({ open, plan }: { open: OpenTrip; plan: Plan }) {
   const text = useText();
   const itemName = useItemName();
-  const language = useApp((state) => state.settings.language);
-  const isAiOn = useApp((state) => state.settings.isAiOn);
   const facts = explainPlan(open.trip, plan, open.context.held, text, itemName);
-  const [fromAi, setFromAi] = useState<{ facts: string; answer: string } | null>(null);
-
-  useEffect(() => {
-    if (!isAiOn) return;
-    let isCurrent = true;
-    void ai.explain(facts, language).then((answer) => {
-      if (isCurrent && answer) setFromAi({ facts, answer });
-    });
-    return () => {
-      isCurrent = false;
-    };
-  }, [facts, language, isAiOn]);
-  const answer = fromAi?.facts === facts ? fromAi.answer : null;
 
   return (
     <Screen
@@ -59,12 +42,7 @@ function Why({ open, plan }: { open: OpenTrip; plan: Plan }) {
       <Sign size={26} tint={color.yellow}>
         {text.why.tried(plan.expanded)}
       </Sign>
-      {answer ? (
-        <Body size={14} tint={color.yellow}>
-          {text.why.byAi}
-        </Body>
-      ) : null}
-      <Body tint={color.white}>{answer ?? facts}</Body>
+      <Body tint={color.white}>{facts}</Body>
     </Screen>
   );
 }

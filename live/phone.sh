@@ -19,7 +19,7 @@ adb shell cmd package query-services --brief -a android.speech.RecognitionServic
 
 echo '--- GPS'
 flow gps-refused <<'Y'
-- launchApp: { clearState: true }
+- launchApp: { clearState: true, permissions: { all: unset } }
 - extendedWaitUntil: { visible: 'Sabihin', timeout: 60000 }
 - tapOn: 'Sabihin'
 - tapOn: 'Saan ka pupunta?'
@@ -53,7 +53,7 @@ adb shell input keyevent BACK
 
 echo '--- LIVE SEARCH AND ROADS'
 flow search <<'Y'
-- launchApp
+- launchApp: { permissions: { all: unset } }
 - extendedWaitUntil: { visible: 'Buksan ang Botika', timeout: 60000 }
 - tapOn: 'Buksan ang Botika'
 - tapOn: { text: 'Baguhin', optional: true }
@@ -66,9 +66,11 @@ texts
 
 echo '--- REMINDER'
 flow reminder <<'Y'
-- launchApp
+- launchApp: { permissions: { all: unset } }
 - extendedWaitUntil: { visible: 'Buksan ang Botika', timeout: 60000 }
 - tapOn: 'Buksan ang Botika'
+- tapOn: { text: 'Pumili kung saan ka aalis', optional: true, index: 0 }
+- tapOn: { text: 'Cubao, Quezon City', optional: true }
 - tapOn: { text: 'Ayusin ang ruta', optional: true }
 - assertVisible: 'Ito ang ruta mo'
 - scrollUntilVisible: { element: 'Paalalahanan ako' }
@@ -92,19 +94,22 @@ fi
 
 echo '--- MIC'
 flow mic <<'Y'
-- launchApp
+- launchApp: { permissions: { all: unset } }
 - extendedWaitUntil: { visible: 'Sabihin', timeout: 60000 }
 - tapOn: 'Sabihin'
 - tapOn: 'Magsalita'
-- tapOn: { text: '.*(While using|WHILE USING).*', optional: true }
-- waitForAnimationToEnd: { timeout: 8000 }
+- extendedWaitUntil: { visible: '.*(While using|WHILE USING).*', timeout: 10000 }
+- tapOn: '.*(While using|WHILE USING).*'
 Y
-sleep 8; texts
-
+( sleep 3; paplay /tmp/say.wav; sleep 1; paplay /tmp/say.wav ) >/dev/null 2>&1 &
+for i in 1 2 3 4 5; do sleep 2; texts | sed -n '2,8p' | tr '\n' ' '; echo; done
+shot mic-after
+adb logcat -d | grep -iE 'SpeechRecog|GoogleTTSRecog|SODA|RecognitionService' | tail -15 | cut -c1-220
+[ -n "$SKIP_AI" ] || {
 echo '--- AI'
 adb shell settings put global auto_time 1
 flow ai-download <<'Y'
-- launchApp
+- launchApp: { permissions: { all: unset } }
 - extendedWaitUntil: { visible: 'Ayos ng app', timeout: 60000 }
 - tapOn: 'Ayos ng app'
 - scrollUntilVisible: { element: 'I-download.*' }
@@ -124,6 +129,7 @@ flow ai-read <<'Y'
 Y
 grep -E 'Binabasa' /tmp/ai-read.log; texts
 adb shell dumpsys meminfo $APP | grep -E 'TOTAL PSS|TOTAL RSS'
+}
 echo '--- LOG'
 adb logcat -d -v time ReactNativeJS:V AndroidRuntime:E DEBUG:F '*:S' | tail -40 | cut -c1-240
 exit 0

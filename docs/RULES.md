@@ -23,6 +23,7 @@ broken file keeps its old copy.
 | `travel` | Speeds, waiting, fares, gas, parking, rush hour. All estimates |
 | `vehicle` | Expressway limit, engine choices, number coding |
 | `holidays` | Fixed dates, yearly dates, dates counted from Easter |
+| `examples` | Sample sentences that show the AI how to answer |
 | `items` | IDs and papers, and which stop gives each one |
 | `meals` | Mealtimes |
 | `kinds` | Kinds of stops: words, usual minutes, hours, what they need and give |

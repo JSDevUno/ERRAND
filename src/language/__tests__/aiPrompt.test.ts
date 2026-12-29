@@ -1,52 +1,41 @@
 import { bundledRules as RULES } from '@/rules/rules';
-import { acceptErrands, acceptExplanation } from '../aiPrompt';
+import { acceptErrands } from '../aiPrompt';
 import { readErrands } from '../reader';
 
-const fallback = readErrands('DFA ng 2 PM, tapos parcel', RULES);
-const answer = (change: object): string =>
-  JSON.stringify({
-    errands: [{ kind: 'dfa', title: null, at: '14:00', must: true }],
-    has: [],
-    dayOffset: null,
-    weekday: null,
-    departAt: null,
-    returnBy: '17:30',
-    budget: null,
-    ride: null,
-    ...change,
-  });
+const TEXT = 'DFA ng 2 PM, tapos ihatid ang aso sa vet, tapos parcel';
+const known = readErrands(TEXT, RULES);
+const accept = (errands: unknown, text = TEXT) =>
+  acceptErrands(JSON.stringify({ errands }), text, readErrands(text, RULES), RULES);
 
 describe('acceptErrands', () => {
-  it('uses the AI answer and adds what it missed', () => {
-    const result = acceptErrands(answer({}), fallback, RULES);
-    expect(result.errands.map((e) => [e.kind, e.at])).toEqual([
-      ['dfa', 840],
-      ['parcel', null],
+  it('adds a stop the rules missed, in the words of the user', () => {
+    const result = accept([
+      { words: 'DFA ng 2 PM', kind: 'dfa' },
+      { words: 'ihatid ang aso sa vet', kind: 'other' },
     ]);
-    expect(result.returnBy).toBe(1050);
+    expect(result.errands).toEqual([
+      ...known.errands,
+      { kind: 'other', title: 'Ihatid ang aso sa vet', at: null, must: true },
+    ]);
   });
 
   it.each([
-    ['broken JSON', '{"errands": ['],
-    [
-      'an invented kind',
-      answer({ errands: [{ kind: 'casino', title: null, at: null, must: true }] }),
-    ],
-    ['no errands', answer({ errands: [] })],
-    ['a wrong type', answer({ budget: 'marami' })],
-  ])('falls back on %s', (_, text) => {
-    expect(acceptErrands(text, fallback, RULES)).toBe(fallback);
+    ['words the user never said', [{ words: 'kumuha ng lisensya', kind: 'lto' }]],
+    ['a second meaning for words already read', [{ words: 'DFA ng 2 PM', kind: 'lto' }]],
+    ['a kind that is already there', [{ words: 'ihatid ang aso sa vet', kind: 'parcel' }]],
+    ['an invented kind', [{ words: 'ihatid ang aso sa vet', kind: 'casino' }]],
+    ['no errands', []],
+    ['a wrong shape', 'marami'],
+  ])('ignores %s', (_, errands) => {
+    expect(accept(errands)).toEqual(known);
   });
-});
 
-describe('acceptExplanation', () => {
-  const facts = 'Una ang ATM. DFA sa 2:00 PM.';
-  it('keeps grounded text and drops hidden thinking', () => {
-    expect(acceptExplanation('<think>hmm 99</think>Una ang ATM bago ang DFA ng 2:00.', facts)).toBe(
-      'Una ang ATM bago ang DFA ng 2:00.',
-    );
+  it('ignores broken JSON', () => {
+    expect(acceptErrands('{"errands": [', TEXT, known, RULES)).toBe(known);
   });
-  it('rejects made-up numbers', () => {
-    expect(acceptExplanation('Aabot ka sa DFA ng 3:45 PM.', facts)).toBeNull();
+
+  it('never changes times, budget, or what the user has', () => {
+    const answer = JSON.stringify({ errands: [], has: ['valid-id'], budget: 5, departAt: '01:00' });
+    expect(acceptErrands(answer, TEXT, known, RULES)).toEqual(known);
   });
 });

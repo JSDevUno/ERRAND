@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "revision": 1,
-  "updated": "2026-12-29",
+  "revision": 2,
+  "updated": "2026-12-30",
   "planning": {
     "departAt": "08:00",
     "returnBy": "18:00",
@@ -13,8 +13,8 @@
     "remindBefore": 30
   },
   "travel": {
-    "note": "Tantiya lang. Hindi pa nasusukat.",
-    "checkedOn": null,
+    "note": "Pamasahe: modern jeep ayon sa LTFRB mula Setyembre 28, 2026. Toll: karaniwan ng NLEX at SLEX, mas mahal ang Skyway. Tantiya ang bilis, gas at parking.",
+    "checkedOn": "2026-12-30",
     "detour": 1.35,
     "walkKmh": 4.5,
     "walkMaxKm": 0.8,
@@ -24,16 +24,16 @@
       "cityKmh": 16,
       "longKmh": 45,
       "waitMinutes": 10,
-      "baseFare": 15,
+      "baseFare": 17,
       "baseKm": 4,
-      "perKm": 2.2
+      "perKm": 2.4
     },
     "motor": {
       "cityKmh": 24,
       "longKmh": 40,
       "expresswayKmh": 60,
       "perKm": 2.5,
-      "tollPerKm": 3.5,
+      "tollPerKm": 5,
       "parkMinutes": 5,
       "parkFee": 20
     },
@@ -42,7 +42,7 @@
       "longKmh": 40,
       "expresswayKmh": 60,
       "perKm": 7,
-      "tollPerKm": 3.5,
+      "tollPerKm": 5,
       "parkMinutes": 10,
       "parkFee": 50
     },
@@ -182,6 +182,22 @@
       }
     ]
   },
+  "examples": [
+    {
+      "text": "Manonood kami ng sine, tapos sunduin ang bata sa school",
+      "errands": [
+        { "words": "manonood kami ng sine", "kind": "mall" },
+        { "words": "sunduin ang bata sa school", "kind": "school" }
+      ]
+    },
+    {
+      "text": "Ipapaayos ko ang aircon bago pumunta kay Tita",
+      "errands": [
+        { "words": "ipapaayos ko ang aircon", "kind": "repair" },
+        { "words": "kay tita", "kind": "friend" }
+      ]
+    }
+  ],
   "items": [
     {
       "id": "valid-id",
@@ -930,7 +946,11 @@
         "ayala malls",
         "trinoma",
         "megamall",
-        "mag shopping"
+        "mag shopping",
+        "sine",
+        "sinehan",
+        "movie",
+        "cinema"
       ],
       "minutes": 90,
       "hours": {
@@ -973,7 +993,11 @@
         "repair",
         "talyer",
         "vulcanizing",
-        "change oil"
+        "change oil",
+        "ipaayos",
+        "ipapaayos",
+        "paayos",
+        "magpaayos"
       ],
       "minutes": 60,
       "hours": {
@@ -1140,8 +1164,8 @@
     {
       "kind": "psa",
       "name": "PSA East Avenue, Quezon City",
-      "lat": 14.642,
-      "lng": 121.048
+      "lat": 14.6391,
+      "lng": 121.0454
     },
     {
       "kind": "psa",
@@ -1158,8 +1182,8 @@
     {
       "kind": "dfa",
       "name": "DFA Aseana, Parañaque",
-      "lat": 14.5286,
-      "lng": 120.9907
+      "lat": 14.5298,
+      "lng": 120.9902
     },
     {
       "kind": "dfa",

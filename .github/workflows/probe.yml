@@ -14,21 +14,28 @@ jobs:
       - run: npx --yes tsx live/services.ts
   ai:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        model:
+          - unsloth/Qwen3-1.7B-GGUF:Q4_K_M
+          - unsloth/Qwen3-4B-GGUF:Q4_K_M
+          - unsloth/gemma-3-1b-it-GGUF:Q4_K_M
+          - unsloth/gemma-4-E2B-it-GGUF:Q4_K_M
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: |
-          curl -fsSL -o model.gguf https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf
-          echo "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897  model.gguf" | sha256sum -c
-          docker run -d --name llama -p 8080:8080 -v "$PWD:/m" ghcr.io/ggml-org/llama.cpp:server -m /m/model.gguf -c 4096 --host 0.0.0.0 --jinja
-          for i in $(seq 60); do curl -fs http://127.0.0.1:8080/health && break; sleep 2; done
-          npx --yes tsx live/ai.ts || docker logs llama | tail -50
+          docker run -d --name llama -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf ${{ matrix.model }} --no-mmproj -c 4096 --host 0.0.0.0 --jinja
+          for i in $(seq 300); do curl -fs http://127.0.0.1:8080/health >/dev/null && break; sleep 2; done
+          npx --yes tsx live/ai.ts ${{ matrix.model }} || docker logs llama | tail -30
   phone:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env: { SKIP_AI: '1' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -37,7 +44,9 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          sudo apt-get install -y -q imagemagick >/dev/null
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q imagemagick pulseaudio pulseaudio-utils espeak-ng >/dev/null
+          pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink sink_name=voice; pactl set-default-sink voice; pactl set-default-source voice.monitor
+          espeak-ng -v en-us -s 130 -w /tmp/say.wav 'pharmacy, then grocery'
           curl -fsSL https://get.maestro.mobile.dev | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - uses: reactivecircus/android-emulator-runner@v2
@@ -49,4 +58,5 @@ jobs:
           cores: 4
           ram-size: 5120M
           disk-size: 9000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -allow-host-audio
           script: sh live/phone.sh "$(find apk -name '*.apk' | head -1)"
