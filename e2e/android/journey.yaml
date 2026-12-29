@@ -78,6 +78,8 @@ appId: io.github.jsdevuno.lakad
 - tapOn: 'Ibahagi'
 - tapOn: 'QR'
 - takeScreenshot: 10-share
+# The first one closes the QR.
+- back
 - back
 - assertVisible: 'Bago umalis'
 - tapOn: 'Handa na, alis|Alis, kulang.*'
