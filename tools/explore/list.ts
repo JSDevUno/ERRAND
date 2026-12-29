@@ -182,11 +182,9 @@ export function withPages(
   const sights = rules.interests
     .filter((interest) => interest.isUsual)
     .flatMap((interest) => interest.presets.map((preset) => tagsOf(preset, presets)));
-  // A wide area, such as a whole range of hills, is too big to be listed itself.
+  // A page can belong to something that is not listed, such as a whole range of hills.
   const linked = new Set(
-    features.flatMap(({ tags, box }) =>
-      tags.wikidata && sizeKm(box) <= rules.biggestKm ? tags.wikidata : [],
-    ),
+    toPlaces(features, new Map(), rules, presets).flatMap(({ page }) => page || []),
   );
   const byName = new Map<string, Feature[]>();
   for (const feature of features) {
