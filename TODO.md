@@ -54,6 +54,7 @@ if the step "Build the APK" is green.
 - [x] Online first, with labelled estimates when offline
 - [x] Sharing by link and QR
 - [x] 165 unit tests and 13 full browser journeys passing
+- [x] Android APK built by GitHub, with a short test on an emulator
 
 ## Written, but not tested for real
 
@@ -64,9 +65,9 @@ if the step "Build the APK" is green.
 
 ## To do next, in order
 
-1. [ ] **Android build.** Open the Actions tab. The first run failed on Java setup,
-       which was fixed. The second run was still building when this was written.
-       If it is red, open the failed step and fix that first.
+1. [x] **Android build.** Passed on 29 December 2026. The APK was made, installed on
+       an Android 14 emulator, and a short journey passed: plan a trip, open the map
+       and "Bakit?" screens, close the app, and find the trip still saved.
 2. [ ] Install the APK on a phone and go through the checklist in
        [docs/PLAN.md](docs/PLAN.md).
 3. [ ] Test the AI with real Taglish sentences. If it is too slow, keep the quick
