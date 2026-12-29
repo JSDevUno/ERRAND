@@ -39,3 +39,11 @@ coverage/
 .DS_Store
 Thumbs.db
 *.bak
+
+# generated
+expo-env.d.ts
+.kotlin/
+*.tsbuildinfo
+npm-debug.*
+test-results/
+playwright-report/
