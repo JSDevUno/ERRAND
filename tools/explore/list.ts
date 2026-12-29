@@ -182,7 +182,12 @@ export function withPages(
   const sights = rules.interests
     .filter((interest) => interest.isUsual)
     .flatMap((interest) => interest.presets.map((preset) => tagsOf(preset, presets)));
-  const linked = new Set(features.flatMap(({ tags }) => tags.wikidata ?? []));
+  // A wide area, such as a whole range of hills, is too big to be listed itself.
+  const linked = new Set(
+    features.flatMap(({ tags, box }) =>
+      tags.wikidata && sizeKm(box) <= rules.biggestKm ? tags.wikidata : [],
+    ),
+  );
   const byName = new Map<string, Feature[]>();
   for (const feature of features) {
     const { tags } = feature;
