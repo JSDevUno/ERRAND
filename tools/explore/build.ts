@@ -189,7 +189,8 @@ async function getAreas(rules: ExploreRules, readers: (tags: Tags) => number, pa
           (isInside(area, other) || isInBox(other, area.box) || distanceKm(area, other) < 5),
       );
       if (isListed) continue;
-      area.inside = parentOf(area, [...parents, ...towns.filter((town) => town.border)]);
+      const bordered = towns.filter((town) => town.border);
+      area.inside = parentOf(area, type === SPOT ? [...parents, ...bordered] : parents);
       extra.push(area);
     }
   }
@@ -248,7 +249,19 @@ const pages = new Set(
 const readers = await getReaders(pages);
 console.log(`Page views for ${readers.size} of ${pages.size} pages`);
 const { towns, areas } = await getAreas(explore, (t) => readers.get(t.wikidata ?? '') ?? 0, parts);
-const places = toPlaces(features, readers, explore, presets);
+const volcanoes = (
+  await askMap(
+    `nwr["natural"="volcano"]["volcano:status"="active"](${COUNTRY.join(',')});out tags bb;`,
+  )
+).flatMap(toFeature);
+console.log(`Active volcanoes: ${volcanoes.map(({ tags }) => tags.name).join(', ')}`);
+const places = toPlaces(
+  features,
+  readers,
+  explore,
+  presets,
+  volcanoes.map(({ box }) => centreOf(box)),
+);
 console.log(`${places.length} places, ${areas.length} areas`);
 if (places.length < FEWEST.places || areas.length < FEWEST.areas || readers.size < FEWEST.readers) {
   throw new Error('Too little was found. Keeping the old lists.');

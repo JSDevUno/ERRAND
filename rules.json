@@ -61,6 +61,8 @@
     "most": 60,
     "biggestKm": 12,
     "knownFrom": 500,
+    "volcanoKm": 4,
+    "never": ["natural/volcano", "historic/memorial/plaque"],
     "notForVisitors": [
       "private",
       "convent",

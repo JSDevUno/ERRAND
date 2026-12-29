@@ -30,6 +30,10 @@ export interface ExploreRules {
   most: number;
   biggestKm: number;
   knownFrom: number;
+  /** Nothing is listed this close to an active volcano. */
+  volcanoKm: number;
+  /** Categories that are never listed, even with another category. */
+  never: readonly string[];
   notForVisitors: readonly string[];
   areaWords: readonly string[];
   interests: readonly { id: string; presets: readonly string[]; ifKnown: readonly string[] }[];
@@ -40,6 +44,8 @@ export interface Place extends Point {
   interest: string;
   /** Yearly readers of its encyclopedia page. 1 when it has a page nobody opened, 0 when none. */
   readers: number;
+  /** Its encyclopedia page. Two entries with one page are the same place. */
+  page: string;
   /** How many useful facts the map has. */
   details: number;
   hours: string;
@@ -158,9 +164,11 @@ export function toPlaces(
   readers: ReadonlyMap<string, number>,
   rules: ExploreRules,
   presets: Presets,
+  volcanoes: readonly Point[] = [],
 ): Place[] {
   const shared = sharedPages(features);
   const closedNames = wordPattern(rules.notForVisitors);
+  const never = rules.never.map((preset) => tagsOf(preset, presets));
   const kinds = rules.interests.map(({ id, presets: usual, ifKnown }) => ({
     id,
     usual: usual.map((preset) => tagsOf(preset, presets)),
@@ -179,8 +187,9 @@ export function toPlaces(
       tags.disused === 'yes' ||
       tags.abandoned === 'yes';
     if (!name || !interest || isClosed || sizeKm(box) > rules.biggestKm) return [];
-    if (closedNames.test(name)) return [];
+    if (closedNames.test(name) || never.some((wanted) => fits(tags, wanted))) return [];
     const { lat, lng } = centreOf(box);
+    if (volcanoes.some((top) => distanceKm(top, { lat, lng }) <= rules.volcanoKm)) return [];
     return [
       {
         name,
@@ -188,6 +197,7 @@ export function toPlaces(
         lat: Number(lat.toFixed(5)),
         lng: Number(lng.toFixed(5)),
         readers: views,
+        page: hasPage ? (tags.wikidata ?? '') : '',
         details: USEFUL.filter((key) => tags[key]).length,
         hours: (tags.opening_hours ?? '').slice(0, 120),
         phone: (tags.phone ?? tags['contact:phone'] ?? '').slice(0, 40),
@@ -221,7 +231,8 @@ function rank(places: readonly Place[], from: Point, most: number): Place[] {
     const used = count.get(place.interest) ?? 0;
     const isRepeat = kept.some(
       (other) =>
-        plain(other.name) === plain(place.name) && distanceKm(other, place) < SAME_PLACE_KM / 2,
+        (place.page !== '' && other.page === place.page) ||
+        (plain(other.name) === plain(place.name) && distanceKm(other, place) < SAME_PLACE_KM / 2),
     );
     if (used >= most || isRepeat) continue;
     count.set(place.interest, used + 1);
@@ -269,7 +280,10 @@ export function listFor(
     west: area.box.west - reach,
     east: area.box.east + reach,
   };
-  const close = places.filter((place) => isInBox(place, around));
+  const close = places.filter(
+    // An island is not a place to visit on itself.
+    (place) => isInBox(place, around) && plain(place.name) !== plain(area.name),
+  );
   const own = close.filter(isOwn);
   const ownSet = new Set(own);
   const outside = close.filter(
