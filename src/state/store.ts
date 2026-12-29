@@ -12,7 +12,14 @@ import { clearRoads } from '@/services/roads';
 import { checkRules } from '@/services/rulesUpdate';
 import type { Trip } from '@/trip/model';
 import { usedPlaces } from '@/trip/places';
-import { type Defaults, finishTrip, keptItems, measuredStops, measuredTravels } from '@/trip/trip';
+import {
+  type Defaults,
+  finishTrip,
+  keptItems,
+  measuredStops,
+  measuredTravels,
+  translateTrip,
+} from '@/trip/trip';
 
 export const newId = (): string => Crypto.randomUUID();
 export const nowMinute = (): number => toMinute(new Date());
@@ -256,6 +263,11 @@ export const useApp = create<AppState>()((set, get) => {
       set({ settings });
       if (change.myTravel) changeRules({}, settings);
       write((repo) => repo.saveSettings(change));
+      const { language } = change;
+      if (!language) return;
+      const trips = get().trips.map((trip) => translateTrip(trip, get().rules, language));
+      set({ trips });
+      for (const trip of trips) write((repo) => repo.saveTrip(trip));
     },
 
     roadsLoaded: () => set(({ roadsVersion }) => ({ roadsVersion: roadsVersion + 1 })),

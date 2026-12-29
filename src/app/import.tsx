@@ -6,7 +6,7 @@ import { fromLinkData } from '@/services/share';
 import { useText } from '@/state/hooks';
 import { newId, tripDefaults, useApp } from '@/state/store';
 import type { Trip } from '@/trip/model';
-import { createStop } from '@/trip/trip';
+import { createStop, translateTrip } from '@/trip/trip';
 import { Body, Button, Card, Notice, Row, Screen, Sign } from '@/ui/components';
 import { color } from '@/ui/theme';
 
@@ -49,7 +49,7 @@ export default function Import() {
       reminderId: null,
       createdAt: new Date().toISOString(),
     };
-    saveTrip(trip);
+    saveTrip(translateTrip(trip, defaults.rules, defaults.language));
     router.replace(`/build/${trip.id}`);
   };
 

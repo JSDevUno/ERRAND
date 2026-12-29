@@ -38,7 +38,7 @@ export async function searchPlaces(
 
   const url = `${SERVER}?format=jsonv2&limit=6&extratags=1&countrycodes=ph&q=${encodeURIComponent(text)}`;
   const response = await fetcher(url, {
-    headers: { 'User-Agent': 'Lakad/1.0 (https://github.com/JSDevUno/ERRAND)' },
+    headers: { 'User-Agent': 'E-Lakad/1.1 (https://github.com/JSDevUno/ERRAND)' },
   });
   if (!response.ok) throw new Error(`Place search failed: ${response.status}`);
   return resultsSchema.parse(await response.json()).map((item) => ({

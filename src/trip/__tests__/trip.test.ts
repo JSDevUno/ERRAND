@@ -21,6 +21,7 @@ import {
   solveTrip,
   startTrip,
   toProblem,
+  translateTrip,
   undoStep,
 } from '../trip';
 
@@ -68,6 +69,17 @@ function doNext(trip: Trip, now: number): { trip: Trip; now: number } {
   const arrived = arrive(trip, visit.stopId, at(Math.max(now, visit.arriveAt)));
   return { trip: finishStop(arrived, visit.stopId, at(visit.endAt)), now: visit.endAt };
 }
+
+describe('translateTrip', () => {
+  it('follows the language but keeps names the user typed', () => {
+    const typed = make('Tapos kain, sundo kay Ana');
+    const english = translateTrip(typed, RULES, 'en');
+    expect(english.name).toBe('Meal');
+    expect(english.stops.map((stop) => stop.name)).toContain('Meal');
+    expect(english.stops.map((stop) => stop.name).join()).toMatch(/Ana/);
+    expect(translateTrip(english, RULES, 'fil')).toEqual(typed);
+  });
+});
 
 describe('createTrip', () => {
   it('goes from one sentence to a complete plan', () => {

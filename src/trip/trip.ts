@@ -83,6 +83,25 @@ export function createStop(
   };
 }
 
+/** Names the app gave follow the chosen language. Names the user typed stay. */
+export function translateTrip(trip: Trip, rules: Rules, language: 'fil' | 'en'): Trip {
+  const translate = (name: string, kindIds: readonly string[]): string => {
+    const own = rules.kinds.filter((kind) => kindIds.includes(kind.id));
+    const known = [...own, ...rules.meals].find((thing) =>
+      Object.values(thing.name).includes(name),
+    );
+    return known?.name[language] ?? name;
+  };
+  return {
+    ...trip,
+    name: translate(
+      trip.name,
+      trip.stops.map((stop) => stop.kind),
+    ),
+    stops: trip.stops.map((stop) => ({ ...stop, name: translate(stop.name, [stop.kind]) })),
+  };
+}
+
 /** Mealtimes, so A* does not put lunch at eight in the morning. */
 function mealFor(errand: CompleteErrand, rules: Rules, departAt: Minute, returnBy: Minute) {
   if (!kindOf(rules, errand.kind).isMeal || errand.at !== null) return undefined;

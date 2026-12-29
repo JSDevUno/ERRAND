@@ -1,9 +1,10 @@
-# LAKAD
+# E-LAKAD
 
 A free Android app that plans a day of errands or a trip in the Philippines.
-You say or type where you need to go. It works for commuters, motorcycles and cars. A\* finds the best order using opening hours,
-travel time, budget, how you travel, and what must come first. If something goes
-wrong on the way, it replans.
+You say or type where you need to go. It works for commuters, motorcycles, and
+cars, in Taglish or English. A\* finds the best order using opening hours, travel
+time, budget, how you travel, and what must come first. If something goes wrong
+on the way, it replans.
 
 **Status:** working app, tested in a browser and briefly on an
 Android emulator. It still needs testing on real phones.

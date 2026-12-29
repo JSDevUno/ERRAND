@@ -56,8 +56,8 @@ export default function Home() {
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.roof}>
         <View style={styles.lamp} />
-        <Sign accessibilityRole="header" size={58} tint={color.yellow} style={styles.name}>
-          Lakad
+        <Sign accessibilityRole="header" size={50} tint={color.yellow} style={styles.name}>
+          E-Lakad
         </Sign>
         <View style={styles.lamp} />
       </View>

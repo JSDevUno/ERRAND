@@ -296,7 +296,7 @@ export const en: Text = {
     note: 'Your friend adds their own start and ride. A* finds a new route for them.',
     qr: 'QR',
     send: 'Send',
-    message: (name, stops, link) => `${name}: ${stops}\n\nOpen in Lakad:\n${link}`,
+    message: (name, stops, link) => `${name}: ${stops}\n\nOpen in E-Lakad:\n${link}`,
     tooLong: 'Too long for a QR code. Send the link instead.',
   },
   import: {

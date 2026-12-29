@@ -309,7 +309,7 @@ export const fil = {
     qr: 'QR',
     send: 'Ipadala',
     message: (name: string, stops: string, link: string) =>
-      `${name}: ${stops}\n\nBuksan sa Lakad:\n${link}`,
+      `${name}: ${stops}\n\nBuksan sa E-Lakad:\n${link}`,
     tooLong: 'Masyadong mahaba para sa QR. Ipadala na lang ang link.',
   },
   import: {

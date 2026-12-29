@@ -15,7 +15,7 @@ Notifications.setNotificationHandler({
 export async function remind(title: string, body: string, at: Date): Promise<string | null> {
   if (at.getTime() <= Date.now()) return null;
   await Notifications.setNotificationChannelAsync(CHANNEL, {
-    name: 'Lakad',
+    name: 'E-Lakad',
     importance: Notifications.AndroidImportance.HIGH,
   });
   const permission = await Notifications.requestPermissionsAsync();

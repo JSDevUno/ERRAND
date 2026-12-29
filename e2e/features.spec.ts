@@ -150,6 +150,8 @@ test('changes language and deletes everything', async ({ page }) => {
   await page.screenshot({ path: 'test-results/settings.png' });
   await page.goto('/');
   await see(page, 'Where to?');
+  await see(page, 'E-Lakad');
+  await see(page, 'Pharmacy');
   await page.goto('/settings');
   await press(page, 'Delete all data');
   await press(page, 'Delete everything');
