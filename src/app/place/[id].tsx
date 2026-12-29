@@ -36,6 +36,7 @@ export default function PlacePicker() {
   const changeSettings = useApp((state) => state.changeSettings);
   const [words, setWords] = useState('');
   const [search, setSearch] = useState<Search>({ state: 'idle' });
+  const [isLocating, setLocating] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   if (!open) return <Missing />;
 
@@ -83,15 +84,18 @@ export default function PlacePicker() {
   const find = async () => {
     setSearch({ state: 'busy' });
     try {
-      setSearch({ state: 'found', places: await searchPlaces(words) });
+      setSearch({ state: 'found', places: await searchPlaces(words, trip.start?.at ?? home?.at) });
     } catch {
       setSearch({ state: 'failed' });
     }
   };
 
   const pickHere = async () => {
+    if (isLocating) return;
     setProblem(null);
+    setLocating(true);
     const result = await currentPlace(text.place.hereName);
+    setLocating(false);
     if (result.ok) choose(result.place);
     else setProblem(result.reason === 'denied' ? text.place.denied : text.place.off);
   };
@@ -151,7 +155,7 @@ export default function PlacePicker() {
         </Card>
       ) : null}
       <Card tint={color.green} onPress={() => void pickHere()}>
-        <Sign size={17}>{text.place.here}</Sign>
+        <Sign size={17}>{isLocating ? text.place.locating : text.place.here}</Sign>
       </Card>
       {problem ? <Notice>{problem}</Notice> : null}
 

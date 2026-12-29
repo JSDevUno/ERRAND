@@ -52,7 +52,7 @@ const word = (pattern: string): string => String.raw`(?<![\w-])(?:${pattern})(?!
 const blank = (text: string, from: number, length: number): string =>
   text.slice(0, from) + '·'.repeat(length) + text.slice(from + length);
 
-const normalise = (text: string): string =>
+export const normalise = (text: string): string =>
   text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

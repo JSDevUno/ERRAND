@@ -153,6 +153,7 @@ describe('place search', () => {
   it('returns short names with coordinates', async () => {
     const found = await searchPlaces(
       'megamall',
+      null,
       reply([
         {
           display_name: 'SM Megamall, EDSA, Mandaluyong, 1550',
@@ -171,9 +172,22 @@ describe('place search', () => {
       },
     ]);
   });
+  it('lists places near the start first, then the rest of the country', async () => {
+    const place = (name: string, lat: number) => ({ display_name: name, lat, lon: 121 });
+    const manila = place('Luneta, Manila', 14.58);
+    const fetcher = jest.fn(async (url: string) => {
+      const isNear = url.includes('bounded=1&viewbox=120.5000,14.1000,121.5000,15.1000');
+      return {
+        ok: true,
+        json: async () => (isNear ? [manila] : [place('Luneta, Leyte', 10.8), manila]),
+      } as Response;
+    });
+    const found = await searchPlaces('Luneta', { lat: 14.6, lng: 121 }, fetcher as never);
+    expect(found.map(({ name }) => name)).toEqual(['Luneta, Manila', 'Luneta, Leyte']);
+  });
   it('does not search for one or two letters', async () => {
     const fetcher = reply([]);
-    expect(await searchPlaces('sm', fetcher)).toEqual([]);
+    expect(await searchPlaces('sm', null, fetcher)).toEqual([]);
     expect(fetcher).not.toHaveBeenCalled();
   });
 });

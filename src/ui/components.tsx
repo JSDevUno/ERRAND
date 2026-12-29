@@ -14,6 +14,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -92,6 +93,7 @@ export function Screen({ title, tint, isDark = false, footer, right, children }:
   ) : null;
   return (
     <View style={[styles.screen, { backgroundColor: tint, paddingTop: insets.top }]}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <View style={[styles.header, styles.column]}>
         <Pressable
           accessibilityRole="button"

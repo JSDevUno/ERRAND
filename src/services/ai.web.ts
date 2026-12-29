@@ -11,5 +11,4 @@ export const ai: Ai = {
   cancelDownload: () => undefined,
   remove: async () => undefined,
   read: async (_text, fallback) => ({ errands: fallback, usedAi: false }),
-  explain: async () => null,
 };

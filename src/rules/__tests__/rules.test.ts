@@ -88,7 +88,7 @@ describe('no facts in the code', () => {
   it('keeps vehicle numbers and fares out of the planning code', () => {
     const planning = code.filter(({ path }) => /src.(engine|language|trip)/.test(path));
     const { expresswayMinCc, usualCc } = json.vehicle;
-    const numbers = [expresswayMinCc, usualCc, json.travel.detour, json.travel.car.tollPerKm];
+    const numbers = [expresswayMinCc, usualCc, json.travel.detour, json.travel.commute.baseFare];
     for (const number of numbers) {
       const pattern = new RegExp(`(?<![\\d.])${String(number).replace('.', '\\.')}(?![\\d.])`);
       expect(planning.filter(({ text }) => pattern.test(text)).map(({ path }) => path)).toEqual([]);

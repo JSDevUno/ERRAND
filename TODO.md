@@ -60,15 +60,13 @@ if the step "Build the APK" is green.
 - [x] Edit what a stop needs and gives, add your own kinds of stops, correct fares
 - [x] Learns real durations and travel pace from finished trips
 - [x] Late trips, trips past midnight, undo, two trips at once, failed saving
-- [x] 302 unit tests, 22 browser journeys, every screen at 6 sizes in 2 languages, and random users that tap anything
+- [x] 309 unit tests, 22 browser journeys, every screen at 6 sizes in 2 languages, and random users that tap anything
 - [x] Android APK built by GitHub, with a short test on an emulator
 
 ## Written, but not tested for real
 
-- [ ] 3D map with real tiles
-- [ ] GPS, mic, voice, and reminders on a phone
-- [ ] AI model download and answers (Qwen3 1.7B, about 1.1 GB)
-- [ ] Live road times and place search (tested only with sample answers)
+- [ ] Filipino speech through the mic, and the voice during a trip
+- [ ] Speed and battery on a real phone
 
 ## To do next, in order
 
@@ -77,10 +75,11 @@ if the step "Build the APK" is green.
        and "Bakit?" screens, close the app, and find the trip still saved.
 2. [ ] Install the APK on a phone and go through the checklist in
        [docs/PLAN.md](docs/PLAN.md).
-3. [ ] Test the AI with real Taglish sentences. If it is too slow, keep the quick
-       reader and leave the AI off.
-4. [ ] Replace the approximate places in `rules.json` with checked ones.
-5. [ ] Check fares, speeds, hours, and requirements in `rules.json` against real trips.
+3. [x] Test the AI with real Taglish sentences. The rule-based reader was more
+       accurate, so the AI may only suggest stops it missed, marked for the user.
+4. [ ] Decide on a stronger AI model. Gemma 4 E2B made fewer mistakes but is bigger.
+5. [ ] Check speeds, gas, parking, hours, and requirements in `rules.json` against
+       real trips. Fares (LTFRB, 28 September 2026), tolls, PSA, and DFA places are checked.
 6. [ ] Ask 5 people to finish a real errand with it, and fix what confuses them.
 7. [ ] Before the Play Store: make a private signing key, never commit it, and
        write a privacy policy.

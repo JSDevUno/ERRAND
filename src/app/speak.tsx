@@ -79,6 +79,15 @@ export default function Speak() {
     setReading(false);
   };
 
+  /** The AI adds its stops after the ones the rules read. */
+  const isFromAi = (index: number): boolean =>
+    index >= quick.errands.length && index < errands.errands.length;
+  const remove = (index: number) =>
+    setAiReading({
+      words,
+      errands: { ...errands, errands: errands.errands.filter((_, other) => other !== index) },
+    });
+
   const next = () => {
     const trip = createTrip(errands, tripDefaults());
     saveTrip(trip);
@@ -159,15 +168,24 @@ export default function Speak() {
           <Sign size={19} style={styles.name}>
             {errand.title ?? kindOf(rules, errand.kind).name[language]}
           </Sign>
-          <Body size={15} style={styles.note}>
-            {errand.neededBy
-              ? text.speak.neededFor(itemName(errand.neededBy))
-              : errand.at !== null
-                ? text.speak.at(formatMinute(errand.at, true))
-                : errand.must
-                  ? text.speak.said
-                  : text.speak.optional}
-          </Body>
+          <View style={styles.note}>
+            <Body size={15}>
+              {isFromAi(index)
+                ? text.speak.byAi
+                : errand.neededBy
+                  ? text.speak.neededFor(itemName(errand.neededBy))
+                  : errand.at !== null
+                    ? text.speak.at(formatMinute(errand.at, true))
+                    : errand.must
+                      ? text.speak.said
+                      : text.speak.optional}
+            </Body>
+            {isFromAi(index) ? (
+              <Row>
+                <Button label={text.speak.remove} size={13} onPress={() => remove(index)} />
+              </Row>
+            ) : null}
+          </View>
         </Card>
       ))}
     </Screen>
@@ -191,5 +209,5 @@ const styles = StyleSheet.create({
   count: { marginTop: 6 },
   errand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { flex: 1 },
-  note: { width: '45%' },
+  note: { width: '45%', gap: 6 },
 });
