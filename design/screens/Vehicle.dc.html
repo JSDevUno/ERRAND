@@ -36,7 +36,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D91E
 <sc-for list="{{ rules }}" as="r" hint-placeholder-count="3"><div style="padding: 11px 14px 8px; background: {{ r.bg }}; color: {{ r.fg }}; border: 3px solid #17155C"><span style="display: block; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 18px">{{ r.t }}</span><span style="display: block; margin-top: 3px; font-size: 16px; line-height: 1.25; font-weight: 700">{{ r.d }}</span></div></sc-for>
 </div>
 <div style="flex: 1"></div>
-<a href="Build.dc.html" style="margin: 0 18px 22px; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; min-height: 62px; background: #17155C; color: #fff; font-size: 20px">Ito ang gamit ko</a>
+<a href="{{ go }}" style="margin: 0 18px 22px; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; min-height: 62px; background: #17155C; color: #fff; font-size: 20px">Ito ang gamit ko</a>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
@@ -47,10 +47,10 @@ const s = this.state, ccl = [110,125,155,250,399,400,500,650], cc = ccl[s.i], le
 const day = { 1:'Lunes',2:'Lunes',3:'Martes',4:'Martes',5:'Miyerkoles',6:'Miyerkoles',7:'Huwebes',8:'Huwebes',9:'Biyernes',0:'Biyernes' }[s.e];
 const b = (k) => ({ on: s.v === k, bg: s.v === k ? '#D91E18' : '#fff', fg: s.v === k ? '#fff' : '#17155C', pick: () => this.setState({ v: k }) });
 const W = { bg: '#fff', fg: '#17155C' }, Y = { bg: '#FFD400', fg: '#17155C' }, R = { bg: '#D91E18', fg: '#fff' };
-const rules = s.v === 'a' ? [{ t: 'Huling biyahe', d: 'Uuwi ka bago magsara ang tren at bus.', ...Y }, { t: 'Walang coding', d: 'Hindi kailangan ng parking o toll.', ...W }]
+const rules = s.v === 'a' ? [{ t: 'Huling biyahe', d: 'Uuwi ka bago magsara ang tren at bus.', ...Y }, { t: 'Tantiya muna', d: 'Tantiya ang oras at pamasahe. Nasa Google Maps ang aktuwal na sakay.', ...W }, { t: 'Walang coding', d: 'Hindi kailangan ng parking o toll.', ...W }]
 : s.v === 'b' ? [legal ? { t: 'Puwede sa expressway', d: 'Class 1 ang toll, kapareho ng kotse. Kasama sa budget.', ...W } : { t: 'Bawal sa expressway', d: 'Kulang sa 400 cc. Hindi ka dadaan doon, kahit mas mabilis.', ...R }, { t: 'Coding', d: 'Exempt sa MMDA. Sa Makati, tingnan muna: iba-iba ang sabi.', ...Y }, { t: 'Parking ng motor', d: 'Dagdag 5 minuto bawat hinto.', ...W }]
 : [{ t: 'Puwede sa expressway', d: 'Kasama ang toll sa budget. May RFID ka dapat.', ...W }, { t: 'Coding tuwing ' + day, d: '7 hanggang 10 AM at 5 hanggang 8 PM. Makati, buong araw.', ...R }, { t: 'Parking', d: 'Dagdag 10 minuto at bayad bawat hinto.', ...Y }];
-return { a: b('a'), b: b('b'), c: b('c'), rules, isMotor: s.v === 'b', hasPlate: s.v === 'c', isCom: s.v === 'a', ccs: cc + ' cc', end: String(s.e),
+return { a: b('a'), b: b('b'), c: b('c'), rules, isMotor: s.v === 'b', hasPlate: s.v === 'c', isCom: s.v === 'a', go: s.v === 'a' ? 'TicketC.dc.html' : 'Build.dc.html', ccs: cc + ' cc', end: String(s.e),
 plate: s.v === 'a' ? 'Commute' : s.v === 'b' ? cc + ' cc' : 'Dulo ' + s.e, sub: s.v === 'a' ? 'Jeep, bus, tren, lakad' : s.v === 'b' ? (legal ? 'Motor, puwede sa expressway' : 'Motor, hindi pang-expressway') : 'Kotse, coding tuwing ' + day,
 cdn: () => this.setState({ i: Math.max(0, s.i - 1) }), cup: () => this.setState({ i: Math.min(7, s.i + 1) }), edn: () => this.setState({ e: (s.e + 9) % 10 }), eup: () => this.setState({ e: (s.e + 1) % 10 }) };
 }

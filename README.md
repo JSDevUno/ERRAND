@@ -1,11 +1,11 @@
 # LAKAD
 
 A free Android app that plans a day of errands or a trip in the Philippines.
-You say where you need to go. A\* finds the best order using opening hours,
-travel time, budget, your vehicle, and what must come first. If something goes
+You say or type where you need to go. It works for commuters, motorcycles and cars. A\* finds the best order using opening hours,
+travel time, budget, how you travel, and what must come first. If something goes
 wrong on the way, it replans.
 
-**Status:** design finished (18 screens). No app code yet.
+**Status:** design finished (20 screens). No app code yet.
 
 ## Rules of the project
 
@@ -19,7 +19,7 @@ wrong on the way, it replans.
 
 | Path | What it is |
 |---|---|
-| `design/screens/` | Source of the 18 screens and the canvas layout |
+| `design/screens/` | Source of the 20 screens and the canvas layout |
 | `design/gen.py` | Script that generated the screens, except Home |
 | `docs/PLAN.md` | Phases and what "done" means for each |
 | `docs/ARCHITECTURE.md` | Tech choices, A\* model, vehicle rules, risks |
