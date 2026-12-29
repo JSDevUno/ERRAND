@@ -1,35 +1,16 @@
-name: Places to visit
-
-# Refreshes the list once a week. Phones read it from the explore-data branch.
+name: Temporary ranking test
 on:
-  schedule:
-    - cron: '17 18 * * 6'
-  workflow_dispatch:
   push:
-    paths:
-      - tools/explore/**
-      - .github/workflows/explore.yml
-
+    branches: [emulator-check]
 permissions:
-  contents: write
-
-concurrency:
-  group: explore-data
-
+  contents: read
 jobs:
-  build:
+  rank:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node tools/explore/build.mjs out
-      - name: Publish as a single commit, so the repo does not grow
-        run: |
-          cd out
-          git init -q -b explore-data
-          git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Places to visit, $(date -u +%F)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" explore-data
+      - run: node live/rank.mjs
