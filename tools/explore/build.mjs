@@ -39,6 +39,7 @@ function interestOf(tags) {
   if (amenity === 'restaurant') return 'food';
   if (amenity === 'cafe') return 'cafe';
   if (amenity === 'place_of_worship' || historic === 'church') return 'church';
+  if (natural === 'peak' || natural === 'volcano') return 'hike';
   if (natural === 'beach' || leisure === 'beach_resort') return 'beach';
   if (tourism === 'viewpoint') return 'view';
   if (/theme_park|zoo|aquarium/.test(tourism ?? '') || leisure === 'water_park') return 'fun';
@@ -84,6 +85,8 @@ function toPlace({ tags, center, lat, lon }) {
   const name = tags.name.trim().slice(0, 80);
   const score = scoreOf(tags);
   const isClosed = tags.access === 'private' || tags.access === 'no' || tags.disused === 'yes';
+  // Thousands of small hills have a name but no trail.
+  if (tags.natural === 'peak' && score === 0) return null;
   if (!name || isClosed || (score < 2 && NOT_FOR_VISITORS.test(name))) return null;
   return {
     name,
