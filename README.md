@@ -41,6 +41,7 @@ npm run build:web && npm run e2e
 
 ## Read more
 
+- [TODO and laptop setup](TODO.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Plan and phone checklist](docs/PLAN.md)
 - [Screens](docs/SCREENS.md)

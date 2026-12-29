@@ -1,0 +1,87 @@
+# TODO and handover
+
+Last updated: 29 December 2026. Start here on a new laptop.
+
+## Set up on a new laptop
+
+1. Install [Git](https://git-scm.com) and [Node.js 22](https://nodejs.org).
+2. Get the code:
+
+   ```bash
+   git clone https://github.com/JSDevUno/ERRAND.git
+   cd ERRAND
+   npm ci
+   ```
+
+3. See it in a browser (without the AI):
+
+   ```bash
+   npm run build:web
+   node e2e/serve.mjs
+   ```
+
+   Then open http://127.0.0.1:4173
+
+4. Check that everything still works:
+
+   ```bash
+   npm run check
+   npx playwright install chromium
+   npm run e2e
+   ```
+
+5. For Android: install [Android Studio](https://developer.android.com/studio) and
+   Java 17, connect a phone with USB debugging on, then run `npm run android`.
+   Or skip this and use the APK built by GitHub (see below).
+
+No API key, password, or `.env` file is needed.
+
+## Get the APK without Android Studio
+
+GitHub, **Actions** tab, open the latest run, download `lakad-apk`. It exists only
+if the step "Build the APK" is green.
+
+## Done
+
+- [x] Design of 22 screens
+- [x] A\* planner: hours, budget, items, vehicle rules, coding, holidays, commuting,
+      Plan B, best day, and ways to make a trip fit
+- [x] A\* compared with every possible order on 3,000 random trips
+- [x] Taglish reader, tested on 51 sentences
+- [x] Saved trips, items, settings, and learned times (SQLite)
+- [x] All app screens, in Filipino and English
+- [x] Finish, repeat, stop halfway, and continue after closing the app
+- [x] Online first, with labelled estimates when offline
+- [x] Sharing by link and QR
+- [x] 165 unit tests and 13 full browser journeys passing
+
+## Written, but not tested for real
+
+- [ ] 3D map with real tiles
+- [ ] GPS, mic, voice, and reminders on a phone
+- [ ] AI model download and answers (Qwen3 1.7B, about 1.1 GB)
+- [ ] Live road times and place search (tested only with sample answers)
+
+## To do next, in order
+
+1. [ ] **Android build.** Open the Actions tab. The first run failed on Java setup,
+       which was fixed. The second run was still building when this was written.
+       If it is red, open the failed step and fix that first.
+2. [ ] Install the APK on a phone and go through the checklist in
+       [docs/PLAN.md](docs/PLAN.md).
+3. [ ] Test the AI with real Taglish sentences. If it is too slow, keep the quick
+       reader and leave the AI off.
+4. [ ] Replace the approximate starter places in `src/trip/places.ts` with checked ones.
+5. [ ] Check travel and fare estimates in `src/engine/ride.ts` against real trips.
+6. [ ] Ask 5 people to finish a real errand with it, and fix what confuses them.
+7. [ ] Before the Play Store: make a private signing key, never commit it, and
+       write a privacy policy.
+8. [ ] Before many users: the map, search, and road servers are free shared ones.
+       Host them or pay for them.
+
+## Where things are
+
+- [README](README.md): what the app is
+- [Architecture](docs/ARCHITECTURE.md): how it works and its limits
+- [Plan](docs/PLAN.md): phases and phone checklist
+- [Screens](docs/SCREENS.md): how the screens connect
