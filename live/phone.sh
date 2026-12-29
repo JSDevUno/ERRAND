@@ -13,6 +13,7 @@ adb shell settings put global hide_error_dialogs 1
 adb install "$1"
 adb shell setprop persist.sys.timezone Asia/Manila
 adb emu geo fix 121.0437 14.6760
+adb shell settings put secure location_mode 3
 say "time $(adb shell date)"
 say "speech services: $(adb shell cmd package query-services -a android.speech.RecognitionService | grep -c 'ServiceInfo')"
 adb shell cmd package query-services --brief -a android.speech.RecognitionService
@@ -41,13 +42,13 @@ flow gps-allowed <<'Y'
 Y
 wait
 say "location now: $(adb shell dumpsys location | grep -m1 -oE 'last location=[^ ]+ [^ ]+' )"
+adb shell dumpsys location | grep -E 'last location|enabled' | head -8
 adb shell cmd location set-location-enabled false
 flow gps-off <<'Y'
 - tapOn: '.*Kasalukuyang lugar.*'
 - tapOn: 'Nandito ako ngayon'
-- waitForAnimationToEnd: { timeout: 20000 }
+- extendedWaitUntil: { visible: 'Hindi makuha ang lokasyon.*', timeout: 30000 }
 Y
-texts
 adb shell cmd location set-location-enabled true
 adb shell input keyevent BACK
 
@@ -56,14 +57,36 @@ flow search <<'Y'
 - launchApp: { permissions: { all: unset } }
 - extendedWaitUntil: { visible: 'Buksan ang Botika', timeout: 60000 }
 - tapOn: 'Buksan ang Botika'
+- tapOn: { text: 'Pumili kung saan ka aalis', optional: true, index: 0 }
+- tapOn: { text: 'Cubao, Quezon City', optional: true }
+- tapOn: 'Sakay: .*'
+- tapOn: 'Motor'
+- tapOn: { text: '(Sige|Tapos|Ito ang gamitin|Gamitin|I-save).*', optional: true }
+- takeScreenshot: ride
+Y
+texts
+flow search2 <<'Y'
+- launchApp: { permissions: { all: unset } }
+- extendedWaitUntil: { visible: 'Buksan ang Botika', timeout: 60000 }
+- tapOn: 'Buksan ang Botika'
 - tapOn: { text: 'Baguhin', optional: true }
 - scrollUntilVisible: { element: 'Grocery' }
 - tapOn: 'Grocery'
-- scrollUntilVisible: { element: '.*(alapit|Lugar|lugar).*' }
-- takeScreenshot: stop
+- tapOn: '.*(Kahit saan malapit).*'
+- tapOn: 'Hanapin ang lugar'
+- inputText: 'Robinsons Galleria'
+- hideKeyboard
+- tapOn: 'Hanapin'
+- extendedWaitUntil: { visible: '.*Ugong Norte.*', timeout: 20000 }
+- takeScreenshot: found
+- tapOn: { text: '.*Ugong Norte.*', index: 0 }
+- tapOn: 'Ilagay sa lakad'
+- tapOn: 'Ayusin ang ruta'
+- extendedWaitUntil: { visible: 'Ito ang ruta mo', timeout: 20000 }
+- tapOn: 'Mapa'
+- waitForAnimationToEnd: { timeout: 25000 }
 Y
-texts
-
+sleep 12; shot map
 echo '--- REMINDER'
 flow reminder <<'Y'
 - launchApp: { permissions: { all: unset } }
@@ -121,7 +144,7 @@ flow ai-read <<'Y'
 - back
 - tapOn: 'Sabihin'
 - tapOn: 'Saan ka pupunta?'
-- inputText: 'Papa-check up si mama sa doctor ng 9 AM, bili ng gamot pagkatapos'
+- inputText: 'Botika ng 9 AM, tapos dadalhin ko ang aso sa vet'
 - hideKeyboard
 - tapOn: 'Ipabasa sa AI'
 - extendedWaitUntil: { visible: 'Binabasa ng AI', timeout: 5000 }

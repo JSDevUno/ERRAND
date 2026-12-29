@@ -24,10 +24,18 @@ describe('acceptErrands', () => {
     ['a second meaning for words already read', [{ words: 'DFA ng 2 PM', kind: 'lto' }]],
     ['a kind that is already there', [{ words: 'ihatid ang aso sa vet', kind: 'parcel' }]],
     ['an invented kind', [{ words: 'ihatid ang aso sa vet', kind: 'casino' }]],
+    ['part of a word', [{ words: 'atid ang aso', kind: 'other' }]],
     ['no errands', []],
     ['a wrong shape', 'marami'],
   ])('ignores %s', (_, errands) => {
     expect(accept(errands)).toEqual(known);
+  });
+
+  it.each([
+    ['Bukas, botika', 'Bukas'],
+    ['Botika tapos ligo sa bahay', 'ligo sa bahay'],
+  ])('does not take a day or going home as a stop: %s', (text, words) => {
+    expect(accept([{ words, kind: 'other' }], text)).toEqual(readErrands(text, RULES));
   });
 
   it('ignores broken JSON', () => {

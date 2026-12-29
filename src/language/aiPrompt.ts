@@ -35,6 +35,13 @@ Kinds: ${rules.kinds.map((kind) => `${kind.id} (${kind.name.en})`).join(', ')}.
 ${rules.examples.map(({ text, errands }) => `Example: "${text}"\n${JSON.stringify({ errands })}`).join('\n')}`;
 
 const LONGEST_TITLE = 40;
+/** Going home ends the trip. It is not a stop. */
+const HOME = /(?<!\w)(?:bahay|home)(?!\w)/;
+
+const plain = (text: string): string =>
+  normalise(text)
+    .replace(/[^\w'-]+/g, ' ')
+    .trim();
 
 /**
  * The AI may only add stops that the rule-based reading missed, and only when it
@@ -47,15 +54,17 @@ export function acceptErrands(
   known: Errands,
   rules: BaseRules,
 ): Errands {
-  const sentence = normalise(text);
+  const sentence = ` ${plain(text)} `;
   const added: Errand[] = [];
   for (const { words, kind } of parse(answer)) {
-    const quote = normalise(words);
+    const quote = plain(words);
+    const reading = readErrands(quote, rules);
     const isNew = ![...known.errands, ...added].some((errand) => errand.kind === kind);
-    const isQuoted = quote.length >= 3 && sentence.includes(quote);
-    const isRead = readErrands(quote, rules).errands.length > 0;
+    const isQuoted = quote.length >= 3 && sentence.includes(` ${quote} `);
+    const isDay = !quote.includes(' ') && (reading.dayOffset ?? reading.weekday) !== null;
+    const isRead = reading.errands.length > 0 || isDay || HOME.test(quote);
     if (!isNew || !isQuoted || isRead || !rules.kinds.some(({ id }) => id === kind)) continue;
-    const title = quote.length <= LONGEST_TITLE ? quote : quote.slice(0, LONGEST_TITLE).trim();
+    const title = words.trim().slice(0, LONGEST_TITLE).trim();
     added.push({
       kind,
       title: title.charAt(0).toUpperCase() + title.slice(1),

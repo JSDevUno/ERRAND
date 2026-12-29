@@ -58,6 +58,8 @@ export const fil = {
     listening: 'Nakikinig',
     clear: 'Burahin',
     count: (n: number) => (n === 0 ? 'Wala pang nakuhang hinto' : `${n} hinto ang nakuha`),
+    byAi: 'Dagdag ng AI. Tama ba?',
+    remove: 'Alisin',
     useAi: 'Ipabasa sa AI',
     reading: 'Binabasa ng AI',
     said: 'Sinabi mo',

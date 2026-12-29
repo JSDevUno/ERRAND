@@ -702,7 +702,10 @@
         "jollibee",
         "mcdo",
         "restaurant",
-        "samgyup"
+        "samgyup",
+        "meryenda",
+        "merienda",
+        "meriendahan"
       ],
       "minutes": 60,
       "hours": {
@@ -950,7 +953,12 @@
         "sine",
         "sinehan",
         "movie",
-        "cinema"
+        "cinema",
+        "bili ng damit",
+        "bibili ng damit",
+        "bili ng sapatos",
+        "bibili ng sapatos",
+        "sapatos"
       ],
       "minutes": 90,
       "hours": {
@@ -1170,14 +1178,20 @@
     {
       "kind": "psa",
       "name": "PSA Pasay, Macapagal Ave",
-      "lat": 14.5445,
-      "lng": 120.9895
+      "lat": 14.5471,
+      "lng": 120.9861
     },
     {
       "kind": "psa",
       "name": "PSA Muntinlupa, Alabang",
-      "lat": 14.4178,
-      "lng": 121.047
+      "lat": 14.4116,
+      "lng": 121.046
+    },
+    {
+      "kind": "psa",
+      "name": "PSA Parañaque, Ayala Malls Manila Bay",
+      "lat": 14.5228,
+      "lng": 120.9893
     },
     {
       "kind": "dfa",
@@ -1188,8 +1202,8 @@
     {
       "kind": "dfa",
       "name": "DFA Megamall, Mandaluyong",
-      "lat": 14.5847,
-      "lng": 121.0567
+      "lat": 14.5851,
+      "lng": 121.0564
     }
   ],
   "areas": [

@@ -57,6 +57,8 @@ export const en: Text = {
     listening: 'Listening',
     clear: 'Clear',
     count: (n) => (n === 0 ? 'No stops found yet' : `${n} stop${n === 1 ? '' : 's'} found`),
+    byAi: 'Added by AI. Is it right?',
+    remove: 'Remove',
     useAi: 'Let the AI read it',
     reading: 'The AI is reading',
     said: 'You said this',
