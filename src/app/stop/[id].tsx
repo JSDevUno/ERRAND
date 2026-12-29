@@ -17,6 +17,7 @@ import {
   Missing,
   NameField,
   Notice,
+  Fields,
   Row,
   Screen,
   Sign,
@@ -96,7 +97,7 @@ export default function Stop() {
         </Sign>
       </Card>
 
-      <Row>
+      <Fields>
         <Stepper
           label={text.stop.duration}
           value={text.minutes(stop.duration)}
@@ -109,7 +110,7 @@ export default function Stop() {
           placeholder="?"
           onChange={(cost) => change({ cost: cost ?? 0, isPriced: cost !== null })}
         />
-      </Row>
+      </Fields>
       {usual ? <Body size={15}>{text.stop.usual(text.minutes(usual))}</Body> : null}
 
       <Check
@@ -119,16 +120,16 @@ export default function Stop() {
         onPress={() => change({ appointment: stop.appointment === null ? 14 * 60 : null })}
       />
       {stop.appointment === null ? null : (
-        <Row>
+        <Fields>
           <TimeStepper
             label={text.stop.appointment}
             value={stop.appointment}
             onChange={(appointment) => change({ appointment })}
           />
-        </Row>
+        </Fields>
       )}
 
-      <Row>
+      <Fields>
         <TimeStepper
           label={text.stop.opens}
           value={openDay.open}
@@ -143,7 +144,7 @@ export default function Stop() {
           min={openDay.open + 30}
           onChange={(value) => setHours(stop.hours.map((day) => day && { ...day, close: value }))}
         />
-      </Row>
+      </Fields>
       <View style={styles.week}>
         {stop.hours.map((day, index) => (
           <Card

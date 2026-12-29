@@ -184,5 +184,5 @@ const styles = StyleSheet.create({
   running: { gap: 8 },
   leave: { alignItems: 'flex-end' },
   column: { flexDirection: 'column', gap: 4 },
-  latest: { width: 136, paddingBottom: 8 },
+  latest: { flexShrink: 1, maxWidth: 136, paddingBottom: 8 },
 });

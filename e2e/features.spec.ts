@@ -144,19 +144,19 @@ test('adds and edits a stop by hand', async ({ page }) => {
 
 test('changes language and deletes everything', async ({ page }) => {
   await plan(page, 'Botika');
-  await page.goto('/settings');
+  await reopen(page, '/settings');
   await page.getByRole('switch', { name: 'English' }).click();
   await see(page, 'App settings');
   await page.screenshot({ path: 'test-results/settings.png' });
-  await page.goto('/');
+  await reopen(page);
   await see(page, 'Where to?');
   await see(page, 'E-Lakad');
   await see(page, 'Pharmacy');
-  await page.goto('/settings');
+  await reopen(page, '/settings');
   await press(page, 'Delete all data');
   await press(page, 'Delete everything');
   await see(page, 'Ayos ng app');
-  await page.goto('/');
+  await reopen(page);
   await see(page, 'Wala pang lakad');
 });
 

@@ -53,12 +53,13 @@ if the step "Build the APK" is green.
 - [x] Finish, repeat, stop halfway, and continue after closing the app
 - [x] Online first, with labelled estimates when offline
 - [x] Sharing by link and QR
+- [x] Fits small phones, tablets, split screen, and large phone text
 - [x] Named E-Lakad. Taglish or English, switched in Settings
 - [x] No facts in the code: `rules.json`, updated online ([guide](docs/RULES.md))
 - [x] Edit what a stop needs and gives, add your own kinds of stops, correct fares
 - [x] Learns real durations and travel pace from finished trips
 - [x] Late trips, trips past midnight, undo, two trips at once, failed saving
-- [x] 302 unit tests, 22 browser journeys, and random users that tap anything
+- [x] 302 unit tests, 22 browser journeys, every screen at 6 sizes in 2 languages, and random users that tap anything
 - [x] Android APK built by GitHub, with a short test on an emulator
 
 ## Written, but not tested for real

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 
 import { formatMinute } from '@/engine';
 import { directionsUrl } from '@/services/googleMaps';
@@ -204,8 +204,11 @@ function Go({ open, start }: { open: OpenTrip; start: Place }) {
         </>
       }
     >
-      <View
-        style={styles.steps}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.strip}
+        contentContainerStyle={styles.steps}
         accessibilityLabel={`${trip.progress?.done.length ?? 0} / ${trip.stops.length}`}
       >
         {(trip.progress?.done ?? []).map(({ stopId }) => (
@@ -214,7 +217,7 @@ function Go({ open, start }: { open: OpenTrip; start: Place }) {
         {plan.visits.map(({ stopId }) => (
           <Step key={stopId} name={open.stop(stopId).name} />
         ))}
-      </View>
+      </ScrollView>
       {result?.ok && result.isLate ? (
         <Card tint={color.pink} onPress={() => router.push(`/fix/${trip.id}`)}>
           <Body>{words.late(formatMinute(plan.homeAt, true))}</Body>
@@ -266,22 +269,23 @@ function Go({ open, start }: { open: OpenTrip; start: Place }) {
 const Step = ({ name, isDone = false }: { name: string; isDone?: boolean }) => (
   <View style={styles.step}>
     <View style={[styles.hole, isDone && { backgroundColor: color.ink }]} />
-    <Body size={12} align="center" numberOfLines={1}>
+    <Body size={12} align="center" numberOfLines={1} maxFontSizeMultiplier={1}>
       {name}
     </Body>
   </View>
 );
 
 const styles = StyleSheet.create({
-  steps: {
-    flexDirection: 'row',
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-    backgroundColor: color.pink,
-    borderWidth: 3,
-    borderColor: color.ink,
+  strip: { flexGrow: 0, backgroundColor: color.pink, borderWidth: 3, borderColor: color.ink },
+  steps: { flexGrow: 1, paddingVertical: 10, paddingHorizontal: 4 },
+  step: {
+    flexGrow: 1,
+    flexBasis: 54,
+    maxWidth: 110,
+    paddingHorizontal: 2,
+    alignItems: 'center',
+    gap: 4,
   },
-  step: { flex: 1, alignItems: 'center', gap: 4 },
   hole: { width: 22, height: 22, borderRadius: 11, borderWidth: 3, borderColor: color.ink },
   board: {
     marginVertical: 8,

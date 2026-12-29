@@ -9,6 +9,7 @@ import {
   TextInput,
   type TextProps,
   type TextStyle,
+  useWindowDimensions,
   View,
   type ViewStyle,
 } from 'react-native';
@@ -18,12 +19,15 @@ import Svg, { Path } from 'react-native-svg';
 
 import { formatMinute } from '@/engine';
 import { goBack, useText } from '@/state/hooks';
-import { color, font, space } from './theme';
+import { color, font, screen, space } from './theme';
 
 type LabelProps = TextProps & { size?: number; tint?: string; align?: TextStyle['textAlign'] };
 
 /** Signboard lettering. */
 export function Sign({ size = 20, tint = color.ink, align, style, ...props }: LabelProps) {
+  const { width } = useWindowDimensions();
+  // Big lettering shrinks on narrow phones. Small lettering stays readable.
+  const fontSize = size < 28 ? size : Math.min(size, (size * width) / screen.designWidth);
   return (
     <NativeText
       maxFontSizeMultiplier={1.2}
@@ -31,8 +35,8 @@ export function Sign({ size = 20, tint = color.ink, align, style, ...props }: La
       style={[
         {
           fontFamily: font.display,
-          fontSize: size,
-          lineHeight: size * 1.18,
+          fontSize,
+          lineHeight: fontSize * 1.18,
           color: tint,
           textAlign: align,
         },
@@ -74,10 +78,19 @@ interface ScreenProps {
 
 export function Screen({ title, tint, isDark = false, footer, right, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const text = useText();
+  const isShort = height < screen.short;
+  const buttons = footer ? (
+    <View
+      style={[styles.footer, styles.column, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}
+    >
+      {footer}
+    </View>
+  ) : null;
   return (
     <View style={[styles.screen, { backgroundColor: tint, paddingTop: insets.top }]}>
-      <View style={styles.header}>
+      <View style={[styles.header, styles.column]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={text.common.back}
@@ -102,16 +115,14 @@ export function Screen({ title, tint, isDark = false, footer, right, children }:
       </View>
       <ScrollView
         style={styles.fill}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, styles.column]}
         keyboardShouldPersistTaps="handled"
       >
         {children}
+        {/* In split screen, fixed buttons would leave no room to read. */}
+        {isShort ? buttons : null}
       </ScrollView>
-      {footer ? (
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
-          {footer}
-        </View>
-      ) : null}
+      {isShort ? null : buttons}
     </View>
   );
 }
@@ -159,7 +170,7 @@ export function Button({
       ]}
     >
       {icon}
-      <Sign size={size} tint={labelTint} align="center" numberOfLines={2} style={styles.shrink}>
+      <Sign size={size} tint={labelTint} align="center" numberOfLines={3} style={styles.shrink}>
         {label}
       </Sign>
     </Pressable>
@@ -168,6 +179,11 @@ export function Button({
 
 export const Row = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (
   <View style={[styles.row, style]}>{children}</View>
+);
+
+/** Fields side by side, or under each other when they would get too narrow. */
+export const Fields = ({ children }: { children: ReactNode }) => (
+  <View style={[styles.row, styles.wrap]}>{children}</View>
 );
 
 interface CardProps {
@@ -253,7 +269,7 @@ export function Stepper({ label, value, onLess, onMore }: StepperProps) {
     </Pressable>
   );
   return (
-    <View style={styles.fill}>
+    <View style={styles.field}>
       <Body size={16} style={styles.fieldLabel}>
         {label}
       </Body>
@@ -311,7 +327,7 @@ export function AmountField({
 }: AmountFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
-    <View style={styles.fill}>
+    <View style={styles.field}>
       <Body size={16} style={styles.fieldLabel}>
         {label}
       </Body>
@@ -402,7 +418,7 @@ export function Confirm({ question, yes, isOpen, onYes, onNo }: ConfirmProps) {
   return (
     <Modal visible={isOpen} transparent animationType="fade" onRequestClose={onNo}>
       <View style={styles.shade}>
-        <View style={[styles.card, styles.dialog]} accessibilityViewIsModal>
+        <View style={[styles.card, styles.column, styles.dialog]} accessibilityViewIsModal>
           <Body size={19} accessibilityRole="alert">
             {question}
           </Body>
@@ -488,6 +504,10 @@ export const styles = StyleSheet.create({
   screen: { flex: 1 },
   fill: { flex: 1 },
   shrink: { flexShrink: 1 },
+  wrap: { flexWrap: 'wrap' },
+  /** Keeps lines readable on tablets. */
+  column: { width: '100%', maxWidth: screen.column, alignSelf: 'center' },
+  field: { flexGrow: 1, flexShrink: 1, flexBasis: 140 },
   pressed: { opacity: 0.8 },
   header: {
     flexDirection: 'row',
@@ -535,14 +555,14 @@ export const styles = StyleSheet.create({
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 56,
+    minHeight: 56,
     borderWidth: 3,
     borderColor: color.ink,
     backgroundColor: color.white,
   },
   step: {
     width: 44,
-    height: '100%',
+    alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: color.ink,
@@ -559,6 +579,7 @@ export const styles = StyleSheet.create({
   dialog: { backgroundColor: color.white, gap: 16, paddingVertical: 18 },
   notice: { backgroundColor: color.white },
   input: {
+    minWidth: 0,
     minHeight: 54,
     paddingHorizontal: 12,
     borderWidth: 3,

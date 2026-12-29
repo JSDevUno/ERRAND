@@ -14,6 +14,7 @@ import {
   Card,
   Missing,
   NameField,
+  Fields,
   Row,
   Screen,
   Sign,
@@ -115,7 +116,7 @@ function Build() {
           <Sign size={18}>{trip.start?.name ?? text.build.pickStart}</Sign>
         </Card>
       )}
-      <Row>
+      <Fields>
         {isActive ? null : (
           <TimeStepper
             label={text.build.from}
@@ -130,15 +131,15 @@ function Build() {
           min={trip.departAt + 15}
           onChange={(returnBy) => change({ returnBy })}
         />
-      </Row>
-      <Row>
+      </Fields>
+      <Fields>
         <AmountField
           label={`${text.build.budget}, ₱`}
           value={trip.budget}
           placeholder={text.build.noLimit}
           onChange={(budget) => change({ budget })}
         />
-      </Row>
+      </Fields>
       <Card tint={color.green} style={styles.line} onPress={() => router.push(`/ride/${trip.id}`)}>
         <Body style={shared.fill}>{text.build.ride(rideName(trip.ride, text))}</Body>
         <Body>{text.build.change}</Body>

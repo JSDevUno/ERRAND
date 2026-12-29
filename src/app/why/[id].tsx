@@ -105,7 +105,7 @@ function Holes({ open, plan }: { open: OpenTrip; plan: Plan }) {
         ) : null}
         {rows.map((stopId) => (
           <View key={stopId} style={styles.row}>
-            <Body size={14} numberOfLines={2} style={styles.name}>
+            <Body size={14} numberOfLines={2} maxFontSizeMultiplier={1} style={styles.name}>
               {open.stop(stopId).name}
             </Body>
             {Array.from({ length: count }, (_, position) => {
@@ -121,7 +121,12 @@ function Holes({ open, plan }: { open: OpenTrip; plan: Plan }) {
                     ]}
                   >
                     {isTried ? (
-                      <Body size={12} tint={color.white} numberOfLines={1}>
+                      <Body
+                        size={Math.min(12, hole * 0.34)}
+                        tint={color.white}
+                        numberOfLines={1}
+                        maxFontSizeMultiplier={1}
+                      >
                         {formatMinute(best)}
                       </Body>
                     ) : null}
