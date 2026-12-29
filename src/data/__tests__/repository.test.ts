@@ -1,7 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
 
 import { readErrands } from '@/language/reader';
-import { AREAS } from '@/trip/places';
+import { bundledRules, combineRules, NO_VALUES } from '@/rules/rules';
+import { areasIn } from '@/trip/places';
 import { createTrip } from '@/trip/trip';
 import type { Trip } from '@/trip/model';
 import type { Database } from '../database';
@@ -18,16 +19,18 @@ function memoryDatabase(): Database & { raw: DatabaseSync } {
   };
 }
 
+const RULES = combineRules(bundledRules, NO_VALUES);
 let nextId = 0;
 const sampleTrip = (): Trip =>
-  createTrip(readErrands('DFA ng 2 PM, tapos kain'), {
+  createTrip(readErrands('DFA ng 2 PM, tapos kain', RULES), {
+    rules: RULES,
     language: 'fil',
     today: '2027-01-05',
     now: 7 * 60,
-    start: AREAS[0]!,
+    start: areasIn(RULES)[0]!,
     ride: { type: 'commute' },
     held: [],
-    learned: {},
+    used: [],
     newId: () => `id-${(nextId += 1)}`,
   });
 
@@ -80,6 +83,41 @@ describe('Repository', () => {
     expect((await repo.settings()).ride).toEqual({ type: 'commute' });
     await repo.saveSettings({ language: 'en', ride: { type: 'motor', cc: 155 } });
     expect(await repo.settings()).toMatchObject({ language: 'en', ride: { cc: 155 }, is3D: true });
+  });
+
+  it('upgrades a database made by the first version', async () => {
+    const db = memoryDatabase();
+    await Repository.open(db);
+    db.raw.exec('DROP TABLE my_kinds; DROP TABLE measured_travels; PRAGMA user_version = 1;');
+    const repo = await Repository.open(db);
+    expect(await repo.myKinds()).toEqual([]);
+    expect((await repo.pace()).estimate.commute).toBe(1);
+  });
+
+  it('keeps good settings when one is damaged', async () => {
+    const db = memoryDatabase();
+    const repo = await Repository.open(db);
+    await repo.saveSettings({ language: 'en' });
+    db.raw.exec("INSERT INTO settings VALUES ('ride', '\"rocket\"')");
+    expect(await repo.settings()).toMatchObject({ language: 'en', ride: { type: 'commute' } });
+  });
+
+  it('learns the pace only after three real trips', async () => {
+    const repo = await Repository.open(memoryDatabase());
+    const travel = { ride: 'commute', source: 'estimate' } as const;
+    await repo.addTravel({ ...travel, ratio: 1.4 });
+    await repo.addTravel({ ...travel, ratio: 1.6 });
+    expect((await repo.pace()).estimate.commute).toBe(1);
+    await repo.addTravel({ ...travel, ratio: 1.5 });
+    expect((await repo.pace()).estimate.commute).toBe(1.5);
+    expect((await repo.pace()).road.commute).toBe(1);
+  });
+
+  it('keeps downloaded rules apart from settings', async () => {
+    const repo = await Repository.open(memoryDatabase());
+    await repo.saveRulesText('{"revision":2}');
+    expect(await repo.rulesText()).toBe('{"revision":2}');
+    expect((await repo.settings()).language).toBe('fil');
   });
 
   it('deletes everything on request', async () => {

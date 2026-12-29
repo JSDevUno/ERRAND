@@ -1,8 +1,8 @@
+import type { BaseRules } from '@/rules/schema';
 import { errandsSchema, type Errands } from './errands';
-import { ITEM_IDS, KIND_IDS } from './kinds';
 
 /** Limits the AI to this exact JSON shape while it writes. */
-export const ERRANDS_JSON_SCHEMA = {
+export const errandsJsonSchema = (rules: BaseRules) => ({
   type: 'object',
   additionalProperties: false,
   required: ['errands', 'has', 'dayOffset', 'weekday', 'departAt', 'returnBy', 'budget', 'ride'],
@@ -15,14 +15,14 @@ export const ERRANDS_JSON_SCHEMA = {
         additionalProperties: false,
         required: ['kind', 'title', 'at', 'must'],
         properties: {
-          kind: { type: 'string', enum: [...KIND_IDS] },
+          kind: { type: 'string', enum: rules.kinds.map((kind) => kind.id) },
           title: { type: ['string', 'null'] },
           at: { type: ['string', 'null'] },
           must: { type: 'boolean' },
         },
       },
     },
-    has: { type: 'array', items: { type: 'string', enum: [...ITEM_IDS] } },
+    has: { type: 'array', items: { type: 'string', enum: rules.items.map((item) => item.id) } },
     dayOffset: { type: ['integer', 'null'] },
     weekday: { type: ['integer', 'null'] },
     departAt: { type: ['string', 'null'] },
@@ -30,9 +30,11 @@ export const ERRANDS_JSON_SCHEMA = {
     budget: { type: ['number', 'null'] },
     ride: { type: ['string', 'null'], enum: ['commute', 'motor', 'car', null] },
   },
-} as const;
+});
 
-export const READ_PROMPT = `You turn a Filipino, English, or Taglish sentence about errands into JSON.
+export const readPrompt = (
+  rules: BaseRules,
+): string => `You turn a Filipino, English, or Taglish sentence about errands into JSON.
 Rules:
 - List only errands the person said. Never add, guess, or advise.
 - "at" is a fixed time the person gave for that errand, as 24-hour "HH:MM", else null.
@@ -40,7 +42,8 @@ Rules:
 - "title" is a place name the person said that no kind covers, else null.
 - "has" lists only items the person says they already have.
 - dayOffset: 0 today, 1 tomorrow. weekday: 0 Sunday to 6 Saturday. Else null.
-- departAt and returnBy are 24-hour "HH:MM" or null.`;
+- departAt and returnBy are 24-hour "HH:MM" or null.
+Kinds: ${rules.kinds.map((kind) => `${kind.id} (${kind.name.en})`).join(', ')}.`;
 
 const TIME = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
@@ -54,7 +57,7 @@ function toMinute(value: unknown): unknown {
  * Checks the AI's answer. The rule-based reading fills in errands the AI missed,
  * and is used alone when the answer cannot be trusted.
  */
-export function acceptErrands(answer: string, fallback: Errands): Errands {
+export function acceptErrands(answer: string, fallback: Errands, rules: BaseRules): Errands {
   try {
     const raw = JSON.parse(answer) as Record<string, unknown>;
     const errands = Array.isArray(raw.errands) ? (raw.errands as Record<string, unknown>[]) : [];
@@ -64,13 +67,16 @@ export function acceptErrands(answer: string, fallback: Errands): Errands {
       returnBy: toMinute(raw.returnBy),
       errands: errands.map((errand) => ({ ...errand, at: toMinute(errand.at) })),
     });
-    if (parsed.errands.length === 0) return fallback;
+    const isKnown = parsed.errands.every(({ kind }) => rules.kinds.some((k) => k.id === kind));
+    if (parsed.errands.length === 0 || !isKnown) return fallback;
     const missed = fallback.errands.filter(
       (errand) => !parsed.errands.some((other) => other.kind === errand.kind),
     );
     return {
       errands: [...parsed.errands, ...missed],
-      has: [...new Set([...parsed.has, ...fallback.has])],
+      has: [...new Set([...parsed.has, ...fallback.has])].filter((id) =>
+        rules.items.some((item) => item.id === id),
+      ),
       dayOffset: fallback.dayOffset ?? parsed.dayOffset,
       weekday: fallback.weekday ?? parsed.weekday,
       departAt: fallback.departAt ?? parsed.departAt,

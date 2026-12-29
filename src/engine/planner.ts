@@ -15,10 +15,8 @@ export const MAX_STOPS = 10;
 /** Larger than any day, so visiting one more stop always beats getting home sooner. */
 const SKIP_PENALTY = DAY_MINUTES * 10;
 const MAX_ATTEMPTS = 40;
-/** Optional stops may never leave less room than this before an appointment. */
-export const SAFE_BUFFER: Minute = 20;
 /** Buffers to try before appointments, largest first. */
-const BUFFERS: readonly Minute[] = [120, 90, 60, 45, 30, SAFE_BUFFER, 10];
+const BUFFERS: readonly Minute[] = [120, 90, 60, 45, 30, 20, 10];
 
 /** Problems that can be named without searching. */
 export function findIssues(problem: Problem): Issue[] {
@@ -34,8 +32,15 @@ export function findIssues(problem: Problem): Issue[] {
         problem.stops.some((other) => other.id !== stop.id && other.gives.includes(item));
       if (!isAvailable) issues.push({ type: 'missing-item', stopId: stop.id, item });
     }
-    if (!hoursOn(stop, problem.date)) {
-      issues.push({ type: 'closed', stopId: stop.id, holiday: holidayName(problem.date) });
+    const hours = hoursOn(stop, problem.date, problem.rules);
+    if (!hours) {
+      const holiday = holidayName(problem.date, problem.rules);
+      issues.push({ type: 'closed', stopId: stop.id, holiday });
+    } else if (
+      stop.appointment !== null &&
+      (stop.appointment < hours.open || stop.appointment + stop.duration > hours.close)
+    ) {
+      issues.push({ type: 'appointment-closed', stopId: stop.id });
     }
     if (stop.appointment !== null && stop.appointment < problem.departAt) {
       issues.push({ type: 'appointment-past', stopId: stop.id });
@@ -59,8 +64,10 @@ export function planTrip(problem: Problem, lookup?: LegLookup): PlanResult {
     problem.ride.type === 'commute'
       ? Math.min(problem.returnBy, problem.lastRideHome)
       : problem.returnBy;
+  const { appointmentBuffer } = problem.rules.planning;
   const fastest =
-    search(problem, schedule, deadline, SAFE_BUFFER) ?? search(problem, schedule, deadline, 0);
+    search(problem, schedule, deadline, appointmentBuffer) ??
+    search(problem, schedule, deadline, 0);
   if (!fastest) return { ok: false, issues: [] };
 
   let chosen = fastest;
@@ -74,6 +81,29 @@ export function planTrip(problem: Problem, lookup?: LegLookup): PlanResult {
     }
   }
   return { ok: true, plan: toPlan(problem, schedule, chosen, fastest, deadline) };
+}
+
+/** The way home once every stop is done. Always possible, however late it is. */
+export function planHome(problem: Problem, lookup?: LegLookup): Plan {
+  const schedule = createSchedule({ ...problem, stops: [] }, lookup);
+  const { departAt } = problem;
+  const home = schedule.goHome(schedule.start, departAt) ?? {
+    leaveAt: departAt,
+    arriveAt: departAt + schedule.cheapestHome,
+    cost: 0,
+  };
+  return {
+    visits: [],
+    homeLeaveAt: home.leaveAt,
+    homeAt: home.arriveAt,
+    homeTravelCost: home.cost,
+    travelCost: home.cost,
+    totalCost: home.cost,
+    skipped: [],
+    latestDeparture: departAt,
+    expanded: 0,
+    attempts: [],
+  };
 }
 
 interface Node {
@@ -125,6 +155,9 @@ function search(
     return Math.max(workEnd, fixedEnd) + schedule.cheapestHome;
   };
 
+  /** Bit of the stop the user is already heading to, or 0. */
+  const firstMask = stops.reduce((m, stop, i) => (stop.id === problem.nextId ? 1 << i : m), 0);
+
   const heldAfter = (mask: number): Set<string> =>
     new Set([...problem.held, ...stops.flatMap((stop, i) => (mask & (1 << i) ? stop.gives : []))]);
 
@@ -171,6 +204,7 @@ function search(
     for (let i = 0; i < count; i += 1) {
       const stop = stops[i] as Stop;
       if (node.mask & (1 << i) || !stop.needs.every((item) => held.has(item))) continue;
+      if (firstMask && !(node.mask & firstMask) && !(firstMask & (1 << i))) continue;
       const visit = schedule.visit(i, node.place, node.time, buffer);
       if (!visit) continue;
 

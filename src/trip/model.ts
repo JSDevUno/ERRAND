@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { DAY_MINUTES } from '@/engine';
-import { KIND_IDS } from '@/language/kinds';
 
 const minute = z.number().int().min(0).max(DAY_MINUTES);
 const name = z.string().trim().min(1).max(60);
@@ -20,7 +19,7 @@ export const rideSchema = z.discriminatedUnion('type', [
 
 export const tripStopSchema = z.object({
   id: z.string().min(1).max(64),
-  kind: z.enum(KIND_IDS),
+  kind: z.string().min(1).max(64),
   name,
   /** Null until chosen, unless `isNearby` says any branch will do. */
   place: placeSchema.nullable(),
@@ -32,11 +31,13 @@ export const tripStopSchema = z.object({
   closedOnHolidays: z.boolean(),
   duration: z.number().int().min(1).max(720),
   cost: z.number().min(0).max(1_000_000),
+  /** False while the price is only a zero nobody has checked. */
+  isPriced: z.boolean().default(false),
   must: z.boolean(),
   appointment: minute.nullable(),
   notBefore: minute.nullable(),
-  needs: z.array(z.string().max(40)).max(10),
-  gives: z.array(z.string().max(40)).max(10),
+  needs: z.array(z.string().max(64)).max(20),
+  gives: z.array(z.string().max(64)).max(20),
   /** Day the user last confirmed the hours. */
   checkedOn: z.iso.date().nullable(),
   /** Added by the app to get something another stop needs. */
@@ -44,13 +45,37 @@ export const tripStopSchema = z.object({
 });
 export type TripStop = z.infer<typeof tripStopSchema>;
 
-export const progressSchema = z.object({
+const travelledSchema = z.object({
+  ride: z.enum(['commute', 'motor', 'car']),
+  source: z.enum(['estimate', 'road']),
+  /** Real minutes divided by planned minutes. */
+  ratio: z.number().positive(),
+});
+
+const doneSchema = z.object({
+  stopId: z.string(),
+  arrivedAt: minute,
+  /** When it could begin: after opening, or at the appointment. */
+  startedAt: minute.optional(),
+  doneAt: minute,
+  travelled: travelledSchema.nullable().default(null),
+});
+
+const progressShape = {
   /** Time of the last thing that happened. The rest is planned from here. */
   clock: minute,
   at: placeSchema,
   arrivedAt: minute.nullable(),
+  /** Stop the user is heading to. New plans keep it first. */
+  nextId: z.string().nullable().default(null),
   spent: z.number().min(0),
-  done: z.array(z.object({ stopId: z.string(), arrivedAt: minute, doneAt: minute })),
+  done: z.array(doneSchema),
+};
+
+export const progressSchema = z.object({
+  ...progressShape,
+  /** The step before this one, so a wrong tap can be undone. */
+  before: z.object(progressShape).nullable().default(null),
 });
 export type Progress = z.infer<typeof progressSchema>;
 

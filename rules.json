@@ -1,0 +1,1243 @@
+{
+  "format": 1,
+  "revision": 1,
+  "updated": "2026-12-29",
+  "planning": {
+    "departAt": "08:00",
+    "returnBy": "18:00",
+    "tomorrowFrom": "20:00",
+    "lastRideHome": "21:30",
+    "appointmentBuffer": 20,
+    "lostWhenClosed": 15,
+    "comeBackAfter": 60,
+    "remindBefore": 30
+  },
+  "travel": {
+    "note": "Tantiya lang. Hindi pa nasusukat.",
+    "checkedOn": null,
+    "detour": 1.35,
+    "walkKmh": 4.5,
+    "walkMaxKm": 0.8,
+    "nearbyMinutes": 10,
+    "longTripKm": 30,
+    "commute": {
+      "cityKmh": 16,
+      "longKmh": 45,
+      "waitMinutes": 10,
+      "baseFare": 15,
+      "baseKm": 4,
+      "perKm": 2.2
+    },
+    "motor": {
+      "cityKmh": 24,
+      "longKmh": 40,
+      "expresswayKmh": 60,
+      "perKm": 2.5,
+      "tollPerKm": 3.5,
+      "parkMinutes": 5,
+      "parkFee": 20
+    },
+    "car": {
+      "cityKmh": 18,
+      "longKmh": 40,
+      "expresswayKmh": 60,
+      "perKm": 7,
+      "tollPerKm": 3.5,
+      "parkMinutes": 10,
+      "parkFee": 50
+    },
+    "rush": [
+      {
+        "from": "06:30",
+        "until": "09:30",
+        "slower": 1.35
+      },
+      {
+        "from": "16:30",
+        "until": "20:00",
+        "slower": 1.45
+      }
+    ]
+  },
+  "vehicle": {
+    "expresswayMinCc": 400,
+    "usualCc": 155,
+    "engines": [110, 125, 150, 155, 160, 200, 250, 300, 399, 400, 500, 650, 750, 1000],
+    "coding": {
+      "source": "MMDA number coding",
+      "checkedOn": "2026-12-29",
+      "windows": [
+        {
+          "from": "07:00",
+          "until": "10:00"
+        },
+        {
+          "from": "17:00",
+          "until": "20:00"
+        }
+      ],
+      "digits": {
+        "1": [1, 2],
+        "2": [3, 4],
+        "3": [5, 6],
+        "4": [7, 8],
+        "5": [9, 0]
+      }
+    }
+  },
+  "holidays": {
+    "source": "Proclamation No. 1006 (2026) and No. 1427 (2027)",
+    "checkedOn": "2026-12-29",
+    "list": [
+      {
+        "name": "New Year's Day",
+        "yearly": "01-01"
+      },
+      {
+        "name": "Araw ng Kagitingan",
+        "yearly": "04-09"
+      },
+      {
+        "name": "Labor Day",
+        "yearly": "05-01"
+      },
+      {
+        "name": "Independence Day",
+        "yearly": "06-12"
+      },
+      {
+        "name": "Ninoy Aquino Day",
+        "yearly": "08-21"
+      },
+      {
+        "name": "All Saints' Day",
+        "yearly": "11-01"
+      },
+      {
+        "name": "Bonifacio Day",
+        "yearly": "11-30"
+      },
+      {
+        "name": "Immaculate Conception",
+        "yearly": "12-08"
+      },
+      {
+        "name": "Christmas Day",
+        "yearly": "12-25"
+      },
+      {
+        "name": "Rizal Day",
+        "yearly": "12-30"
+      },
+      {
+        "name": "Last Day of the Year",
+        "yearly": "12-31"
+      },
+      {
+        "name": "Maundy Thursday",
+        "easter": -3
+      },
+      {
+        "name": "Good Friday",
+        "easter": -2
+      },
+      {
+        "name": "National Heroes Day",
+        "lastWeekday": {
+          "month": 8,
+          "weekday": 1
+        }
+      },
+      {
+        "name": "Chinese New Year",
+        "date": "2026-02-17"
+      },
+      {
+        "name": "Black Saturday",
+        "date": "2026-04-04"
+      },
+      {
+        "name": "All Souls' Day",
+        "date": "2026-11-02"
+      },
+      {
+        "name": "Christmas Eve",
+        "date": "2026-12-24"
+      },
+      {
+        "name": "Chinese New Year",
+        "date": "2027-02-06"
+      },
+      {
+        "name": "Black Saturday",
+        "date": "2027-03-27"
+      },
+      {
+        "name": "All Souls' Day",
+        "date": "2027-11-02"
+      },
+      {
+        "name": "Christmas Eve",
+        "date": "2027-12-24"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "valid-id",
+      "name": {
+        "fil": "Valid ID",
+        "en": "Valid ID"
+      },
+      "words": ["valid id", "id"],
+      "keeps": true
+    },
+    {
+      "id": "cash",
+      "name": {
+        "fil": "Cash",
+        "en": "Cash"
+      },
+      "words": ["cash", "pera"],
+      "keeps": false,
+      "from": "atm"
+    },
+    {
+      "id": "birth-cert",
+      "name": {
+        "fil": "Birth certificate",
+        "en": "Birth certificate"
+      },
+      "words": ["birth certificate", "birth cert", "psa birth certificate", "psa birth cert"],
+      "keeps": true,
+      "from": "psa"
+    },
+    {
+      "id": "nbi-clearance",
+      "name": {
+        "fil": "NBI clearance",
+        "en": "NBI clearance"
+      },
+      "words": ["nbi clearance"],
+      "keeps": true,
+      "from": "nbi"
+    },
+    {
+      "id": "police-clearance",
+      "name": {
+        "fil": "Police clearance",
+        "en": "Police clearance"
+      },
+      "words": ["police clearance"],
+      "keeps": true,
+      "from": "police"
+    },
+    {
+      "id": "barangay-clearance",
+      "name": {
+        "fil": "Barangay clearance",
+        "en": "Barangay clearance"
+      },
+      "words": ["barangay clearance", "brgy clearance"],
+      "keeps": true,
+      "from": "barangay"
+    },
+    {
+      "id": "cedula",
+      "name": {
+        "fil": "Cedula",
+        "en": "Cedula"
+      },
+      "words": ["cedula"],
+      "keeps": true,
+      "from": "cityhall"
+    },
+    {
+      "id": "orcr",
+      "name": {
+        "fil": "OR/CR",
+        "en": "OR/CR"
+      },
+      "words": ["or/cr", "orcr", "or cr"],
+      "keeps": true
+    },
+    {
+      "id": "prescription",
+      "name": {
+        "fil": "Reseta",
+        "en": "Prescription"
+      },
+      "words": ["reseta", "prescription"],
+      "keeps": true
+    }
+  ],
+  "meals": [
+    {
+      "name": {
+        "fil": "Almusal",
+        "en": "Breakfast"
+      },
+      "words": ["almusal", "breakfast"],
+      "from": "05:00",
+      "until": "10:30"
+    },
+    {
+      "name": {
+        "fil": "Tanghalian",
+        "en": "Lunch"
+      },
+      "words": ["tanghalian", "lunch"],
+      "from": "10:30",
+      "until": "14:30",
+      "isUsual": true
+    },
+    {
+      "name": {
+        "fil": "Hapunan",
+        "en": "Dinner"
+      },
+      "words": ["hapunan", "dinner"],
+      "from": "17:00",
+      "until": "22:00"
+    }
+  ],
+  "kinds": [
+    {
+      "id": "dfa",
+      "name": {
+        "fil": "DFA",
+        "en": "DFA"
+      },
+      "words": ["dfa", "passport"],
+      "minutes": 90,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["birth-cert", "valid-id"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "psa",
+      "name": {
+        "fil": "PSA",
+        "en": "PSA"
+      },
+      "words": [
+        "psa",
+        "nso",
+        "birth certificate",
+        "birth cert",
+        "marriage certificate",
+        "marriage cert",
+        "cenomar"
+      ],
+      "minutes": 90,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["cash", "valid-id"],
+      "gives": ["birth-cert"],
+      "checkedOn": null
+    },
+    {
+      "id": "nbi",
+      "name": {
+        "fil": "NBI",
+        "en": "NBI"
+      },
+      "words": ["nbi", "nbi clearance"],
+      "minutes": 90,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": ["nbi-clearance"],
+      "checkedOn": null
+    },
+    {
+      "id": "police",
+      "name": {
+        "fil": "Pulis",
+        "en": "Police"
+      },
+      "words": ["police", "police clearance", "police station", "pulis"],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": ["police-clearance"],
+      "checkedOn": null
+    },
+    {
+      "id": "barangay",
+      "name": {
+        "fil": "Barangay",
+        "en": "Barangay"
+      },
+      "words": ["barangay", "barangay clearance", "barangay hall", "brgy"],
+      "minutes": 30,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": ["barangay-clearance"],
+      "checkedOn": null
+    },
+    {
+      "id": "cityhall",
+      "name": {
+        "fil": "City Hall",
+        "en": "City Hall"
+      },
+      "words": ["city hall", "munisipyo", "cedula", "business permit"],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": [],
+      "gives": ["cedula"],
+      "checkedOn": null
+    },
+    {
+      "id": "lto",
+      "name": {
+        "fil": "LTO",
+        "en": "LTO"
+      },
+      "words": [
+        "lto",
+        "drivers license",
+        "driver's license",
+        "driver license",
+        "lisensya",
+        "rehistro ng motor",
+        "rehistro ng kotse",
+        "rehistro ng sasakyan"
+      ],
+      "minutes": 120,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "sss",
+      "name": {
+        "fil": "SSS",
+        "en": "SSS"
+      },
+      "words": ["sss"],
+      "minutes": 90,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "philhealth",
+      "name": {
+        "fil": "PhilHealth",
+        "en": "PhilHealth"
+      },
+      "words": ["phil health"],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "pagibig",
+      "name": {
+        "fil": "Pag-IBIG",
+        "en": "Pag-IBIG"
+      },
+      "words": ["pag ibig", "hdmf"],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "bir",
+      "name": {
+        "fil": "BIR",
+        "en": "BIR"
+      },
+      "words": ["bir", "tin id", "tin number"],
+      "minutes": 90,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "postoffice",
+      "name": {
+        "fil": "Post Office",
+        "en": "Post Office"
+      },
+      "words": ["post office", "philpost", "koreo"],
+      "minutes": 30,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "bank",
+      "name": {
+        "fil": "Bangko",
+        "en": "Bank"
+      },
+      "words": ["bangko", "bank", "bdo", "bpi", "metrobank", "landbank"],
+      "minutes": 45,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "09:00",
+        "close": "15:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": ["cash"],
+      "checkedOn": null
+    },
+    {
+      "id": "atm",
+      "name": {
+        "fil": "ATM",
+        "en": "ATM"
+      },
+      "words": ["atm", "mag withdraw", "withdraw", "withdrawhin", "maglabas ng pera"],
+      "minutes": 10,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "isNearby": true,
+      "isFree": true,
+      "needs": [],
+      "gives": ["cash"],
+      "checkedOn": null
+    },
+    {
+      "id": "bills",
+      "name": {
+        "fil": "Bills",
+        "en": "Bills"
+      },
+      "words": [
+        "bill",
+        "bills",
+        "magbayad",
+        "bayad",
+        "bayaran",
+        "bayad ng kuryente",
+        "bayad ng tubig",
+        "bayad ng internet",
+        "bayad ng renta",
+        "magbayad ng kuryente",
+        "magbayad ng tubig",
+        "magbayad ng renta",
+        "magbayad ng internet",
+        "meralco",
+        "maynilad",
+        "manila water",
+        "pldt",
+        "converge",
+        "bayad center",
+        "kuryente"
+      ],
+      "minutes": 25,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "10:00",
+        "close": "21:00"
+      },
+      "isNearby": true,
+      "needs": ["cash"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "remittance",
+      "name": {
+        "fil": "Padala",
+        "en": "Remittance"
+      },
+      "words": [
+        "remit",
+        "remittance",
+        "palawan",
+        "palawan express",
+        "cebuana",
+        "western union",
+        "mlhuillier",
+        "magpadala ng pera",
+        "padala ng pera"
+      ],
+      "minutes": 20,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "10:00",
+        "close": "21:00"
+      },
+      "isNearby": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "parcel",
+      "name": {
+        "fil": "Parcel",
+        "en": "Parcel"
+      },
+      "words": ["parcel", "package", "lbc", "j&t", "j & t", "jnt", "padala", "pick up ng order"],
+      "minutes": 15,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "10:00",
+        "close": "21:00"
+      },
+      "isNearby": true,
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "meal",
+      "name": {
+        "fil": "Kain",
+        "en": "Meal"
+      },
+      "words": [
+        "kain",
+        "kakain",
+        "kakainin",
+        "kainan",
+        "kumain",
+        "mag almusal",
+        "mag tanghalian",
+        "mag hapunan",
+        "mag lunch",
+        "mag dinner",
+        "mag breakfast",
+        "lunch",
+        "dinner",
+        "breakfast",
+        "almusal",
+        "tanghalian",
+        "hapunan",
+        "eat",
+        "jollibee",
+        "mcdo",
+        "restaurant",
+        "samgyup"
+      ],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "06:00",
+        "close": "22:00"
+      },
+      "isNearby": true,
+      "isMeal": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "coffee",
+      "name": {
+        "fil": "Kape",
+        "en": "Coffee"
+      },
+      "words": ["kape", "mag kape", "coffee", "starbucks", "milk tea"],
+      "minutes": 45,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "grocery",
+      "name": {
+        "fil": "Grocery",
+        "en": "Grocery"
+      },
+      "words": ["grocery", "mag grocery", "supermarket", "puregold", "savemore"],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "market",
+      "name": {
+        "fil": "Palengke",
+        "en": "Market"
+      },
+      "words": ["palengke", "mamalengke", "wet market", "market", "divisoria"],
+      "minutes": 45,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "05:00",
+        "close": "18:00"
+      },
+      "isNearby": true,
+      "needs": ["cash"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "pharmacy",
+      "name": {
+        "fil": "Botika",
+        "en": "Pharmacy"
+      },
+      "words": [
+        "botika",
+        "pharmacy",
+        "mercury",
+        "mercury drug",
+        "watsons",
+        "bibili ng gamot",
+        "bili ng gamot",
+        "gamot"
+      ],
+      "minutes": 15,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "hospital",
+      "name": {
+        "fil": "Ospital",
+        "en": "Hospital"
+      },
+      "words": ["ospital", "hospital", "clinic", "doctor", "doktor", "check up", "laboratory"],
+      "minutes": 120,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "dentist",
+      "name": {
+        "fil": "Dentista",
+        "en": "Dentist"
+      },
+      "words": ["dentist", "dentista", "magpabunot", "pasta ng ngipin"],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5, 6],
+        "open": "09:00",
+        "close": "18:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "school",
+      "name": {
+        "fil": "Eskwela",
+        "en": "School"
+      },
+      "words": [
+        "eskwela",
+        "eskwelahan",
+        "school",
+        "paaralan",
+        "sundo anak",
+        "sundo bata",
+        "sundo mga bata",
+        "sundo kids",
+        "sundo ang anak",
+        "sundo ang bata",
+        "sundo ang mga bata",
+        "sundo ang kids",
+        "susunduin anak",
+        "susunduin bata",
+        "susunduin mga bata",
+        "susunduin kids",
+        "susunduin ang anak",
+        "susunduin ang bata",
+        "susunduin ang mga bata",
+        "susunduin ang kids",
+        "sunduin anak",
+        "sunduin bata",
+        "sunduin mga bata",
+        "sunduin kids",
+        "sunduin ang anak",
+        "sunduin ang bata",
+        "sunduin ang mga bata",
+        "sunduin ang kids",
+        "hatid anak",
+        "hatid bata",
+        "hatid mga bata",
+        "hatid kids",
+        "hatid ang anak",
+        "hatid ang bata",
+        "hatid ang mga bata",
+        "hatid ang kids",
+        "ihatid anak",
+        "ihatid bata",
+        "ihatid mga bata",
+        "ihatid kids",
+        "ihatid ang anak",
+        "ihatid ang bata",
+        "ihatid ang mga bata",
+        "ihatid ang kids"
+      ],
+      "minutes": 30,
+      "hours": {
+        "days": [1, 2, 3, 4, 5, 6],
+        "open": "06:00",
+        "close": "19:00"
+      },
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "work",
+      "name": {
+        "fil": "Trabaho",
+        "en": "Work"
+      },
+      "words": ["trabaho", "office", "opisina", "meeting", "interview", "client"],
+      "minutes": 120,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "06:00",
+        "close": "22:00"
+      },
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "church",
+      "name": {
+        "fil": "Simbahan",
+        "en": "Church"
+      },
+      "words": ["simbahan", "magsimba", "simba", "church", "misa", "mass", "mosque", "masjid"],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "05:00",
+        "close": "21:00"
+      },
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "mall",
+      "name": {
+        "fil": "Mall",
+        "en": "Mall"
+      },
+      "words": [
+        "mall",
+        "sm",
+        "sm *",
+        "robinson",
+        "robinsons",
+        "ayala mall",
+        "ayala malls",
+        "trinoma",
+        "megamall",
+        "mag shopping"
+      ],
+      "minutes": 90,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "10:00",
+        "close": "21:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "gas",
+      "name": {
+        "fil": "Gasolina",
+        "en": "Gas"
+      },
+      "words": ["gasolina", "gasolinahan", "mag pa gas", "gas station", "pa gas"],
+      "minutes": 10,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "repair",
+      "name": {
+        "fil": "Pagawa",
+        "en": "Repair"
+      },
+      "words": [
+        "pagawa",
+        "magpagawa",
+        "ipapagawa",
+        "repair",
+        "talyer",
+        "vulcanizing",
+        "change oil"
+      ],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5, 6],
+        "open": "08:00",
+        "close": "18:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "haircut",
+      "name": {
+        "fil": "Gupit",
+        "en": "Haircut"
+      },
+      "words": ["gupit", "magpagupit", "haircut", "salon", "barbero", "parlor"],
+      "minutes": 40,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "09:00",
+        "close": "20:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "laundry",
+      "name": {
+        "fil": "Laba",
+        "en": "Laundry"
+      },
+      "words": ["laundry", "labahan", "magpalaba", "labada"],
+      "minutes": 15,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "07:00",
+        "close": "20:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "gym",
+      "name": {
+        "fil": "Gym",
+        "en": "Gym"
+      },
+      "words": ["gym", "mag gym", "work out"],
+      "minutes": 75,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "06:00",
+        "close": "22:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "park",
+      "name": {
+        "fil": "Parke",
+        "en": "Park"
+      },
+      "words": ["parke", "park", "burnham", "burnham park", "luneta", "rizal park"],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "05:00",
+        "close": "20:00"
+      },
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "sights",
+      "name": {
+        "fil": "Pasyal",
+        "en": "Sights"
+      },
+      "words": [
+        "museum",
+        "museo",
+        "mines view",
+        "strawberry farm",
+        "intramuros",
+        "beach",
+        "zoo",
+        "view deck",
+        "botanical garden"
+      ],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "hotel",
+      "name": {
+        "fil": "Hotel",
+        "en": "Hotel"
+      },
+      "words": ["hotel", "airbnb", "check in", "transient"],
+      "minutes": 20,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "friend",
+      "name": {
+        "fil": "Kaibigan",
+        "en": "Friend"
+      },
+      "words": ["kaibigan", "tropa", "friend", "barkada", "kay *", "kina *", "bahay ni *"],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "other",
+      "name": {
+        "fil": "Hinto",
+        "en": "Stop"
+      },
+      "words": [],
+      "minutes": 30,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    }
+  ],
+  "branches": [
+    {
+      "kind": "psa",
+      "name": "PSA East Avenue, Quezon City",
+      "lat": 14.642,
+      "lng": 121.048
+    },
+    {
+      "kind": "psa",
+      "name": "PSA Pasay, Macapagal Ave",
+      "lat": 14.5445,
+      "lng": 120.9895
+    },
+    {
+      "kind": "psa",
+      "name": "PSA Muntinlupa, Alabang",
+      "lat": 14.4178,
+      "lng": 121.047
+    },
+    {
+      "kind": "dfa",
+      "name": "DFA Aseana, Parañaque",
+      "lat": 14.5286,
+      "lng": 120.9907
+    },
+    {
+      "kind": "dfa",
+      "name": "DFA Megamall, Mandaluyong",
+      "lat": 14.5847,
+      "lng": 121.0567
+    }
+  ],
+  "areas": [
+    {
+      "name": "Cubao, Quezon City",
+      "lat": 14.6195,
+      "lng": 121.0511
+    },
+    {
+      "name": "Fairview, Quezon City",
+      "lat": 14.733,
+      "lng": 121.058
+    },
+    {
+      "name": "Monumento, Caloocan",
+      "lat": 14.657,
+      "lng": 120.984
+    },
+    {
+      "name": "Quiapo, Manila",
+      "lat": 14.599,
+      "lng": 120.983
+    },
+    {
+      "name": "Ayala, Makati",
+      "lat": 14.5547,
+      "lng": 121.0244
+    },
+    {
+      "name": "BGC, Taguig",
+      "lat": 14.551,
+      "lng": 121.05
+    },
+    {
+      "name": "Ortigas, Pasig",
+      "lat": 14.586,
+      "lng": 121.0615
+    },
+    {
+      "name": "Marikina",
+      "lat": 14.633,
+      "lng": 121.099
+    },
+    {
+      "name": "Antipolo, Rizal",
+      "lat": 14.587,
+      "lng": 121.176
+    },
+    {
+      "name": "Pasay Rotonda",
+      "lat": 14.5377,
+      "lng": 121.0015
+    },
+    {
+      "name": "Alabang, Muntinlupa",
+      "lat": 14.423,
+      "lng": 121.045
+    },
+    {
+      "name": "Baguio City",
+      "lat": 16.412,
+      "lng": 120.593
+    },
+    {
+      "name": "Cebu City",
+      "lat": 10.3095,
+      "lng": 123.8938
+    },
+    {
+      "name": "Davao City",
+      "lat": 7.069,
+      "lng": 125.611
+    }
+  ]
+}

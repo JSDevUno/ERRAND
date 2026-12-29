@@ -7,7 +7,7 @@ import { ai } from '@/services/ai';
 import { goBack, type OpenTrip, useItemName, useText, useTrip } from '@/state/hooks';
 import { useApp } from '@/state/store';
 import { explainPlan } from '@/trip/explain';
-import { Body, Button, Missing, Row, Screen, Sign } from '@/ui/components';
+import { Body, Button, Missing, NoPlan, Row, Screen, Sign } from '@/ui/components';
 import { color } from '@/ui/theme';
 
 const NAME_WIDTH = 74;
@@ -16,7 +16,10 @@ const HOLE = 40;
 
 export default function WhyRoute() {
   const open = useTrip();
-  if (!open?.result?.ok) return <Missing />;
+  if (!open) return <Missing />;
+  if (!open.result?.ok) {
+    return <NoPlan tripId={open.trip.id} isComplete={open.result !== null} />;
+  }
   return <Why open={open} plan={open.result.plan} />;
 }
 

@@ -1,5 +1,8 @@
+import { bundledRules, combineRules, NO_VALUES } from '@/rules/rules';
 import { DAY_MINUTES } from '../time';
 import type { Problem, Stop, WeeklyHours } from '../types';
+
+export const RULES = combineRules(bundledRules, NO_VALUES);
 
 export const hm = (hour: number, minute = 0): number => hour * 60 + minute;
 export const everyDay = (open: number, close: number): WeeklyHours =>
@@ -28,6 +31,7 @@ export const stop = (id: string, change: Partial<Stop> = {}): Stop => ({
 });
 
 export const problem = (stops: Stop[], change: Partial<Problem> = {}): Problem => ({
+  rules: RULES,
   date: '2027-01-05',
   start: CUBAO,
   end: CUBAO,

@@ -30,6 +30,7 @@ const without = (problem: Problem, stopId: string): Problem => {
 export function suggestFixes(problem: Problem, focus?: string, lookup?: LegLookup): Fix[] {
   const target: Problem = {
     ...problem,
+    nextId: null,
     stops: problem.stops.map((stop) => (stop.id === focus ? { ...stop, must: true } : stop)),
   };
   const fixes: Fix[] = [];
@@ -84,11 +85,11 @@ export function compareDays(
 ): DayOption[] {
   return Array.from({ length: days }, (_, offset) => {
     const date = addDays(from, offset);
-    const closed = problem.stops.filter((stop) => stop.must && !hoursOn(stop, date));
+    const closed = problem.stops.filter((stop) => stop.must && !hoursOn(stop, date, problem.rules));
     const departAt = offset === 0 ? firstDepartAt : problem.departAt;
     return {
       date,
-      holiday: holidayName(date),
+      holiday: holidayName(date, problem.rules),
       closed: closed.map((stop) => stop.name),
       result: planTrip({ ...problem, date, departAt }, lookup),
     };
@@ -163,8 +164,6 @@ export interface Branch {
   at: LatLng;
 }
 
-const RETURN_AFTER = 60;
-
 /** Ways to continue after a stop turns out closed or offline, best first. */
 export function recover(
   problem: Problem,
@@ -174,6 +173,8 @@ export function recover(
 ): Recovery[] {
   const change = (edit: (stop: Stop) => Stop): Problem => ({
     ...problem,
+    // The user is free to go anywhere next.
+    nextId: null,
     stops: problem.stops.map((stop) => (stop.id === stopId ? edit(stop) : stop)),
   });
   const found: Recovery[] = [];
@@ -187,14 +188,14 @@ export function recover(
     (a, b) => a.plan.skipped.length - b.plan.skipped.length || a.plan.homeAt - b.plan.homeAt,
   );
 
-  const notBefore = problem.departAt + RETURN_AFTER;
+  const notBefore = problem.departAt + problem.rules.planning.comeBackAfter;
   const later = change((stop) => ({ ...stop, notBefore }));
   const laterResult = planTrip(later, lookup);
   if (laterResult.ok) {
     found.push({ type: 'return', problem: later, plan: laterResult.plan, notBefore });
   }
 
-  const smaller = dropWithDependents(problem, stopId);
+  const smaller = { ...dropWithDependents(problem, stopId), nextId: null };
   const smallerResult = planTrip(smaller, lookup);
   if (smallerResult.ok) found.push({ type: 'skip', problem: smaller, plan: smallerResult.plan });
   return found;

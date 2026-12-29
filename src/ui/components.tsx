@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -6,11 +6,13 @@ import {
   type StyleProp,
   StyleSheet,
   Text as NativeText,
+  TextInput,
   type TextProps,
   type TextStyle,
   View,
   type ViewStyle,
 } from 'react-native';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -114,6 +116,8 @@ export function Screen({ title, tint, isDark = false, footer, right, children }:
   );
 }
 
+const DOUBLE_TAP_MS = 400;
+
 interface ButtonProps {
   label: string;
   onPress: () => void;
@@ -135,12 +139,20 @@ export function Button({
   isDisabled = false,
   icon,
 }: ButtonProps) {
+  // A quick second tap would land on whatever this button became.
+  const lastPress = useRef(0);
+  const press = () => {
+    const now = Date.now();
+    if (Math.abs(now - lastPress.current) < DOUBLE_TAP_MS) return;
+    lastPress.current = now;
+    onPress();
+  };
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled }}
       disabled={isDisabled}
-      onPress={onPress}
+      onPress={press}
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: tint, flexGrow: grow, opacity: isDisabled ? 0.45 : pressed ? 0.8 : 1 },
@@ -256,6 +268,74 @@ export function Stepper({ label, value, onLess, onMore }: StepperProps) {
   );
 }
 
+interface NameFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  size?: number;
+}
+
+/** Can be emptied while typing. The last real name is kept until a new one is written. */
+export function NameField({ label, value, onChange, size = 18 }: NameFieldProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <TextInput
+      accessibilityLabel={label}
+      value={draft ?? value}
+      maxLength={60}
+      onChangeText={(text) => {
+        setDraft(text);
+        if (text.trim()) onChange(text.trim());
+      }}
+      onBlur={() => setDraft(null)}
+      style={[styles.input, { fontSize: size }]}
+    />
+  );
+}
+
+interface AmountFieldProps {
+  label: string;
+  /** Null shows the placeholder. */
+  value: number | null;
+  onChange: (value: number | null) => void;
+  placeholder?: string;
+  max?: number;
+}
+
+export function AmountField({
+  label,
+  value,
+  onChange,
+  placeholder = '0',
+  max = 999_999,
+}: AmountFieldProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <View style={styles.fill}>
+      <Body size={16} style={styles.fieldLabel}>
+        {label}
+      </Body>
+      <TextInput
+        accessibilityLabel={label}
+        inputMode="decimal"
+        value={draft ?? (value === null ? '' : String(value))}
+        placeholder={placeholder}
+        placeholderTextColor="#5F5D8C"
+        maxLength={9}
+        onChangeText={(text) => {
+          const clean = text.replace(/[^\d.]/g, '');
+          setDraft(clean);
+          const amount = Number(clean);
+          if (clean === '') onChange(null);
+          else if (Number.isFinite(amount)) onChange(Math.min(max, amount));
+        }}
+        onBlur={() => setDraft(null)}
+        style={styles.input}
+      />
+    </View>
+  );
+}
+
 interface TimeStepperProps {
   label: string;
   value: number;
@@ -367,6 +447,39 @@ export function Missing() {
   return (
     <Screen title="" tint={color.yellow}>
       <Notice>{text.common.notFound}</Notice>
+    </Screen>
+  );
+}
+
+interface NoPlanProps {
+  tripId: string;
+  /** False while a place or start is still missing. */
+  isComplete: boolean;
+}
+
+/** Shown instead of a plan, with a way to continue. */
+export function NoPlan({ tripId, isComplete }: NoPlanProps) {
+  const text = useText();
+  const words = text.noPlan;
+  return (
+    <Screen
+      title={words.title}
+      tint={color.red}
+      isDark
+      footer={
+        <Row>
+          <Button label={text.ticket.edit} onPress={() => router.replace(`/build/${tripId}`)} />
+          {isComplete ? (
+            <Button
+              label={text.ticket.fix}
+              tint={color.yellow}
+              onPress={() => router.replace(`/fix/${tripId}`)}
+            />
+          ) : null}
+        </Row>
+      }
+    >
+      <Notice>{isComplete ? words.note : words.unfinished}</Notice>
     </Screen>
   );
 }

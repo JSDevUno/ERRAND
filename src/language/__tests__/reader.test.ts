@@ -1,3 +1,4 @@
+import { bundledRules as RULES } from '@/rules/rules';
 import { addPrerequisites } from '../errands';
 import { readErrands } from '../reader';
 
@@ -64,7 +65,7 @@ const SENTENCES: readonly [string, readonly string[]][] = [
 
 describe('readErrands', () => {
   it.each(SENTENCES)('reads: %s', (sentence, expected) => {
-    const found = readErrands(sentence).errands.map(
+    const found = readErrands(sentence, RULES).errands.map(
       ({ kind, at, must }) => kind + (at === null ? '' : `@${at}`) + (must ? '' : '?'),
     );
     expect(found).toEqual(expected);
@@ -83,29 +84,31 @@ describe('readErrands', () => {
     ['Naka-motor ako', { ride: 'motor' }],
     ['Magda-drive ako', { ride: 'car' }],
   ])('understands: %s', (sentence, expected) => {
-    expect(readErrands(sentence)).toMatchObject(expected);
+    expect(readErrands(sentence, RULES)).toMatchObject(expected);
   });
 
   it('knows what is already in hand', () => {
-    const result = readErrands('May birth certificate na ako. DFA ng 1 PM.');
+    const result = readErrands('May birth certificate na ako. DFA ng 1 PM.', RULES);
     expect(result.has).toEqual(['birth-cert']);
     expect(result.errands.map((errand) => errand.kind)).toEqual(['dfa']);
   });
 
   it('keeps the name of a place it does not know', () => {
-    expect(readErrands('Pupunta ako sa Quiapo').errands[0]?.title).toBe('Quiapo');
+    expect(readErrands('Pupunta ako sa Quiapo', RULES).errands[0]?.title).toBe('Quiapo');
   });
 
   it('never crashes on strange input', () => {
     for (const text of ['((((', '99:99 PM', '₱', '😀😀', 'a'.repeat(5000), '25 PM bank 1,2,3']) {
-      expect(() => readErrands(text)).not.toThrow();
+      expect(() => readErrands(text, RULES)).not.toThrow();
     }
   });
 });
 
 describe('addPrerequisites', () => {
   const kinds = (sentence: string, held: string[] = []): string[] =>
-    addPrerequisites(readErrands(sentence).errands, held).map((errand) => errand.kind);
+    addPrerequisites(readErrands(sentence, RULES).errands, held, RULES).map(
+      (errand) => errand.kind,
+    );
 
   it('adds the PSA and an ATM for a passport', () => {
     expect(kinds('Passport')).toEqual(['dfa', 'psa', 'atm']);

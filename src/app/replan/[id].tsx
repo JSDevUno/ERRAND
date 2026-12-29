@@ -6,7 +6,8 @@ import { formatMinute, recover, type Recovery } from '@/engine';
 import { goBack, type OpenTrip, useText, useTrip } from '@/state/hooks';
 import { nowMinute, useApp } from '@/state/store';
 import { otherBranches } from '@/trip/planB';
-import { applyRecovery, toProblem } from '@/trip/trip';
+import { usedPlaces } from '@/trip/places';
+import { applyRecovery, settle, toProblem } from '@/trip/trip';
 import {
   Body,
   Button,
@@ -32,6 +33,7 @@ function Replan({ open, stopId }: { open: OpenTrip; stopId: string }) {
   const words = text.replan;
   const { trip, context, result } = open;
   const saveTrip = useApp((state) => state.saveTrip);
+  const trips = useApp((state) => state.trips);
   const [now] = useState(nowMinute);
   const [index, setIndex] = useState(0);
   const stop = open.stop(stopId);
@@ -40,11 +42,26 @@ function Replan({ open, stopId }: { open: OpenTrip; stopId: string }) {
   const here = useMemo(() => {
     if (!trip.progress) return trip;
     const at = stop.isNearby || !stop.place ? trip.progress.at : stop.place;
-    return { ...trip, progress: { ...trip.progress, clock: now, at, arrivedAt: null } };
+    return {
+      ...trip,
+      progress: {
+        ...trip.progress,
+        clock: Math.max(now, trip.progress.clock),
+        at,
+        arrivedAt: null,
+        nextId: null,
+      },
+    };
   }, [trip, stop, now]);
   const options = useMemo(
-    () => recover(toProblem(here, context), stopId, otherBranches(here, stop), context.lookup),
-    [here, context, stopId, stop],
+    () =>
+      recover(
+        toProblem(here, context),
+        stopId,
+        otherBranches(here, stop, context.rules, usedPlaces(trips)),
+        context.lookup,
+      ),
+    [here, context, stopId, stop, trips],
   );
   const option = options[index % Math.max(1, options.length)];
   const oldHome = result?.ok ? result.plan.homeAt : null;
@@ -83,7 +100,7 @@ function Replan({ open, stopId }: { open: OpenTrip; stopId: string }) {
                 labelTint={color.white}
                 size={19}
                 onPress={() => {
-                  saveTrip(applyRecovery(here, stopId, option));
+                  saveTrip(settle(applyRecovery(here, stopId, option), { ...context, now }));
                   goBack();
                 }}
               />

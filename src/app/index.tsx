@@ -9,7 +9,7 @@ import { useText } from '@/state/hooks';
 import { todayDate, useApp } from '@/state/store';
 import type { Trip } from '@/trip/model';
 import { needsPlace } from '@/trip/trip';
-import { Body, Sign } from '@/ui/components';
+import { Body, Notice, Sign } from '@/ui/components';
 import { longDay, rideName } from '@/ui/format';
 import { color } from '@/ui/theme';
 
@@ -49,7 +49,8 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const trips = useApp((state) => state.trips);
   const ride = useApp((state) => state.settings.ride);
-  const sorted = [...trips].sort(compareTrips);
+  const hasSaveProblem = useApp((state) => state.hasSaveProblem);
+  const sorted = trips.filter((trip) => trip.stops.length > 0).sort(compareTrips);
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -86,6 +87,7 @@ export default function Home() {
           </Pressable>
         </View>
         <ScrollView contentContainerStyle={styles.signs}>
+          {hasSaveProblem ? <Notice>{text.notices.save}</Notice> : null}
           {sorted.length === 0 ? (
             <View
               style={[

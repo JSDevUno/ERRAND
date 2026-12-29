@@ -1,4 +1,6 @@
-import { button, expect, plan, press, see, test } from './helpers';
+import { readFileSync } from 'node:fs';
+
+import { button, expect, plan, press, reopen, see, test } from './helpers';
 
 test('keeps a small motorcycle off expressways', async ({ page, context }) => {
   await plan(page, 'Naka-motor ako. Bangko, tapos DFA', { Bangko: 'Ayala, Makati' });
@@ -17,7 +19,7 @@ test('keeps a small motorcycle off expressways', async ({ page, context }) => {
   for (const name of ['Valid ID', 'Birth certificate']) {
     await page.getByRole('checkbox', { name }).click();
   }
-  await page.goto('/');
+  await reopen(page, '/');
   await press(page, /^Buksan ang/);
   await press(page, 'Mapa');
   await context.route(/google\.com/, (route) => route.fulfill({ body: 'maps' }));
@@ -27,7 +29,7 @@ test('keeps a small motorcycle off expressways', async ({ page, context }) => {
 });
 
 test('knows holidays and weekends when choosing a day', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-12-29T07:00:00+08:00'));
+  await page.clock.setSystemTime(new Date('2026-12-29T07:00:00+08:00'));
   await plan(page, 'PSA');
   await press(page, 'Ayusin');
   await press(page, 'Meron ako nito');
@@ -44,8 +46,8 @@ test('knows holidays and weekends when choosing a day', async ({ page }) => {
 
 test('uses road times and real hours when online', async ({ page }) => {
   let roadCalls = 0;
-  await page.unroute(/openfreemap|valhalla|nominatim/);
-  await page.route(/openfreemap/, (route) => route.abort());
+  await page.unroute(/openfreemap|valhalla|nominatim|githubusercontent/);
+  await page.route(/openfreemap|githubusercontent/, (route) => route.abort());
   await page.route(/valhalla/, async (route) => {
     roadCalls += 1;
     const { sources } = route.request().postDataJSON() as { sources: unknown[] };
@@ -128,8 +130,7 @@ test('adds and edits a stop by hand', async ({ page }) => {
   await press(page, 'Simbahan');
   await see(page, 'Isang hinto');
   await page.screenshot({ path: 'test-results/stop.png' });
-  await press(page, 'Dagdagan: Magkano');
-  await see(page, '₱50');
+  await page.getByLabel('Magkano, ₱').fill('125.50');
   await press(page, 'Tama ang oras');
   await see(page, /Huling tiningnan/);
   await press(page, 'Ilagay sa lakad');
@@ -138,6 +139,7 @@ test('adds and edits a stop by hand', async ({ page }) => {
   await page.screenshot({ path: 'test-results/build.png' });
   await press(page, 'Ayusin ang ruta');
   await see(page, 'Ito ang ruta mo');
+  await see(page, /Kabuuan ₱126/);
 });
 
 test('changes language and deletes everything', async ({ page }) => {
@@ -154,4 +156,85 @@ test('changes language and deletes everything', async ({ page }) => {
   await see(page, 'Ayos ng app');
   await page.goto('/');
   await see(page, 'Wala pang lakad');
+});
+
+test('plans with what the user says a stop needs', async ({ page }) => {
+  await plan(page, 'Barangay', { Barangay: 'Kahit saan malapit' });
+  await press(page, 'Baguhin');
+  await press(page, 'Barangay');
+  await press(page, /^Kailangan muna/);
+  await page.getByRole('checkbox', { name: 'Valid ID' }).click();
+  await page.getByRole('checkbox', { name: 'Cedula' }).click();
+  await page.getByLabel('Ibang gamit').fill('Sulat ng kapitbahay');
+  await press(page, 'Idagdag');
+  await press(page, 'Bumalik');
+  await press(page, 'Laging ganito');
+  await see(page, 'Naka-save na');
+  await page.screenshot({ path: 'test-results/teach.png' });
+  await press(page, 'Ilagay sa lakad');
+  await press(page, 'Ayusin ang ruta');
+  await press(page, 'Ayusin');
+  await see(page, 'Kailangan ng Cedula sa Barangay');
+  await see(page, 'Kailangan ng Sulat ng kapitbahay sa Barangay');
+  await press(page, 'Meron ako nito');
+  await press(page, 'Idagdag ang City Hall');
+  await press(page, 'Kahit saan malapit');
+  await see(page, 'Kasya na ang lakad mo.');
+  await page.screenshot({ path: 'test-results/missing.png' });
+
+  // The next trip already knows, and brings the City Hall along.
+  await reopen(page, '/speak');
+  await page.getByLabel('Saan ka pupunta?').fill('Barangay');
+  await see(page, 'Dagdag, para sa Cedula');
+});
+
+test('teaches the app a new kind of stop', async ({ page }) => {
+  await page.goto('/');
+  await press(page, 'Buuin');
+  await press(page, 'Magdagdag');
+  await press(page, 'Ibang lugar');
+  await page.getByLabel('Pangalan', { exact: true }).fill('Mananahi');
+  await press(page, 'Laging ganito');
+  await see(page, 'Naka-save na');
+  await reopen(page, '/speak');
+  await page.getByLabel('Saan ka pupunta?').fill('Mananahi ng 3 PM');
+  await see(page, '1 hinto ang nakuha');
+  await reopen(page, '/values');
+  await see(page, 'Mananahi');
+  await page.screenshot({ path: 'test-results/values.png' });
+  await press(page, 'Alisin ang Mananahi');
+  await see(page, /Pindutin ang Laging ganito/);
+});
+
+test('gets new rules from the internet without a new app', async ({ page }) => {
+  const rules = JSON.parse(readFileSync('rules.json', 'utf8')) as {
+    revision: number;
+    vehicle: { expresswayMinCc: number };
+  };
+  rules.revision += 1;
+  rules.vehicle.expresswayMinCc = 150;
+  await page.route(/githubusercontent/, (route) => route.fulfill({ json: rules }));
+  await page.goto('/values');
+  await see(page, new RegExp(`bersyon ${rules.revision}`));
+  await page.goto('/ride/default');
+  await press(page, 'Motor');
+  await see(page, 'Puwede sa expressway');
+
+  // Kept for later, also when GitHub cannot be reached.
+  await page.route(/githubusercontent/, (route) => route.abort());
+  await page.goto('/values');
+  await see(page, new RegExp(`bersyon ${rules.revision}`));
+  await page.route(/githubusercontent/, (route) => route.fulfill({ body: '{"broken":' }));
+  await press(page, 'Tingnan kung may bago');
+  await see(page, /May mali sa bagong file/);
+  await see(page, new RegExp(`bersyon ${rules.revision}`));
+});
+
+test('uses a fare the user corrected', async ({ page }) => {
+  await page.goto('/values');
+  await page.getByLabel('Unang pamasahe, ₱').fill('500');
+  await reopen(page, '/items');
+  for (const name of ['Valid ID', 'Cash']) await page.getByRole('checkbox', { name }).click();
+  await plan(page, 'PSA');
+  await see(page, /Pamasahe, tantiya ₱1,0\d\d/);
 });

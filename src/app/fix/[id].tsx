@@ -2,18 +2,19 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 
 import { type Fix, formatMinute, type Issue, suggestFixes } from '@/engine';
-import { type ItemId, KINDS, PROVIDERS } from '@/language/kinds';
-import { goBack, type OpenTrip, useItemName, useText, useTrip } from '@/state/hooks';
-import { tripDefaults, useApp } from '@/state/store';
+import { itemOf, kindOf } from '@/rules/rules';
+import { atThisMoment, goBack, type OpenTrip, useItemName, useText, useTrip } from '@/state/hooks';
+import { newId, tripDefaults, useApp } from '@/state/store';
 import type { Trip } from '@/trip/model';
-import { createStop, toProblem } from '@/trip/trip';
-import { Body, Button, Card, Missing, Notice, Row, Screen, Sign } from '@/ui/components';
+import { createStop, moveToNewTrip, needsPlace, settle, toProblem } from '@/trip/trip';
+import { Body, Button, Card, Missing, NoPlan, Notice, Row, Screen, Sign } from '@/ui/components';
 import { peso } from '@/ui/format';
 import { color } from '@/ui/theme';
 
 export default function FixRoute() {
   const open = useTrip();
-  if (!open?.result) return <Missing />;
+  if (!open) return <Missing />;
+  if (!open.result) return <NoPlan tripId={open.trip.id} isComplete={false} />;
   return <FixScreen open={open} />;
 }
 
@@ -41,7 +42,7 @@ function FixScreen({ open }: { open: OpenTrip }) {
   const { trip, context, result } = open;
   const [picked, setPicked] = useState(0);
   const issues = result && !result.ok ? result.issues : [];
-  const isSolved = result?.ok === true && !focus;
+  const isSolved = result?.ok === true && !result.isLate && !focus;
   const fixes = useMemo(
     () =>
       issues.length > 0 || isSolved
@@ -63,12 +64,13 @@ function FixScreen({ open }: { open: OpenTrip }) {
     const home = words.dropNote(formatMinute(fix.plan.homeAt, true));
     return fix.type === 'drop' ? home : `${words.shortenNote(text.minutes(fix.duration))} ${home}`;
   };
+  const save = (next: Trip) => saveTrip(next.progress ? settle(next, atThisMoment(context)) : next);
   const apply = () => {
     if (!chosen) return;
     const changed = applyFix(trip, chosen);
     // A skipped stop that was just made to fit must not be skipped again.
     const isKept = focus && chosen.type !== 'drop';
-    saveTrip(
+    save(
       isKept
         ? {
             ...changed,
@@ -125,7 +127,13 @@ function FixScreen({ open }: { open: OpenTrip }) {
   );
 }
 
-function IssueCard({ issue, open: { trip, stop: stopOf } }: { issue: Issue; open: OpenTrip }) {
+function IssueCard({
+  issue,
+  open: { trip, context, stop: stopOf },
+}: {
+  issue: Issue;
+  open: OpenTrip;
+}) {
   const text = useText();
   const words = text.fix;
   const itemName = useItemName();
@@ -137,7 +145,7 @@ function IssueCard({ issue, open: { trip, stop: stopOf } }: { issue: Issue; open
   const stop = stopOf(issue.stopId);
 
   if (issue.type === 'missing-item') {
-    const provider = PROVIDERS[issue.item as ItemId];
+    const provider = itemOf(context.rules, issue.item)?.from;
     return (
       <Card style={{ gap: 10 }}>
         <Sign size={19}>{words.missing(itemName(issue.item), stop.name)}</Sign>
@@ -150,7 +158,7 @@ function IssueCard({ issue, open: { trip, stop: stopOf } }: { issue: Issue; open
           />
           {provider ? (
             <Button
-              label={words.getIt(KINDS[provider].name[language])}
+              label={words.getIt(kindOf(context.rules, provider).name[language])}
               size={15}
               onPress={() => {
                 const extra = createStop(
@@ -159,6 +167,7 @@ function IssueCard({ issue, open: { trip, stop: stopOf } }: { issue: Issue; open
                   { isAdded: true },
                 );
                 saveTrip({ ...trip, stops: [...trip.stops, extra] });
+                if (needsPlace(extra)) router.push(`/place/${trip.id}?for=${extra.id}`);
               }}
             />
           ) : null}
@@ -167,17 +176,25 @@ function IssueCard({ issue, open: { trip, stop: stopOf } }: { issue: Issue; open
     );
   }
   const isClosed = issue.type === 'closed';
+  const title = {
+    closed: words.closed,
+    'appointment-past': words.past,
+    'appointment-closed': words.outside,
+  }[issue.type](stop.name);
+  const pickOtherDay = () => {
+    if (trip.status !== 'active') return router.push(`/days/${trip.id}`);
+    // Today's trip keeps going. Only this stop moves.
+    const { today, later } = moveToNewTrip(trip, stop.id, context, newId);
+    saveTrip(settle(today, atThisMoment(context)));
+    saveTrip(later);
+    router.replace(`/days/${later.id}`);
+  };
   return (
     <Card style={{ gap: 10 }}>
-      <Sign size={19}>{isClosed ? words.closed(stop.name) : words.past(stop.name)}</Sign>
+      <Sign size={19}>{title}</Sign>
       {isClosed && issue.holiday ? <Body>{words.holiday(issue.holiday)}</Body> : null}
       <Row>
-        <Button
-          label={words.otherDay}
-          size={15}
-          tint={color.yellow}
-          onPress={() => router.push(`/days/${trip.id}`)}
-        />
+        <Button label={words.otherDay} size={15} tint={color.yellow} onPress={pickOtherDay} />
         <Button
           label={isClosed ? words.edit : words.changeTime}
           size={15}

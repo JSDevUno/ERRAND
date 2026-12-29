@@ -1,4 +1,15 @@
-import { button, expect, orderOf, plan, planPassport, press, see, test } from './helpers';
+import {
+  button,
+  depart,
+  expect,
+  orderOf,
+  plan,
+  planPassport,
+  press,
+  reopen,
+  see,
+  test,
+} from './helpers';
 
 const PASSPORT = ['ATM', 'PSA', 'Parcel', 'Kain', 'DFA'];
 
@@ -44,9 +55,7 @@ test('plans a passport trip, runs it to the end, and repeats it', async ({ page 
 
 test('moves to another branch when the PSA is closed', async ({ page }) => {
   await planPassport(page);
-  await press(page, 'Lakad na');
-  await press(page, /Alis, kulang/);
-  await see(page, 'Nasa lakad');
+  await depart(page);
   // Finish stops until the PSA is next.
   while (
     !(await page.getByText('PSA East Avenue, Quezon City').filter({ visible: true }).count())
@@ -69,8 +78,7 @@ test('moves to another branch when the PSA is closed', async ({ page }) => {
 
 test('moves a full office to another day', async ({ page }) => {
   await planPassport(page);
-  await press(page, 'Lakad na');
-  await press(page, /Alis, kulang/);
+  await depart(page);
   while (
     !(await page.getByText('PSA East Avenue, Quezon City').filter({ visible: true }).count())
   ) {
@@ -82,17 +90,16 @@ test('moves a full office to another day', async ({ page }) => {
   await see(page, 'Anong araw?');
   await press(page, 'Gamitin ang araw na ito');
   await see(page, 'Nasa lakad');
-  await page.goto('/');
+  await reopen(page);
   await expect(page.getByRole('button', { name: /^Buksan ang/ })).toHaveCount(2);
 });
 
 test('continues where it stopped after the app is closed', async ({ page }) => {
   await planPassport(page);
-  await press(page, 'Lakad na');
-  await press(page, /Alis, kulang/);
+  await depart(page);
   await press(page, 'Nandito na');
   await see(page, 'Nasa');
-  await page.goto('/');
+  await reopen(page);
   await see(page, 'Tumatakbo ngayon');
   await press(page, 'Buksan ang DFA');
   await see(page, 'Nasa');
@@ -101,8 +108,7 @@ test('continues where it stopped after the app is closed', async ({ page }) => {
 
 test('stops a trip halfway and keeps the plan', async ({ page }) => {
   await planPassport(page);
-  await press(page, 'Lakad na');
-  await press(page, /Alis, kulang/);
+  await depart(page);
   await press(page, 'Itigil ang lakad');
   await see(page, /Mabubura ang progreso/);
   await press(page, 'Itigil ang lakad');
@@ -123,4 +129,62 @@ test('makes room for a stop that did not fit', async ({ page }) => {
   await press(page, /^Uwi nang/);
   await press(page, 'Ayusin ang ruta');
   await see(page, 'Ito ang ruta mo');
+});
+
+test('undoes a wrong tap', async ({ page }) => {
+  await plan(page, 'Botika tapos grocery');
+  await depart(page);
+  await press(page, 'Nandito na');
+  await see(page, 'Nasa');
+  await press(page, 'Bawiin ang huling tap');
+  await see(page, 'Papunta sa');
+  await expect(button(page, 'Nandito na')).toBeVisible();
+});
+
+test('can finish a trip that ran very late, and one left overnight', async ({ page }) => {
+  await plan(page, 'Uwi bago 11 AM. Botika.');
+  await depart(page);
+  await page.clock.fastForward('06:00:00');
+  await press(page, 'Nandito na');
+  await press(page, 'Tapos na');
+  await see(page, /Tapos na lahat ng hinto/);
+  await page.clock.fastForward('04:00:00');
+  await expect(button(page, 'Nakauwi na')).toBeVisible();
+  await page.clock.fastForward('14:00:00');
+  await see(page, /Kahapon pa ang lakad na ito/);
+  await press(page, 'Nakauwi na');
+  await see(page, 'Nakauwi ka na');
+});
+
+test('does not start a second trip while one is running', async ({ page }) => {
+  await plan(page, 'Botika');
+  await depart(page);
+  await page.screenshot({ path: 'test-results/go2.png' });
+  await page.waitForTimeout(400);
+  await plan(page, 'Grocery');
+  await press(page, 'Lakad na');
+  await see(page, /Tumatakbo pa ang Botika/);
+  await expect(button(page, /alis/i)).toBeDisabled();
+  await press(page, 'Buksan iyon');
+  await see(page, 'Nasa lakad');
+});
+
+test('asks before leaving on another day, and warns about a past day', async ({ page }) => {
+  await plan(page, 'Bukas, botika');
+  await press(page, 'Lakad na');
+  await press(page, /alis/i);
+  await see(page, /Nakatakda ito sa Bukas/);
+  await press(page, 'Huwag na');
+  await page.clock.fastForward(72 * 3_600_000);
+  await reopen(page);
+  await press(page, 'Buksan ang Botika');
+  await see(page, /Lumipas na ang araw/);
+});
+
+test('says when an office is closed at the appointment time', async ({ page }) => {
+  await page.goto('/items');
+  for (const name of ['Valid ID', 'Cash']) await page.getByRole('checkbox', { name }).click();
+  await plan(page, 'PSA ng 7 ng gabi');
+  await press(page, 'Ayusin');
+  await see(page, 'Sarado ang PSA sa oras ng appointment');
 });

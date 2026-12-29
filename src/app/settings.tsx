@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -5,7 +6,16 @@ import { ai } from '@/services/ai';
 import { MODEL } from '@/services/ai.types';
 import { useAiStatus, useText } from '@/state/hooks';
 import { useApp } from '@/state/store';
-import { Body, Button, Row, Screen, Sign, styles as shared, useConfirm } from '@/ui/components';
+import {
+  Body,
+  Button,
+  Card,
+  Row,
+  Screen,
+  Sign,
+  styles as shared,
+  useConfirm,
+} from '@/ui/components';
 import { color } from '@/ui/theme';
 
 export default function SettingsScreen() {
@@ -94,6 +104,10 @@ export default function SettingsScreen() {
         isOn={settings.language === 'en'}
         onPress={() => change({ language: settings.language === 'en' ? 'fil' : 'en' })}
       />
+      <Card tint={color.yellow} label={text.values.open} onPress={() => router.push('/values')}>
+        <Sign size={19}>{text.values.open}</Sign>
+        <Body size={15}>{text.values.openNote}</Body>
+      </Card>
       <Body>{words.privacy}</Body>
       {confirm.dialog}
     </Screen>

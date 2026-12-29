@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { TextInput } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 
-import { itemName } from '@/i18n';
-import { useText } from '@/state/hooks';
+import { useItemName, useText } from '@/state/hooks';
 import { useApp } from '@/state/store';
-import { Body, Button, Check, Row, Screen, styles as shared } from '@/ui/components';
+import { Body, Button, Card, Check, Row, Screen, styles as shared } from '@/ui/components';
 import { color } from '@/ui/theme';
 
 export default function Items() {
@@ -13,19 +12,33 @@ export default function Items() {
   const items = useApp((state) => state.items);
   const setHeld = useApp((state) => state.setHeld);
   const addItem = useApp((state) => state.addItem);
+  const itemName = useItemName();
+  const deleteItem = useApp((state) => state.deleteItem);
   const [name, setName] = useState('');
 
   return (
     <Screen title={words.title} tint={color.pink}>
       <Body>{words.intro}</Body>
       {items.map((item) => (
-        <Check
-          key={item.id}
-          title={itemName(item.id, item.name, text)}
-          state={item.isHeld ? words.have : words.no}
-          isOn={item.isHeld}
-          onPress={() => setHeld(item.id, !item.isHeld)}
-        />
+        <Row key={item.id}>
+          <View style={shared.fill}>
+            <Check
+              title={itemName(item.id)}
+              state={item.isHeld ? words.have : words.no}
+              isOn={item.isHeld}
+              onPress={() => setHeld(item.id, !item.isHeld)}
+            />
+          </View>
+          {item.name === null ? null : (
+            <Card
+              label={text.common.remove(item.name)}
+              onPress={() => deleteItem(item.id)}
+              style={styles.remove}
+            >
+              <Body>✕</Body>
+            </Card>
+          )}
+        </Row>
       ))}
       <Row>
         <TextInput
@@ -50,3 +63,5 @@ export default function Items() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ remove: { justifyContent: 'center' } });

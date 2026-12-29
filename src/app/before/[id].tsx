@@ -4,8 +4,16 @@ import { Linking, StyleSheet } from 'react-native';
 
 import { formatMinute, type Plan } from '@/engine';
 import { placeUrl } from '@/services/googleMaps';
-import { type OpenTrip, useItemName, useText, useTrip } from '@/state/hooks';
-import { nowMinute, todayDate, useApp } from '@/state/store';
+import {
+  atThisMoment,
+  type OpenTrip,
+  useItemName,
+  useText,
+  useTrip,
+  openFromHome,
+} from '@/state/hooks';
+import { useApp } from '@/state/store';
+import { usedPlaces } from '@/trip/places';
 import { makePlanB } from '@/trip/planB';
 import { startTrip } from '@/trip/trip';
 import {
@@ -14,17 +22,22 @@ import {
   Card,
   Check,
   Missing,
+  NoPlan,
   Row,
   Screen,
   Sign,
   styles as shared,
+  useConfirm,
 } from '@/ui/components';
-import { peso } from '@/ui/format';
+import { longDay, peso } from '@/ui/format';
 import { color } from '@/ui/theme';
 
 export default function BeforeRoute() {
   const open = useTrip();
-  if (!open?.result?.ok) return <Missing />;
+  if (!open) return <Missing />;
+  if (!open.result?.ok) {
+    return <NoPlan tripId={open.trip.id} isComplete={open.result !== null} />;
+  }
   return <Before open={open} plan={open.result.plan} />;
 }
 
@@ -34,8 +47,14 @@ function Before({ open, plan }: { open: OpenTrip; plan: Plan }) {
   const itemName = useItemName();
   const { trip, context } = open;
   const saveTrip = useApp((state) => state.saveTrip);
+  const trips = useApp((state) => state.trips);
+  const today = useApp((state) => state.today);
+  const running = trips.find((other) => other.status === 'active' && other.id !== trip.id);
   const [ticked, setTicked] = useState<readonly string[]>([]);
-  const planB = useMemo(() => makePlanB(trip, plan, context), [trip, plan, context]);
+  const planB = useMemo(
+    () => makePlanB(trip, plan, context, usedPlaces(trips)),
+    [trip, plan, context, trips],
+  );
 
   const stops = plan.visits.map((visit) => open.stop(visit.stopId));
   const gained = new Set(stops.flatMap((stop) => stop.gives));
@@ -62,10 +81,14 @@ function Before({ open, plan }: { open: OpenTrip; plan: Plan }) {
     />
   );
   const start = () => {
-    saveTrip(startTrip({ ...trip, date: todayDate() }, nowMinute()));
-    router.dismissTo('/');
-    router.push(`/go/${trip.id}`);
+    saveTrip(startTrip(trip, atThisMoment(context)));
+    openFromHome(`/go/${trip.id}`);
   };
+  const confirm = useConfirm(
+    text.notices.otherDay(longDay(trip.date, today, text)),
+    text.notices.leaveNow,
+    start,
+  );
 
   return (
     <Screen
@@ -76,7 +99,8 @@ function Before({ open, plan }: { open: OpenTrip; plan: Plan }) {
           <Button label={words.share} onPress={() => router.push(`/share/${trip.id}`)} />
           <Button
             label={left > 0 ? words.startMissing(left) : words.start}
-            onPress={start}
+            isDisabled={running !== undefined}
+            onPress={trip.date === today ? start : confirm.ask}
             tint={color.red}
             labelTint={color.white}
             grow={1.6}
@@ -84,6 +108,19 @@ function Before({ open, plan }: { open: OpenTrip; plan: Plan }) {
         </Row>
       }
     >
+      {confirm.dialog}
+      {running ? (
+        <Card tint={color.pink} style={styles.running}>
+          <Body>{text.notices.otherActive(running.name)}</Body>
+          <Row>
+            <Button
+              label={text.notices.openIt}
+              size={15}
+              onPress={() => router.replace(`/go/${running.id}`)}
+            />
+          </Row>
+        </Card>
+      ) : null}
       <Row style={styles.leave}>
         <Row style={[shared.fill, styles.column]}>
           <Body>{words.leave}</Body>
@@ -144,6 +181,7 @@ function Before({ open, plan }: { open: OpenTrip; plan: Plan }) {
 }
 
 const styles = StyleSheet.create({
+  running: { gap: 8 },
   leave: { alignItems: 'flex-end' },
   column: { flexDirection: 'column', gap: 4 },
   latest: { width: 136, paddingBottom: 8 },

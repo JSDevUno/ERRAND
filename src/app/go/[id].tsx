@@ -5,15 +5,23 @@ import { Linking, StyleSheet, View } from 'react-native';
 import { formatMinute } from '@/engine';
 import { directionsUrl } from '@/services/googleMaps';
 import { say, stopSaying } from '@/services/voice';
-import { type OpenTrip, useItemName, useText, useTrip } from '@/state/hooks';
-import { nowMinute, useApp } from '@/state/store';
+import {
+  atThisMoment,
+  type OpenTrip,
+  useItemName,
+  useText,
+  useTrip,
+  openFromHome,
+} from '@/state/hooks';
+import { useApp } from '@/state/store';
 import type { Place } from '@/trip/model';
-import { arrive, finishStop, hoursToday, stopTrip } from '@/trip/trip';
+import { arrive, finishStop, hoursToday, stopTrip, undoStep } from '@/trip/trip';
 import {
   Body,
   Button,
   Card,
   Missing,
+  Notice,
   Row,
   Screen,
   Sign,
@@ -32,16 +40,19 @@ function Go({ open, start }: { open: OpenTrip; start: Place }) {
   const text = useText();
   const words = text.go;
   const itemName = useItemName();
-  const { trip, result } = open;
+  const { trip, result, context } = open;
   const settings = useApp((state) => state.settings);
   const saveTrip = useApp((state) => state.saveTrip);
   const completeTrip = useApp((state) => state.completeTrip);
 
   const plan = result?.ok ? result.plan : null;
   const visit = plan?.visits[0];
-  const stop = visit && open.stop(visit.stopId);
+  /** Known even when no plan fits, so the user can still finish it. */
+  const heading = trip.stops.find((other) => other.id === trip.progress?.nextId);
+  const stop = visit ? open.stop(visit.stopId) : plan ? undefined : heading;
   const following = plan?.visits[1];
-  const hasArrived = trip.progress?.arrivedAt !== null;
+  const hasArrived =
+    trip.progress?.arrivedAt != null && stop !== undefined && trip.progress.nextId === stop.id;
   const arriveAt = visit?.arriveAt ?? plan?.homeAt ?? 0;
   const name = stop?.name ?? words.home;
 
@@ -59,7 +70,23 @@ function Go({ open, start }: { open: OpenTrip; start: Place }) {
     router.dismissTo('/');
   });
 
-  if (!plan) {
+  const goHome = () => {
+    completeTrip(trip);
+    openFromHome(`/done/${trip.id}`);
+  };
+  const undo = trip.progress?.before ? (
+    <Row>
+      <Button label={words.undo} size={14} onPress={() => saveTrip(undoStep(trip))} />
+    </Row>
+  ) : null;
+
+  const finish = () => {
+    if (!stop) return goHome();
+    if (hasArrived) saveTrip(finishStop(trip, stop.id, atThisMoment(context)));
+    else saveTrip(arrive(trip, stop.id, atThisMoment(context)));
+  };
+
+  if (trip.date < context.today) {
     return (
       <Screen
         title={words.title}
@@ -67,6 +94,31 @@ function Go({ open, start }: { open: OpenTrip; start: Place }) {
         footer={
           <Row>
             <Button label={text.doneScreen.stop} onPress={confirmStop.ask} size={15} />
+            <Button label={words.atHome} onPress={goHome} tint={color.green} />
+          </Row>
+        }
+      >
+        <Notice>{text.notices.overnight}</Notice>
+        {confirmStop.dialog}
+      </Screen>
+    );
+  }
+
+  if (!plan) {
+    return (
+      <Screen
+        title={words.title}
+        tint={color.yellow}
+        footer={
+          <Row>
+            {stop ? (
+              <Button
+                label={hasArrived ? words.done : words.arrived}
+                onPress={finish}
+                tint={color.green}
+                size={15}
+              />
+            ) : null}
             <Button
               label={text.ticket.fix}
               tint={color.red}
@@ -80,8 +132,12 @@ function Go({ open, start }: { open: OpenTrip; start: Place }) {
           <Sign size={26} tint={color.red}>
             {words.broken}
           </Sign>
-          <Body>{text.ticket.seeWhy}</Body>
+          <Body>{stop ? `${words.to} ${stop.name}.` : text.ticket.seeWhy}</Body>
         </Card>
+        {undo}
+        <Row>
+          <Button label={text.doneScreen.stop} onPress={confirmStop.ask} size={14} />
+        </Row>
         {confirmStop.dialog}
       </Screen>
     );
@@ -91,33 +147,25 @@ function Go({ open, start }: { open: OpenTrip; start: Place }) {
     const target = stop
       ? (stop.place?.at ?? `${stop.name} ${trip.progress?.at.name ?? ''}`)
       : start.at;
-    void Linking.openURL(directionsUrl(target, trip.ride));
+    void Linking.openURL(directionsUrl(target, trip.ride, context.rules));
   };
-  const finish = () => {
-    if (!stop) {
-      completeTrip(trip);
-      router.dismissTo('/');
-      return router.push(`/done/${trip.id}`);
-    }
-    if (hasArrived) saveTrip(finishStop(trip, stop.id, plan, nowMinute()));
-    else saveTrip(arrive(trip, nowMinute()));
-  };
-  const note = stop
-    ? [
-        visit.startAt - visit.arriveAt >= 5 && words.wait(formatMinute(visit.startAt, true)),
-        stop.needs.length > 0 && words.bring(stop.needs.map(itemName).join(', ')),
-        stop.gives.length > 0 && words.get(stop.gives.map(itemName).join(', ')),
-        words.enjoy(text.minutes(stop.duration)),
-      ]
-        .filter(Boolean)
-        .join(' ')
-    : words.headHome;
+  const note =
+    stop && visit
+      ? [
+          visit.startAt - visit.arriveAt >= 5 && words.wait(formatMinute(visit.startAt, true)),
+          stop.needs.length > 0 && words.bring(stop.needs.map(itemName).join(', ')),
+          stop.gives.length > 0 && words.get(stop.gives.map(itemName).join(', ')),
+          words.enjoy(text.minutes(stop.duration)),
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : words.headHome;
   const closing = stop
     ? stop.appointment === null
       ? { label: words.closes, time: hoursToday(stop, trip.date)?.close ?? 0 }
       : { label: words.appointment, time: stop.appointment }
     : trip.ride.type === 'commute'
-      ? { label: words.last, time: settings.lastRideHome }
+      ? { label: words.last, time: context.lastRideHome }
       : { label: words.homeBy, time: trip.returnBy };
   const isCommute = trip.ride.type === 'commute';
 
@@ -167,6 +215,11 @@ function Go({ open, start }: { open: OpenTrip; start: Place }) {
           <Step key={stopId} name={open.stop(stopId).name} />
         ))}
       </View>
+      {result?.ok && result.isLate ? (
+        <Card tint={color.pink} onPress={() => router.push(`/fix/${trip.id}`)}>
+          <Body>{words.late(formatMinute(plan.homeAt, true))}</Body>
+        </Card>
+      ) : null}
       <View style={styles.board}>
         <Body>{hasArrived && stop ? words.at : words.to}</Body>
         <Sign size={56} tint={color.red} numberOfLines={2} adjustsFontSizeToFit>
@@ -196,6 +249,7 @@ function Go({ open, start }: { open: OpenTrip; start: Place }) {
           <Sign size={19}>{formatMinute(following?.arriveAt ?? plan.homeAt)}</Sign>
         </Card>
       ) : null}
+      {undo}
       <Row>
         <Button
           label={text.doneScreen.stop}

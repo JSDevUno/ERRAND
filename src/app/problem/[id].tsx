@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
 import { formatMinute } from '@/engine';
-import { goBack, useText, useTrip } from '@/state/hooks';
+import { atThisMoment, goBack, useText, useTrip } from '@/state/hooks';
 import { newId, nowMinute, useApp } from '@/state/store';
-import { moveToNewTrip } from '@/trip/trip';
-import { Body, Button, Card, Missing, Row, Screen, Sign } from '@/ui/components';
+import { moveToNewTrip, settle } from '@/trip/trip';
+import { Body, Button, Card, Missing, NoPlan, Row, Screen, Sign } from '@/ui/components';
 import { color } from '@/ui/theme';
 
 export default function ProblemScreen() {
@@ -13,7 +13,10 @@ export default function ProblemScreen() {
   const words = text.problem;
   const open = useTrip();
   const saveTrip = useApp((state) => state.saveTrip);
-  if (!open?.result?.ok) return <Missing />;
+  if (!open) return <Missing />;
+  if (!open.result?.ok) {
+    return <NoPlan tripId={open.trip.id} isComplete={open.result !== null} />;
+  }
 
   const { trip, context, result } = open;
   const visit = result.plan.visits[0];
@@ -22,7 +25,7 @@ export default function ProblemScreen() {
   const moveLater = () => {
     if (!stop) return;
     const { today, later } = moveToNewTrip(trip, stop.id, context, newId);
-    saveTrip(today);
+    saveTrip(settle(today, atThisMoment(context)));
     saveTrip(later);
     router.replace(`/days/${later.id}`);
   };

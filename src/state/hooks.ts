@@ -1,25 +1,32 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { useNetworkState } from 'expo-network';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
+import { Platform } from 'react-native';
+
 import type { PlanResult } from '@/engine';
-import { itemName, type Text, textFor } from '@/i18n';
+import { type Text, textFor } from '@/i18n';
 import { ai } from '@/services/ai';
 import type { AiStatus } from '@/services/ai.types';
 import { refreshStops } from '@/services/refresh';
 import { hasRoads, loadRoads, roadLookup } from '@/services/roads';
 import type { Trip, TripStop } from '@/trip/model';
 import { type Context, solveTrip } from '@/trip/trip';
-import { useApp } from './store';
+import { nowMinute, todayDate, useApp } from './store';
 
 export function useText(): Text {
   return textFor(useApp((state) => state.settings.language));
 }
 
+/** Name of an item, from the rules or as the user typed it. */
 export function useItemName(): (id: string) => string {
-  const text = useText();
+  const language = useApp((state) => state.settings.language);
   const items = useApp((state) => state.items);
-  return (id) => itemName(id, items.find((item) => item.id === id)?.name ?? null, text);
+  const rules = useApp((state) => state.rules);
+  return (id) =>
+    items.find((item) => item.id === id)?.name ??
+    rules.items.find((item) => item.id === id)?.name[language] ??
+    id;
 }
 
 export function useAiStatus(): AiStatus {
@@ -41,26 +48,41 @@ const pointsOf = (trip: Trip) =>
 export function useContext(trip: Trip | undefined): Context {
   const items = useApp((state) => state.items);
   const settings = useApp((state) => state.settings);
+  const rules = useApp((state) => state.rules);
+  const today = useApp((state) => state.today);
+  const now = useApp((state) => state.now);
   const roadsVersion = useApp((state) => state.roadsVersion);
   const roadsLoaded = useApp((state) => state.roadsLoaded);
   const { usesRoadTimes, lastRideHome } = settings;
   const isOnline = useOnline();
+  // Finished trips do not change, so they need no clock.
+  const isLive = trip !== undefined && trip.status !== 'done';
 
   useEffect(() => {
-    if (!usesRoadTimes || !isOnline || !trip || hasRoads(pointsOf(trip), trip.ride)) return;
-    void loadRoads(pointsOf(trip), trip.ride).then((isLoaded) => isLoaded && roadsLoaded());
-  }, [usesRoadTimes, isOnline, trip, roadsLoaded]);
+    if (!usesRoadTimes || !isOnline || !trip || hasRoads(pointsOf(trip), trip.ride, rules)) return;
+    void loadRoads(pointsOf(trip), trip.ride, rules).then((isLoaded) => isLoaded && roadsLoaded());
+  }, [usesRoadTimes, isOnline, trip, rules, roadsLoaded]);
 
   return useMemo(
     () => ({
+      rules,
+      today,
+      now: isLive ? now : 0,
       held: items.filter((item) => item.isHeld).map((item) => item.id),
-      lastRideHome,
-      ...(usesRoadTimes && trip ? { lookup: roadLookup(trip.ride) } : {}),
+      lastRideHome: lastRideHome ?? rules.planning.lastRideHome,
+      ...(usesRoadTimes && trip ? { lookup: roadLookup(trip.ride, rules) } : {}),
       roadsVersion,
     }),
-    [items, lastRideHome, usesRoadTimes, trip, roadsVersion],
+    [items, lastRideHome, usesRoadTimes, trip, rules, today, now, isLive, roadsVersion],
   );
 }
+
+/** The same context at this exact moment, for buttons that record the time. */
+export const atThisMoment = (context: Context): Context => ({
+  ...context,
+  today: todayDate(),
+  now: nowMinute(),
+});
 
 export interface OpenTrip {
   trip: Trip;
@@ -96,6 +118,7 @@ export type Accuracy = 'checking' | 'roads' | 'commute' | 'offline' | 'estimate'
 export function useOnlineDetails({ trip }: OpenTrip): Accuracy {
   const isOnline = useOnline();
   const saveTrip = useApp((state) => state.saveTrip);
+  const rules = useApp((state) => state.rules);
   const [isChecking, setChecking] = useState(false);
   const latest = useRef(trip);
   useEffect(() => {
@@ -124,7 +147,14 @@ export function useOnlineDetails({ trip }: OpenTrip): Accuracy {
   if (!isOnline) return 'offline';
   if (isChecking) return 'checking';
   if (trip.ride.type === 'commute') return 'commute';
-  return hasRoads(pointsOf(trip), trip.ride) ? 'roads' : 'estimate';
+  return hasRoads(pointsOf(trip), trip.ride, rules) ? 'roads' : 'estimate';
+}
+
+/** Clears the screens above Home, then opens one, so "back" leads to Home. */
+export function openFromHome(href: Href): void {
+  router.dismissTo('/');
+  // Browsers go back in history a moment later, which would undo an instant push.
+  setTimeout(() => router.push(href), Platform.OS === 'web' ? 120 : 0);
 }
 
 export function goBack(): void {

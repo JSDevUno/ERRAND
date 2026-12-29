@@ -4,6 +4,7 @@ import QRCode from 'react-native-qrcode-svg';
 
 import { toLink } from '@/services/share';
 import { useText, useTrip } from '@/state/hooks';
+import { useApp } from '@/state/store';
 import {
   Body,
   Button,
@@ -24,6 +25,7 @@ export default function ShareScreen() {
   const text = useText();
   const words = text.share;
   const open = useTrip();
+  const items = useApp((state) => state.items);
   const [includesCosts, setCosts] = useState(true);
   const [includesStart, setStart] = useState(false);
   const [includesRide, setRide] = useState(true);
@@ -32,7 +34,7 @@ export default function ShareScreen() {
   if (!open || open.trip.stops.length === 0) return <Missing />;
 
   const { trip } = open;
-  const link = toLink(trip, { includesCosts, includesStart, includesRide });
+  const link = toLink(trip, { includesCosts, includesStart, includesRide }, items);
   const names = trip.stops.map((stop) => stop.name).join(', ');
 
   return (

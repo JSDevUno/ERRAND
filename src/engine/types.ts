@@ -1,3 +1,5 @@
+import type { Rules } from '@/rules/schema';
+
 /** Minutes after midnight, local time. */
 export type Minute = number;
 
@@ -43,6 +45,7 @@ export interface Stop {
 }
 
 export interface Problem {
+  rules: Rules;
   date: IsoDate;
   start: LatLng;
   end: LatLng;
@@ -54,6 +57,8 @@ export interface Problem {
   ride: Ride;
   stops: readonly Stop[];
   held: readonly string[];
+  /** Stop the user is already heading to. It must stay first. */
+  nextId?: string | null;
 }
 
 export interface Visit {
@@ -93,6 +98,9 @@ export type Issue =
   | { type: 'missing-item'; stopId: string; item: string }
   | { type: 'closed'; stopId: string; holiday: string | null }
   | { type: 'appointment-past'; stopId: string }
+  | { type: 'appointment-closed'; stopId: string }
   | { type: 'too-many-stops'; max: number };
 
-export type PlanResult = { ok: true; plan: Plan } | { ok: false; issues: Issue[] };
+export type PlanResult =
+  /** `isLate`: only possible by going past the return time or the budget. */
+  { ok: true; plan: Plan; isLate?: boolean } | { ok: false; issues: Issue[] };

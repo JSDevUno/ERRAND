@@ -1,12 +1,12 @@
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { formatMinute } from '@/engine';
 import { addPrerequisites, type Errands } from '@/language/errands';
-import { KINDS } from '@/language/kinds';
 import { readErrands } from '@/language/reader';
+import { kindOf } from '@/rules/rules';
 import { ai } from '@/services/ai';
 import { useAiStatus, useItemName, useText } from '@/state/hooks';
 import { tripDefaults, useApp } from '@/state/store';
@@ -21,52 +21,60 @@ export default function Speak() {
   const isAiOn = useApp((state) => state.settings.isAiOn);
   const saveTrip = useApp((state) => state.saveTrip);
   const items = useApp((state) => state.items);
+  const rules = useApp((state) => state.rules);
   const aiStatus = useAiStatus();
 
   const [words, setWords] = useState('');
   const [isListening, setListening] = useState(false);
-  const [hasMicProblem, setMicProblem] = useState(false);
+  const [micProblem, setMicProblem] = useState<'silent' | 'broken' | null>(null);
+  /** Text written before speaking. What is heard is added after it. */
+  const typed = useRef('');
   const [isReading, setReading] = useState(false);
   /** The AI's reading, kept only while the words stay the same. */
   const [aiReading, setAiReading] = useState<{ words: string; errands: Errands } | null>(null);
 
-  const quick = useMemo(() => readErrands(words), [words]);
+  const quick = useMemo(() => readErrands(words, rules), [words, rules]);
   const errands = aiReading?.words === words ? aiReading.errands : quick;
   const held = [...items.filter((item) => item.isHeld).map((item) => item.id), ...errands.has];
-  const list = addPrerequisites(errands.errands, held);
+  const list = addPrerequisites(errands.errands, held, rules);
   const canUseAi = isAiOn && aiStatus.state === 'ready' && aiReading?.words !== words;
 
   useSpeechRecognitionEvent('start', () => setListening(true));
   useSpeechRecognitionEvent('end', () => setListening(false));
-  useSpeechRecognitionEvent('error', () => {
+  useSpeechRecognitionEvent('error', ({ error }) => {
     setListening(false);
-    setMicProblem(true);
+    if (error === 'aborted') return;
+    setMicProblem(error === 'no-speech' || error === 'speech-timeout' ? 'silent' : 'broken');
   });
   useSpeechRecognitionEvent('result', (event) => {
     const heard = event.results[0]?.transcript;
-    if (heard) setWords(heard);
+    if (heard) setWords([typed.current, heard].filter(Boolean).join(' ').slice(0, 600));
   });
+
+  // Stop listening when the user leaves this screen.
+  useEffect(() => () => ExpoSpeechRecognitionModule.abort(), []);
 
   const talk = async () => {
     if (isListening) return ExpoSpeechRecognitionModule.stop();
-    setMicProblem(false);
+    setMicProblem(null);
+    typed.current = words.trim();
     try {
       const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
       if (!permission.granted || !ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
-        return setMicProblem(true);
+        return setMicProblem('broken');
       }
       ExpoSpeechRecognitionModule.start({
         lang: language === 'fil' ? 'fil-PH' : 'en-PH',
         interimResults: true,
       });
     } catch {
-      setMicProblem(true);
+      setMicProblem('broken');
     }
   };
 
   const readWithAi = async () => {
     setReading(true);
-    const result = await ai.read(words, quick);
+    const result = await ai.read(words, quick, rules);
     setAiReading({ words, errands: result.errands });
     setReading(false);
   };
@@ -127,10 +135,18 @@ export default function Speak() {
             tint={isListening ? color.red : color.yellow}
             labelTint={isListening ? color.white : color.ink}
           />
-          <Button label={text.speak.clear} onPress={() => setWords('')} />
+          <Button
+            label={text.speak.clear}
+            onPress={() => {
+              typed.current = '';
+              setWords('');
+            }}
+          />
         </Row>
       </View>
-      {hasMicProblem ? <Notice>{text.speak.noMic}</Notice> : null}
+      {micProblem ? (
+        <Notice>{micProblem === 'silent' ? text.speak.nothingHeard : text.speak.noMic}</Notice>
+      ) : null}
       <Body tint={color.white} style={styles.count} accessibilityLiveRegion="polite">
         {words.trim() ? text.speak.count(list.length) : text.speak.hint}
       </Body>
@@ -141,7 +157,7 @@ export default function Speak() {
           style={styles.errand}
         >
           <Sign size={19} style={styles.name}>
-            {errand.title ?? KINDS[errand.kind].name[language]}
+            {errand.title ?? kindOf(rules, errand.kind).name[language]}
           </Sign>
           <Body size={15} style={styles.note}>
             {errand.neededBy

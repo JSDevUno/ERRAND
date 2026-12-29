@@ -1,17 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { Errands } from '@/language/errands';
-import { useItemName, useText, useTrip } from '@/state/hooks';
+import { useItemName, useText, useTrip, openFromHome } from '@/state/hooks';
 import { todayDate, tripDefaults, useApp } from '@/state/store';
 import type { Trip } from '@/trip/model';
 import { createTrip, needsPlace } from '@/trip/trip';
 import {
   Body,
+  AmountField,
   Button,
   Card,
   Missing,
+  NameField,
   Row,
   Screen,
   Sign,
@@ -45,7 +47,9 @@ function NewTrip() {
   useEffect(() => {
     if (isMade.current) return;
     isMade.current = true;
-    const trip = createTrip(NOTHING, tripDefaults());
+    // Reuse one that was opened and left empty, so they do not pile up.
+    const empty = useApp.getState().trips.find((other) => other.stops.length === 0);
+    const trip = { ...createTrip(NOTHING, tripDefaults()), ...(empty ? { id: empty.id } : {}) };
     saveTrip(trip);
     router.replace(`/build/${trip.id}`);
   }, [saveTrip]);
@@ -65,6 +69,7 @@ function Build() {
   if (!open) return <Missing />;
 
   const { trip } = open;
+  const isActive = trip.status === 'active';
   const change = (part: Partial<Trip>) => saveTrip({ ...trip, ...part });
   const unplaced = trip.stops.find(needsPlace);
   const blocker = !trip.start
@@ -79,7 +84,9 @@ function Build() {
     if (!trip.start) router.push(`/place/${trip.id}?for=start`);
     else if (trip.stops.length === 0) router.push(`/add/${trip.id}`);
     else if (unplaced) router.push(`/place/${trip.id}?for=${unplaced.id}`);
-    else router.push(`/ticket/${trip.id}`);
+    else if (isActive) {
+      openFromHome(`/go/${trip.id}`);
+    } else router.push(`/ticket/${trip.id}`);
   };
 
   return (
@@ -98,24 +105,25 @@ function Build() {
         </Row>
       }
     >
-      <TextInput
-        accessibilityLabel={text.build.name}
-        value={trip.name}
-        onChangeText={(name) => name.trim() && change({ name: name.slice(0, 60) })}
-        maxLength={60}
-        style={shared.input}
-      />
-      <Card onPress={() => router.push(`/place/${trip.id}?for=start`)} label={text.build.pickStart}>
-        <Body size={15}>{text.build.from}</Body>
-        <Sign size={18}>{trip.start?.name ?? text.build.pickStart}</Sign>
-      </Card>
+      <NameField label={text.build.name} value={trip.name} onChange={(name) => change({ name })} />
+      {isActive ? null : (
+        <Card
+          onPress={() => router.push(`/place/${trip.id}?for=start`)}
+          label={text.build.pickStart}
+        >
+          <Body size={15}>{text.build.from}</Body>
+          <Sign size={18}>{trip.start?.name ?? text.build.pickStart}</Sign>
+        </Card>
+      )}
       <Row>
-        <TimeStepper
-          label={text.build.from}
-          value={trip.departAt}
-          max={trip.returnBy - 15}
-          onChange={(departAt) => change({ departAt })}
-        />
+        {isActive ? null : (
+          <TimeStepper
+            label={text.build.from}
+            value={trip.departAt}
+            max={trip.returnBy - 15}
+            onChange={(departAt) => change({ departAt })}
+          />
+        )}
         <TimeStepper
           label={text.build.returnBy}
           value={trip.returnBy}
@@ -123,29 +131,28 @@ function Build() {
           onChange={(returnBy) => change({ returnBy })}
         />
       </Row>
-      <Row style={styles.budget}>
-        <Body>{text.build.budget} ₱</Body>
-        <TextInput
-          accessibilityLabel={text.build.budget}
-          keyboardType="number-pad"
-          value={trip.budget === null ? '' : String(trip.budget)}
+      <Row>
+        <AmountField
+          label={`${text.build.budget}, ₱`}
+          value={trip.budget}
           placeholder={text.build.noLimit}
-          placeholderTextColor="#5F5D8C"
-          onChangeText={(value) => {
-            const digits = value.replace(/\D/g, '').slice(0, 6);
-            change({ budget: digits ? Number(digits) : null });
-          }}
-          style={[shared.input, shared.fill]}
+          onChange={(budget) => change({ budget })}
         />
       </Row>
       <Card tint={color.green} style={styles.line} onPress={() => router.push(`/ride/${trip.id}`)}>
         <Body style={shared.fill}>{text.build.ride(rideName(trip.ride, text))}</Body>
         <Body>{text.build.change}</Body>
       </Card>
-      <Card tint={color.green} style={styles.line} onPress={() => router.push(`/days/${trip.id}`)}>
-        <Body style={shared.fill}>{longDay(trip.date, todayDate(), text)}</Body>
-        <Body>{text.build.day}</Body>
-      </Card>
+      {isActive ? null : (
+        <Card
+          tint={color.green}
+          style={styles.line}
+          onPress={() => router.push(`/days/${trip.id}`)}
+        >
+          <Body style={shared.fill}>{longDay(trip.date, todayDate(), text)}</Body>
+          <Body>{text.build.day}</Body>
+        </Card>
+      )}
 
       {trip.stops.map((stop) => {
         const facts = [
@@ -193,7 +200,6 @@ function Build() {
 }
 
 const styles = StyleSheet.create({
-  budget: { alignItems: 'center' },
   line: { flexDirection: 'row', gap: 10 },
   stop: { flexDirection: 'row' },
   stopText: { flex: 1, borderRightWidth: 0 },

@@ -1,9 +1,9 @@
 import fc from 'fast-check';
 
-import { findIssues, MAX_STOPS, planTrip, SAFE_BUFFER } from '../planner';
+import { findIssues, MAX_STOPS, planHome, planTrip } from '../planner';
 import type { Plan, Problem, Ride, Stop } from '../types';
 import { bruteForce } from './bruteForce';
-import { CUBAO, everyDay, hm, passportTrip, problem, stop } from './fixtures';
+import { CUBAO, everyDay, hm, passportTrip, problem, RULES, stop } from './fixtures';
 
 const solve = (trip: Problem): Plan => {
   const result = planTrip(trip);
@@ -112,6 +112,22 @@ describe('findIssues', () => {
     expect(issues).toContainEqual({ type: 'closed', stopId: 'dfa', holiday: 'Rizal Day' });
   });
 
+  it('names an appointment outside opening hours', () => {
+    const trip = problem([stop('office', { hours: everyDay(hm(8), hm(17)), appointment: hm(18) })]);
+    expect(findIssues(trip)).toEqual([{ type: 'appointment-closed', stopId: 'office' }]);
+  });
+
+  it('keeps the stop the user is already heading to in first place', () => {
+    const trip = problem([stop('near'), stop('next', { duration: 60 })]);
+    expect(order(solve({ ...trip, nextId: 'next' }))[0]).toBe('next');
+    expect(order(solve({ ...trip, nextId: 'gone' }))).toHaveLength(2);
+  });
+
+  it('always has a way home, even past the deadline', () => {
+    const late = problem([], { departAt: hm(23, 50), returnBy: hm(18) });
+    expect(planHome(late).homeAt).toBeGreaterThanOrEqual(hm(23, 50));
+  });
+
   it('limits the number of stops', () => {
     const stops = Array.from({ length: MAX_STOPS + 1 }, (_, i) => stop(`s${i}`));
     expect(findIssues(problem(stops))).toContainEqual({ type: 'too-many-stops', max: MAX_STOPS });
@@ -170,7 +186,7 @@ describe('A* against brute force', () => {
         ({ stops, ...change }) => {
           const trip = problem(stops, change);
           const result = planTrip(trip);
-          const best = bruteForce(trip, SAFE_BUFFER) ?? bruteForce(trip, 0);
+          const best = bruteForce(trip, RULES.planning.appointmentBuffer) ?? bruteForce(trip, 0);
           if (!best) {
             expect(result.ok).toBe(false);
             return;

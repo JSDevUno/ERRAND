@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { canUseExpressway, type Ride } from '@/engine';
+import { canUseExpressway, codingWeekday, type Ride } from '@/engine';
 import { goBack, useText } from '@/state/hooks';
 import { useApp } from '@/state/store';
 import {
@@ -18,14 +18,12 @@ import {
 } from '@/ui/components';
 import { color } from '@/ui/theme';
 
-const ENGINES = [110, 125, 150, 155, 160, 200, 250, 300, 399, 400, 500, 650, 750, 1000];
-const CODING_DAY = [5, 1, 1, 2, 2, 3, 3, 4, 4, 5];
-
 export default function RideScreen() {
   const text = useText();
   const { id } = useLocalSearchParams<{ id: string }>();
   const trip = useApp((state) => state.trips.find((other) => other.id === id));
   const settings = useApp((state) => state.settings);
+  const allRules = useApp((state) => state.rules);
   const saveTrip = useApp((state) => state.saveTrip);
   const changeSettings = useApp((state) => state.changeSettings);
   const [ride, setRide] = useState<Ride>(trip?.ride ?? settings.ride);
@@ -34,13 +32,13 @@ export default function RideScreen() {
   const words = text.ride;
   const { rules } = words;
   const codingDay =
-    ride.type === 'car' && ride.plateEnd !== null ? CODING_DAY[ride.plateEnd] : null;
+    ride.type === 'car' && ride.plateEnd !== null ? codingWeekday(ride.plateEnd, allRules) : null;
   const shown =
     ride.type === 'commute'
       ? [rules.last, rules.guess, rules.noCoding]
       : ride.type === 'motor'
         ? [
-            canUseExpressway(ride) ? rules.express : rules.noExpress,
+            canUseExpressway(ride, allRules) ? rules.express : rules.noExpress,
             rules.motorCoding,
             rules.parking,
           ]
@@ -57,8 +55,9 @@ export default function RideScreen() {
   );
   const stepEngine = (by: number) => {
     if (ride.type !== 'motor') return;
-    const index = ENGINES.findIndex((cc) => cc >= ride.cc);
-    const cc = ENGINES[Math.min(ENGINES.length - 1, Math.max(0, index + by))];
+    const { engines } = allRules.vehicle;
+    const index = engines.findIndex((cc) => cc >= ride.cc);
+    const cc = engines[Math.min(engines.length - 1, Math.max(0, index + by))];
     if (cc) setRide({ type: 'motor', cc });
   };
   const stepPlate = (by: number) => {
@@ -111,7 +110,10 @@ export default function RideScreen() {
     >
       <Row>
         {choice(words.commute, ride.type === 'commute', { type: 'commute' })}
-        {choice(words.motor, ride.type === 'motor', { type: 'motor', cc: 155 })}
+        {choice(words.motor, ride.type === 'motor', {
+          type: 'motor',
+          cc: allRules.vehicle.usualCc,
+        })}
         {choice(words.car, ride.type === 'car', { type: 'car', plateEnd: null })}
       </Row>
       <View style={styles.plate}>
@@ -128,7 +130,7 @@ export default function RideScreen() {
           {ride.type === 'commute'
             ? words.commuteSub
             : ride.type === 'motor'
-              ? canUseExpressway(ride)
+              ? canUseExpressway(ride, allRules)
                 ? words.motorYes
                 : words.motorNo
               : words.carSub(codingDay == null ? null : (text.days[codingDay] ?? null))}
@@ -138,7 +140,7 @@ export default function RideScreen() {
         {ride.type === 'commute' ? (
           <TimeStepper
             label={words.last}
-            value={settings.lastRideHome}
+            value={settings.lastRideHome ?? allRules.planning.lastRideHome}
             onChange={(lastRideHome) => changeSettings({ lastRideHome })}
           />
         ) : ride.type === 'motor' ? (

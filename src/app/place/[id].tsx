@@ -5,11 +5,11 @@ import { TextInput } from 'react-native';
 import type { OpenHours } from '@/engine';
 import { currentPlace } from '@/services/location';
 import { type FoundPlace, searchPlaces } from '@/services/placeSearch';
-import { goBack, useText, useTrip } from '@/state/hooks';
+import { atThisMoment, goBack, useText, useTrip } from '@/state/hooks';
 import { tripDefaults, useApp } from '@/state/store';
 import type { Place, TripStop } from '@/trip/model';
-import { AREAS, branchesNear } from '@/trip/places';
-import { createStop } from '@/trip/trip';
+import { areasIn, branchesNear, usedPlaces } from '@/trip/places';
+import { createStop, settle } from '@/trip/trip';
 import {
   Body,
   Button,
@@ -31,6 +31,8 @@ export default function PlacePicker() {
   const { for: target } = useLocalSearchParams<{ for: string }>();
   const saveTrip = useApp((state) => state.saveTrip);
   const home = useApp((state) => state.settings.home);
+  const rules = useApp((state) => state.rules);
+  const trips = useApp((state) => state.trips);
   const changeSettings = useApp((state) => state.changeSettings);
   const [words, setWords] = useState('');
   const [search, setSearch] = useState<Search>({ state: 'idle' });
@@ -39,9 +41,13 @@ export default function PlacePicker() {
 
   const { trip } = open;
   const stop = trip.stops.find((other) => other.id === target);
-  const ready: readonly Place[] = stop
-    ? [...branchesNear(stop.kind, (trip.start ?? (AREAS[0] as Place)).at), ...AREAS]
-    : AREAS;
+  const areas = areasIn(rules);
+  const used = usedPlaces(trips);
+  const from = (trip.start ?? areas[0])?.at;
+  const near = stop && from ? branchesNear(stop.kind, from, rules, used) : [];
+  const ready = [...near, ...used, ...areas].filter(
+    (place, index, all) => all.findIndex((other) => other.name === place.name) === index,
+  );
 
   const choose = (
     place: Place,
@@ -55,10 +61,11 @@ export default function PlacePicker() {
         checkedOn: null,
         ...(details?.hours ? { hours: details.hours, hoursFrom: 'map' } : {}),
       };
-      saveTrip({
+      const changed = {
         ...trip,
         stops: trip.stops.map((s) => (s.id === stop.id ? { ...s, ...change } : s)),
-      });
+      };
+      saveTrip(trip.progress ? settle(changed, atThisMoment(open.context)) : changed);
     } else {
       const start = { name: place.name, at: place.at };
       // Offices were left without a branch while the start was unknown.

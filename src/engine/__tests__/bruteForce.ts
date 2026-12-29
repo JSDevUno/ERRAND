@@ -1,5 +1,5 @@
 import { hoursOn } from '../schedule';
-import { createClock, estimateLeg, NEARBY_LEG } from '../ride';
+import { createClock, legBetween, nearbyLeg } from '../ride';
 import type { LatLng, Problem, Stop } from '../types';
 
 export interface Answer {
@@ -9,7 +9,7 @@ export interface Answer {
 
 /** Tries every order of every subset. Slow, simple, and written apart from A*. */
 export function bruteForce(problem: Problem, buffer: number): Answer | null {
-  const clock = createClock(problem.ride, problem.date);
+  const clock = createClock(problem.ride, problem.date, problem.rules);
   const deadline =
     problem.ride.type === 'commute'
       ? Math.min(problem.returnBy, problem.lastRideHome)
@@ -18,7 +18,7 @@ export function bruteForce(problem: Problem, buffer: number): Answer | null {
 
   const walk = (at: LatLng, time: number, cost: number, held: string[], left: Stop[]): void => {
     if (left.every((stop) => !stop.must)) {
-      const leg = estimateLeg(at, problem.end, problem.ride);
+      const leg = legBetween(at, problem.end, problem.ride, problem.rules);
       const home = clock.travel(time, leg);
       if (home && home.arriveAt <= deadline && cost + leg.cost <= problem.budget) {
         const visited = problem.stops.length - left.length;
@@ -30,9 +30,11 @@ export function bruteForce(problem: Problem, buffer: number): Answer | null {
       }
     }
     for (const stop of left) {
-      const open = hoursOn(stop, problem.date);
+      const open = hoursOn(stop, problem.date, problem.rules);
       if (!open || !stop.needs.every((item) => held.includes(item))) continue;
-      const leg = stop.at ? estimateLeg(at, stop.at, problem.ride) : NEARBY_LEG;
+      const leg = stop.at
+        ? legBetween(at, stop.at, problem.ride, problem.rules)
+        : nearbyLeg(problem.rules);
       const trip = clock.travel(time, leg);
       if (!trip) continue;
       if (stop.appointment !== null && trip.arriveAt > stop.appointment - buffer) continue;

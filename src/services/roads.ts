@@ -1,13 +1,7 @@
 import { z } from 'zod';
 
-import {
-  canUseExpressway,
-  estimateLeg,
-  type LatLng,
-  type Leg,
-  type LegLookup,
-  type Ride,
-} from '@/engine';
+import { canUseExpressway, type LatLng, type LegLookup, type Minute, type Ride } from '@/engine';
+import type { BaseRules } from '@/rules/schema';
 
 /**
  * Real road times from the public Valhalla server run by FOSSGIS. When it cannot
@@ -22,12 +16,12 @@ const responseSchema = z.object({
   ),
 });
 
-const cache = new Map<string, Leg>();
+const cache = new Map<string, Minute>();
 const round = (value: number): string => value.toFixed(4);
-const keyOf = (from: LatLng, to: LatLng, ride: Ride): string =>
+const keyOf = (from: LatLng, to: LatLng, ride: Ride, rules: BaseRules): string =>
   [
     ride.type,
-    canUseExpressway(ride),
+    canUseExpressway(ride, rules),
     round(from.lat),
     round(from.lng),
     round(to.lat),
@@ -35,22 +29,23 @@ const keyOf = (from: LatLng, to: LatLng, ride: Ride): string =>
   ].join('|');
 
 export const roadLookup =
-  (ride: Ride): LegLookup =>
+  (ride: Ride, rules: BaseRules): LegLookup =>
   (from, to) =>
-    cache.get(keyOf(from, to, ride)) ?? null;
+    cache.get(keyOf(from, to, ride, rules)) ?? null;
 
 /** Fetches times between all points. Returns false when the estimate must do. */
 export async function loadRoads(
   points: readonly LatLng[],
   ride: Ride,
+  rules: BaseRules,
   fetcher: typeof fetch = fetch,
 ): Promise<boolean> {
   if (ride.type === 'commute' || points.length < 2) return false;
-  if (hasRoads(points, ride)) return true;
+  if (hasRoads(points, ride, rules)) return true;
 
   const locations = points.map(({ lat, lng }) => ({ lat, lon: lng }));
   const costing =
-    ride.type === 'car' ? 'auto' : canUseExpressway(ride) ? 'motorcycle' : 'motor_scooter';
+    ride.type === 'car' ? 'auto' : canUseExpressway(ride, rules) ? 'motorcycle' : 'motor_scooter';
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {
@@ -71,9 +66,7 @@ export async function loadRoads(
       points.forEach((to, j) => {
         const cell = table[i]?.[j];
         if (i === j || cell?.time == null) return;
-        // Costs and parking stay as estimated; only the driving time is replaced.
-        const estimate = estimateLeg(from, to, ride);
-        cache.set(keyOf(from, to, ride), { ...estimate, moving: Math.ceil(cell.time / 60) });
+        cache.set(keyOf(from, to, ride, rules), cell.time / 60);
       }),
     );
     return true;
@@ -87,6 +80,6 @@ export async function loadRoads(
 export const clearRoads = (): void => cache.clear();
 
 /** True when every trip between these points uses a real road time. */
-export const hasRoads = (points: readonly LatLng[], ride: Ride): boolean =>
+export const hasRoads = (points: readonly LatLng[], ride: Ride, rules: BaseRules): boolean =>
   points.length > 1 &&
-  points.every((a) => points.every((b) => a === b || cache.has(keyOf(a, b, ride))));
+  points.every((a) => points.every((b) => a === b || cache.has(keyOf(a, b, ride, rules))));

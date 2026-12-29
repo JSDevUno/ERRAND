@@ -17,17 +17,6 @@ export const en: Text = {
     'November',
     'December',
   ],
-  items: {
-    'valid-id': 'Valid ID',
-    cash: 'Cash',
-    'birth-cert': 'Birth certificate',
-    'nbi-clearance': 'NBI clearance',
-    'police-clearance': 'Police clearance',
-    'barangay-clearance': 'Barangay clearance',
-    cedula: 'Cedula',
-    orcr: 'OR/CR',
-    prescription: 'Prescription',
-  },
   minutes: (n) => {
     const hours = Math.floor(n / 60);
     const rest = n % 60;
@@ -76,6 +65,7 @@ export const en: Text = {
     neededFor: (item) => `Added, to get ${item}`,
     at: (time) => `${time}, exact`,
     next: 'Looks right',
+    nothingHeard: 'I did not hear anything. Try again or type it.',
     noMic: 'The mic is not available. Please type for now.',
     hint: 'Write every place you need to go. I will sort out the order.',
   },
@@ -245,6 +235,7 @@ export const en: Text = {
     tooMany: (max) => `Only ${max} stops per trip`,
     edit: 'Edit the trip',
     fits: 'Your trip fits now.',
+    outside: (stop) => `${stop} is closed at your appointment time`,
   },
   map: {
     you: 'You',
@@ -334,6 +325,8 @@ export const en: Text = {
     arrived: 'I am here',
     done: 'Done',
     atHome: 'I am home',
+    late: (time) => `You are past your plan. Home around ${time}.`,
+    undo: 'Undo the last tap',
     problem: 'Problem',
     broken: 'The rest no longer fits.',
     say: (name, time) => `Next, ${name}. Arriving around ${time}.`,
@@ -419,6 +412,63 @@ export const en: Text = {
     deleteAsk: 'Delete every trip, item, and setting? This cannot be undone.',
     deleteYes: 'Delete everything',
   },
+  noPlan: {
+    title: 'It does not fit yet',
+    note: 'No route fits your time, budget, or items right now.',
+    unfinished: 'Some details are missing before a route can be made.',
+  },
+  notices: {
+    save: 'Could not save. Your phone may be full. Delete some files so you do not lose your trip.',
+    pastDay: 'The day of this trip has passed. Choose a new day.',
+    overnight: 'This trip is from yesterday or earlier. Are you home?',
+    otherActive: (name) => `${name} is still running. Finish or stop it first.`,
+    openIt: 'Open it',
+    otherDay: (day) => `This is planned for ${day}. Leave now?`,
+    leaveNow: 'Leave now',
+  },
+  needsScreen: {
+    needs: (name) => `Needed at ${name}`,
+    gives: (name) => `You get at ${name}`,
+    intro: 'Tap everything that is right. The route will follow it.',
+    add: 'Another item',
+  },
+  mine: {
+    save: 'Always like this',
+    saved: 'Saved',
+    note: (name) => `These hours, fees, and needs will be used for your next ${name}.`,
+  },
+  values: {
+    title: 'Values',
+    open: 'Values and rules',
+    openNote: 'Fares, speeds, holidays, coding, and more.',
+    rules: (revision, date) => `Rules, version ${revision}, ${date}`,
+    check: 'Check for new ones',
+    states: {
+      idle: 'Checked automatically when online.',
+      checking: 'Checking',
+      current: 'You have the newest.',
+      updated: 'New rules are now in use.',
+      offline: 'Not available now. Using the last copy.',
+      damaged: 'The new file has a mistake, so it was not used.',
+    },
+    guess: 'These are only estimates. Change them if you know better.',
+    learned: (percent) =>
+      percent === 0
+        ? 'Matches your real trips.'
+        : percent > 0
+          ? `From your trips: ${percent}% longer.`
+          : `From your trips: ${-percent}% shorter.`,
+    cityKmh: 'City speed, km/h',
+    waitMinutes: 'Waiting, minutes',
+    baseFare: 'Starting fare, ₱',
+    perKmFare: 'Each extra km, ₱',
+    perKmGas: 'Gas per km, ₱',
+    parkFee: 'Parking, ₱',
+    reset: 'Back to default',
+    mine: 'What you taught',
+    noMine: 'Nothing yet. Press Always like this on a stop.',
+    sources: 'Sources',
+  },
   accuracy: {
     checking: 'Getting current hours and places online',
     roads: 'Online: real road times, without live traffic.',
@@ -433,6 +483,7 @@ export const en: Text = {
     real: 'Real time spent',
     learned: 'These times will be used in your next plan.',
     again: 'Repeat',
+    kept: (items) => `Now in My items: ${items}.`,
     past: 'Finished',
     stop: 'Stop the trip',
     stopAsk: 'Stop this trip? Progress is erased but the plan stays.',

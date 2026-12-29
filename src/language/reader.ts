@@ -1,5 +1,5 @@
+import { type BaseRules, OTHER } from '@/rules/schema';
 import { errandsSchema, type Errand, type Errands } from './errands';
-import { ITEM_WORDS, type ItemId, type KindId, KINDS } from './kinds';
 
 /**
  * Reads a Taglish sentence with rules. It is instant, works offline, and is the
@@ -80,17 +80,56 @@ function toMinute(groups: Record<string, string | undefined>): number | null {
 }
 
 interface Found {
-  kind: KindId;
+  kind: string;
   from: number;
   to: number;
 }
 
-const KIND_PATTERNS = (Object.keys(KINDS) as KindId[])
-  .filter((id) => KINDS[id].words.length > 0)
-  .map((id) => ({ id, pattern: new RegExp(word(KINDS[id].words.join('|')), 'g') }));
+/**
+ * Turns plain words from the rules into a safe pattern. Spaces also match a
+ * hyphen or nothing, and `*` matches one word.
+ */
+const phrase = (text: string): string =>
+  normalise(text)
+    .replace(/[.+?^${}()|[\]\\]/g, String.raw`\$&`)
+    .replace(/[ -]+/g, '[ -]?')
+    .replace(/\*/g, '[a-z]+');
 
-function findKinds(text: string): Found[] {
-  const found = KIND_PATTERNS.flatMap(({ id, pattern }) =>
+interface Vocabulary {
+  kinds: { id: string; pattern: RegExp }[];
+  meals: { name: string; pattern: RegExp }[];
+  items: { id: string; pattern: string }[];
+}
+
+const vocabularies = new WeakMap<BaseRules, Vocabulary>();
+
+/** Builds the patterns once per version of the rules. */
+function vocabularyOf(rules: BaseRules): Vocabulary {
+  const known = vocabularies.get(rules);
+  if (known) return known;
+  const anyOf = (words: readonly string[]): string =>
+    [...words]
+      .sort((a, b) => b.length - a.length)
+      .map(phrase)
+      .join('|');
+  const made: Vocabulary = {
+    kinds: rules.kinds
+      .filter((kind) => kind.words.length > 0)
+      .map((kind) => ({ id: kind.id, pattern: new RegExp(word(anyOf(kind.words)), 'g') })),
+    meals: rules.meals.map((meal) => ({
+      name: meal.name.fil,
+      pattern: new RegExp(anyOf(meal.words)),
+    })),
+    items: rules.items
+      .filter((item) => item.words.length > 0)
+      .map((item) => ({ id: item.id, pattern: anyOf(item.words) })),
+  };
+  vocabularies.set(rules, made);
+  return made;
+}
+
+function findKinds(text: string, { kinds }: Vocabulary): Found[] {
+  const found = kinds.flatMap(({ id, pattern }) =>
     [...text.matchAll(pattern)].map((match) => ({
       kind: id,
       from: match.index,
@@ -112,23 +151,22 @@ const titleCase = (text: string): string =>
     (_, space: string, letter: string) => space + letter.toUpperCase(),
   );
 
-const MEALS: readonly (readonly [RegExp, string])[] = [
-  [/almusal|breakfast/, 'Almusal'],
-  [/tanghalian|lunch/, 'Tanghalian'],
-  [/hapunan|dinner/, 'Hapunan'],
-];
-
-function titleOf(kind: KindId, words: string): string | null {
-  if (kind === 'friend') return titleCase(words);
-  if (kind === 'meal') return MEALS.find(([pattern]) => pattern.test(words))?.[1] ?? null;
-  return null;
+/** Text a word stood for: the name after "kay", or which meal it is. */
+function titleOf(kindId: string, words: string, rules: BaseRules, { meals }: Vocabulary) {
+  const kind = rules.kinds.find((other) => other.id === kindId);
+  if (kind?.isMeal) return meals.find(({ pattern }) => pattern.test(words))?.name ?? null;
+  const plain = (text: string): string => normalise(text).replace(/[ -]/g, '');
+  const isExact = kind?.words.some((known) => plain(known) === plain(words));
+  const hasName = kind?.words.some((known) => known.includes('*'));
+  return hasName && !isExact ? titleCase(words) : null;
 }
 
 const DESTINATION = new RegExp(
   String.raw`(?<!\w)(?:p?u?punta|pupuntahan|dadaan|daan|bibisita|bisita|go|visit|stop by|drop by)(?:ng| muna| din| rin| ako| kami| tayo| ulit)*(?: sa| kay| kina| to| ni)? (?<name>[a-z0-9][\w'&.-]*(?: (?!sa |ng |nang |at |para |muna|din|rin|mga |tapos)[\w'&.-]+){0,3})`,
 );
 
-export function readErrands(input: string): Errands {
+export function readErrands(input: string, rules: BaseRules): Errands {
+  const vocabulary = vocabularyOf(rules);
   let text = normalise(input).slice(0, 1000);
   const take = (pattern: RegExp): RegExpExecArray | null => {
     const match = pattern.exec(text);
@@ -149,8 +187,8 @@ export function readErrands(input: string): Errands {
   );
   const departAt = takeTime(String.raw`aalis|alis|umalis|leave|start`);
 
-  const has: ItemId[] = [];
-  for (const [item, pattern] of Object.entries(ITEM_WORDS) as [ItemId, string][]) {
+  const has: string[] = [];
+  for (const { id: item, pattern } of vocabulary.items) {
     const owned = new RegExp(
       String.raw`(?<!\w)(?:may(?:roon|ron)?|meron|dala ko|hawak ko|i have|have)(?: na)?(?: ako(?:ng)?| ang| my| an?)*(?: na)? (?:${pattern})(?: na)?(?: ako)?(?!\w)`,
     );
@@ -201,17 +239,18 @@ export function readErrands(input: string): Errands {
       clause = blank(clause, match.index, match[0].length);
     }
 
-    const found: { kind: KindId; title: string | null; from: number }[] = findKinds(clause).map(
-      ({ kind, from, to }) => ({
-        kind,
-        from,
-        title: titleOf(kind, clause.slice(from, to)),
-      }),
-    );
+    const found: { kind: string; title: string | null; from: number }[] = findKinds(
+      clause,
+      vocabulary,
+    ).map(({ kind, from, to }) => ({
+      kind,
+      from,
+      title: titleOf(kind, clause.slice(from, to), rules, vocabulary),
+    }));
     if (found.length === 0) {
       const match = DESTINATION.exec(clause);
       const name = match?.groups?.name?.replace(/·.*/, '').trim();
-      if (match && name) found.push({ kind: 'other', title: titleCase(name), from: match.index });
+      if (match && name) found.push({ kind: OTHER, title: titleCase(name), from: match.index });
     }
 
     const added = found.map(({ kind, title, from }) => ({
@@ -242,13 +281,18 @@ export function readErrands(input: string): Errands {
   });
 }
 
-/** "Kukuha ng passport sa DFA" names one errand twice. */
+/** "Kukuha ng passport sa DFA" names one errand twice. Two names mean two places. */
 function mergeRepeats(errands: readonly Errand[]): Errand[] {
   const merged: Errand[] = [];
   for (const errand of errands) {
-    const same = merged.find((other) => other.kind === errand.kind && other.title === errand.title);
+    const same = merged.find(
+      (other) =>
+        other.kind === errand.kind &&
+        (other.title === errand.title || !other.title || !errand.title),
+    );
     if (same) {
       same.at ??= errand.at;
+      same.title ??= errand.title;
       same.must ||= errand.must;
     } else {
       merged.push({ ...errand });

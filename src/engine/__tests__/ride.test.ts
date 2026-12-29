@@ -1,16 +1,16 @@
 import { holidayName } from '../holidays';
-import { canUseExpressway, createClock, estimateLeg, isCodingDay } from '../ride';
+import { canUseExpressway, createClock, isCodingDay, legBetween } from '../ride';
 import { addDays, formatMinute, weekday } from '../time';
-import { CUBAO, hm } from './fixtures';
+import { CUBAO, hm, RULES } from './fixtures';
 
 const BAGUIO = { lat: 16.412, lng: 120.593 };
 
 describe('vehicle rules', () => {
   it('allows motorcycles on expressways only from 400 cc', () => {
-    expect(canUseExpressway({ type: 'motor', cc: 399 })).toBe(false);
-    expect(canUseExpressway({ type: 'motor', cc: 400 })).toBe(true);
-    const small = estimateLeg(CUBAO, BAGUIO, { type: 'motor', cc: 155 });
-    const big = estimateLeg(CUBAO, BAGUIO, { type: 'motor', cc: 650 });
+    expect(canUseExpressway({ type: 'motor', cc: 399 }, RULES)).toBe(false);
+    expect(canUseExpressway({ type: 'motor', cc: 400 }, RULES)).toBe(true);
+    const small = legBetween(CUBAO, BAGUIO, { type: 'motor', cc: 155 }, RULES);
+    const big = legBetween(CUBAO, BAGUIO, { type: 'motor', cc: 650 }, RULES);
     expect(small.moving).toBeGreaterThan(big.moving);
     expect(small.cost).toBeLessThan(big.cost);
   });
@@ -24,17 +24,17 @@ describe('vehicle rules', () => {
     [0, '2027-01-08'],
   ])('codes plates ending in %i on %s only', (plateEnd, date) => {
     const week = Array.from({ length: 7 }, (_, i) => addDays('2027-01-03', i));
-    const coded = week.filter((day) => isCodingDay({ type: 'car', plateEnd }, day));
+    const coded = week.filter((day) => isCodingDay({ type: 'car', plateEnd }, day, RULES));
     expect(coded).toEqual([date]);
   });
 
   it('lifts coding on holidays and for motorcycles', () => {
-    expect(isCodingDay({ type: 'car', plateEnd: 5 }, '2026-12-30')).toBe(false);
-    expect(isCodingDay({ type: 'motor', cc: 155 }, '2027-01-04')).toBe(false);
+    expect(isCodingDay({ type: 'car', plateEnd: 5 }, '2026-12-30', RULES)).toBe(false);
+    expect(isCodingDay({ type: 'motor', cc: 155 }, '2027-01-04', RULES)).toBe(false);
   });
 
   it('makes a coded car wait until 10 AM', () => {
-    const clock = createClock({ type: 'car', plateEnd: 1 }, '2027-01-04');
+    const clock = createClock({ type: 'car', plateEnd: 1 }, '2027-01-04', RULES);
     const leg = { moving: 30, fixed: 10, cost: 0 };
     expect(clock.travel(hm(8), leg)?.leaveAt).toBe(hm(10));
     expect(clock.travel(hm(6, 45), leg)?.leaveAt).toBe(hm(10));
@@ -43,7 +43,7 @@ describe('vehicle rules', () => {
   it('never arrives earlier by leaving later', () => {
     const rides = [{ type: 'commute' }, { type: 'car', plateEnd: 1 }] as const;
     for (const ride of rides) {
-      const clock = createClock(ride, '2027-01-04');
+      const clock = createClock(ride, '2027-01-04', RULES);
       for (const moving of [10, 45, 120]) {
         let previous = 0;
         for (let time = 0; time < hm(20); time += 1) {
@@ -67,12 +67,12 @@ describe('calendar', () => {
     ['2027-08-30', 'National Heroes Day'],
     ['2026-08-31', 'National Heroes Day'],
   ])('knows %s is %s', (date, name) => {
-    expect(holidayName(date)).toBe(name);
+    expect(holidayName(date, RULES)).toBe(name);
   });
 
   it('leaves ordinary days alone', () => {
-    expect(holidayName('2027-01-05')).toBeNull();
-    expect(holidayName('2027-08-23')).toBeNull();
+    expect(holidayName('2027-01-05', RULES)).toBeNull();
+    expect(holidayName('2027-08-23', RULES)).toBeNull();
   });
 
   it('counts days and formats time', () => {

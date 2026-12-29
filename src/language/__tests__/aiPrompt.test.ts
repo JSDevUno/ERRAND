@@ -1,7 +1,8 @@
+import { bundledRules as RULES } from '@/rules/rules';
 import { acceptErrands, acceptExplanation } from '../aiPrompt';
 import { readErrands } from '../reader';
 
-const fallback = readErrands('DFA ng 2 PM, tapos parcel');
+const fallback = readErrands('DFA ng 2 PM, tapos parcel', RULES);
 const answer = (change: object): string =>
   JSON.stringify({
     errands: [{ kind: 'dfa', title: null, at: '14:00', must: true }],
@@ -17,7 +18,7 @@ const answer = (change: object): string =>
 
 describe('acceptErrands', () => {
   it('uses the AI answer and adds what it missed', () => {
-    const result = acceptErrands(answer({}), fallback);
+    const result = acceptErrands(answer({}), fallback, RULES);
     expect(result.errands.map((e) => [e.kind, e.at])).toEqual([
       ['dfa', 840],
       ['parcel', null],
@@ -34,7 +35,7 @@ describe('acceptErrands', () => {
     ['no errands', answer({ errands: [] })],
     ['a wrong type', answer({ budget: 'marami' })],
   ])('falls back on %s', (_, text) => {
-    expect(acceptErrands(text, fallback)).toBe(fallback);
+    expect(acceptErrands(text, fallback, RULES)).toBe(fallback);
   });
 });
 

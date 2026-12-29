@@ -18,6 +18,8 @@ const sharedTripSchema = z.object({
   start: tripStopSchema.shape.place,
   ride: z.enum(['commute', 'motor', 'car']).nullable(),
   stops: z.array(sharedStopSchema).min(1).max(20),
+  /** Names of items that only the sender has. */
+  items: z.record(z.string().max(64), z.string().trim().min(1).max(40)).default({}),
 });
 export type SharedTrip = z.infer<typeof sharedTripSchema>;
 
@@ -27,7 +29,12 @@ export interface ShareOptions {
   includesRide: boolean;
 }
 
-export function toLink(trip: Trip, options: ShareOptions): string {
+export function toLink(
+  trip: Trip,
+  options: ShareOptions,
+  ownItems: readonly { id: string; name: string | null }[] = [],
+): string {
+  const used = new Set(trip.stops.flatMap((stop) => [...stop.needs, ...stop.gives]));
   const shared: SharedTrip = {
     v: 1,
     name: trip.name,
@@ -38,8 +45,11 @@ export function toLink(trip: Trip, options: ShareOptions): string {
     ride: options.includesRide ? trip.ride.type : null,
     stops: trip.stops.map((stop) => {
       const { id: _id, notBefore: _notBefore, checkedOn: _checkedOn, ...rest } = stop;
-      return { ...rest, cost: options.includesCosts ? stop.cost : 0 };
+      return options.includesCosts ? rest : { ...rest, cost: 0, isPriced: false };
     }),
+    items: Object.fromEntries(
+      ownItems.flatMap(({ id, name }) => (name && used.has(id) ? [[id, name]] : [])),
+    ),
   };
   return LINK_PREFIX + encodeURIComponent(JSON.stringify(shared));
 }

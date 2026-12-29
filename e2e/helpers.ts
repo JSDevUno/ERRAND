@@ -17,7 +17,9 @@ export const test = base.extend<{ problems: string[] }>({
         }
       });
       await page.clock.install({ time: START });
-      await page.route(/openfreemap|valhalla|nominatim/, (route) => route.abort());
+      await page.route(/openfreemap|valhalla|nominatim|githubusercontent/, (route) =>
+        route.abort(),
+      );
       await use(problems);
       expect(problems).toEqual([]);
     },
@@ -31,7 +33,11 @@ export const button = (page: Page, name: string | RegExp) =>
     .getByRole('button', { name, exact: typeof name === 'string' })
     .filter({ visible: true })
     .last();
-export const press = (page: Page, name: string | RegExp) => button(page, name).click();
+/** Presses like a person: never twice within the double-tap guard. */
+export async function press(page: Page, name: string | RegExp): Promise<void> {
+  await page.clock.runFor(500);
+  await button(page, name).click();
+}
 export const see = (page: Page, text: string | RegExp) =>
   expect(
     page
@@ -72,6 +78,19 @@ export async function planPassport(page: Page): Promise<void> {
   await see(page, 'Kasya na ang lakad mo.');
   await press(page, 'Balik sa ticket');
   await see(page, 'Ito ang ruta mo');
+}
+
+/** Leaves on the trip and waits until it is on screen. */
+export async function depart(page: Page): Promise<void> {
+  await press(page, 'Lakad na');
+  await press(page, /^(Handa na, alis|Alis, kulang)/);
+  await see(page, 'Nasa lakad');
+}
+
+/** Closes and reopens the app at a page, after giving it a moment to save. */
+export async function reopen(page: Page, path = '/'): Promise<void> {
+  await page.waitForTimeout(400);
+  await page.goto(path);
 }
 
 /** Order of the stops on the ticket, top to bottom. */

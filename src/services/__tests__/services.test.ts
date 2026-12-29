@@ -1,23 +1,28 @@
 import { readErrands } from '@/language/reader';
-import { AREAS } from '@/trip/places';
+import { bundledRules, combineRules, NO_VALUES } from '@/rules/rules';
+import { areasIn } from '@/trip/places';
 import { createTrip } from '@/trip/trip';
 import { directionsUrl } from '../googleMaps';
 import { parseOpeningHours } from '../openingHours';
 import { searchPlaces } from '../placeSearch';
 import { refreshStops } from '../refresh';
 import { clearRoads, loadRoads, roadLookup } from '../roads';
+import { checkRules } from '../rulesUpdate';
 import { fromLinkData, LINK_PREFIX, toLink } from '../share';
 
+const RULES = combineRules(bundledRules, NO_VALUES);
+const AREAS = areasIn(RULES);
 let nextId = 0;
 const trip = {
-  ...createTrip(readErrands('DFA ng 2 PM, tapos kain'), {
+  ...createTrip(readErrands('DFA ng 2 PM, tapos kain', RULES), {
+    rules: RULES,
     language: 'fil',
     today: '2027-01-05',
     now: 0,
     start: AREAS[0]!,
     ride: { type: 'motor', cc: 155 },
     held: [],
-    learned: {},
+    used: [],
     newId: () => `id-${(nextId += 1)}`,
   }),
 };
@@ -36,6 +41,16 @@ describe('sharing', () => {
     expect(link).not.toContain('Cubao');
   });
 
+  it('names items that only the sender has', () => {
+    const own = { ...trip, stops: [{ ...trip.stops[0]!, needs: ['x-1'] }] };
+    const options = { includesCosts: false, includesStart: false, includesRide: false };
+    const link = toLink(own, options, [
+      { id: 'x-1', name: 'Marriage contract' },
+      { id: 'x-2', name: 'Private thing' },
+    ]);
+    expect(read(link)?.items).toEqual({ 'x-1': 'Marriage contract' });
+  });
+
   it('rejects links that are broken, too long, or tampered with', () => {
     expect(fromLinkData('{oops')).toBeNull();
     expect(fromLinkData('x'.repeat(20_000))).toBeNull();
@@ -46,11 +61,13 @@ describe('sharing', () => {
 describe('Google Maps links', () => {
   const at = { lat: 14.5, lng: 121 };
   it('keeps small motorcycles off expressways', () => {
-    expect(directionsUrl(at, { type: 'motor', cc: 155 })).toContain('two-wheeler&avoid=highways');
-    expect(directionsUrl(at, { type: 'motor', cc: 650 })).not.toContain('avoid');
+    expect(directionsUrl(at, { type: 'motor', cc: 155 }, RULES)).toContain(
+      'two-wheeler&avoid=highways',
+    );
+    expect(directionsUrl(at, { type: 'motor', cc: 650 }, RULES)).not.toContain('avoid');
   });
   it('uses transit for commuters', () => {
-    expect(directionsUrl('ATM & bangko', { type: 'commute' })).toContain(
+    expect(directionsUrl('ATM & bangko', { type: 'commute' }, RULES)).toContain(
       'destination=ATM%20%26%20bangko&travelmode=transit',
     );
   });
@@ -69,24 +86,24 @@ describe('road times', () => {
         [cell, cell],
       ],
     });
-    expect(await loadRoads(points, ride, fetcher)).toBe(true);
-    expect(roadLookup(ride)(points[0]!, points[1]!)?.moving).toBe(25);
+    expect(await loadRoads(points, ride, RULES, fetcher)).toBe(true);
+    expect(roadLookup(ride, RULES)(points[0]!, points[1]!)).toBe(25);
     expect(JSON.stringify(fetcher.mock.calls)).toContain('motor_scooter');
-    await loadRoads(points, ride, fetcher);
+    await loadRoads(points, ride, RULES, fetcher);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it('falls back quietly when the server fails', async () => {
-    expect(await loadRoads(points, ride, reply({}, false))).toBe(false);
-    expect(await loadRoads(points, ride, reply({ nonsense: true }))).toBe(false);
+    expect(await loadRoads(points, ride, RULES, reply({}, false))).toBe(false);
+    expect(await loadRoads(points, ride, RULES, reply({ nonsense: true }))).toBe(false);
     const offline = jest.fn(async () => Promise.reject(new Error('offline')));
-    expect(await loadRoads(points, ride, offline)).toBe(false);
-    expect(roadLookup(ride)(points[0]!, points[1]!)).toBeNull();
+    expect(await loadRoads(points, ride, RULES, offline)).toBe(false);
+    expect(roadLookup(ride, RULES)(points[0]!, points[1]!)).toBeNull();
   });
 
   it('never asks for commuters', async () => {
     const fetcher = reply({});
-    expect(await loadRoads(points, { type: 'commute' }, fetcher)).toBe(false);
+    expect(await loadRoads(points, { type: 'commute' }, RULES, fetcher)).toBe(false);
     expect(fetcher).not.toHaveBeenCalled();
   });
 });
@@ -158,5 +175,33 @@ describe('place search', () => {
     const fetcher = reply([]);
     expect(await searchPlaces('sm', fetcher)).toEqual([]);
     expect(fetcher).not.toHaveBeenCalled();
+  });
+});
+
+describe('rules update', () => {
+  const file = (change: object) => {
+    // The bundled file as text, the way GitHub serves it.
+    const text = JSON.stringify({ ...jest.requireActual('../../../rules.json'), ...change });
+    return jest.fn(async () => ({ ok: true, text: async () => text }) as Response);
+  };
+  const next = bundledRules.revision + 1;
+
+  it('takes newer rules', async () => {
+    const update = await checkRules(bundledRules, file({ revision: next }));
+    expect(update).toMatchObject({ state: 'newer', rules: { revision: next } });
+  });
+  it('ignores the same or older rules', async () => {
+    expect(await checkRules(bundledRules, file({}))).toEqual({ state: 'current' });
+  });
+  it.each([
+    ['a missing section', { revision: next, kinds: undefined }],
+    ['an unknown format', { revision: next, format: 2 }],
+    ['a kind that needs an unknown item', { revision: next, items: [] }],
+  ])('refuses %s', async (_, change) => {
+    expect(await checkRules(bundledRules, file(change))).toEqual({ state: 'damaged' });
+  });
+  it('keeps working when GitHub cannot be reached', async () => {
+    const offline = jest.fn(async () => Promise.reject(new Error('offline')));
+    expect(await checkRules(bundledRules, offline)).toEqual({ state: 'offline' });
   });
 });

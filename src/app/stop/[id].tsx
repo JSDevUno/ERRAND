@@ -1,17 +1,21 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Linking, StyleSheet, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { formatMinute, type OpenHours } from '@/engine';
+import { OTHER } from '@/rules/schema';
 import { placeUrl } from '@/services/googleMaps';
 import { goBack, useItemName, useText, useTrip } from '@/state/hooks';
-import { todayDate, useApp } from '@/state/store';
+import { newId, todayDate, useApp } from '@/state/store';
 import type { TripStop } from '@/trip/model';
 import {
   Body,
+  AmountField,
   Button,
   Card,
   Check,
   Missing,
+  NameField,
   Notice,
   Row,
   Screen,
@@ -20,7 +24,7 @@ import {
   styles as shared,
   TimeStepper,
 } from '@/ui/components';
-import { peso, shortDay } from '@/ui/format';
+import { shortDay } from '@/ui/format';
 import { color } from '@/ui/theme';
 
 const NINE_TO_FIVE: OpenHours = { open: 9 * 60, close: 17 * 60 };
@@ -30,6 +34,8 @@ export default function Stop() {
   const itemName = useItemName();
   const open = useTrip();
   const learned = useApp((state) => state.learned);
+  const saveMyKind = useApp((state) => state.saveMyKind);
+  const [isTaught, setTaught] = useState(false);
   const saveTrip = useApp((state) => state.saveTrip);
   const { stop: stopId } = useLocalSearchParams<{ stop: string }>();
   const stop = open?.trip.stops.find((other) => other.id === stopId);
@@ -38,6 +44,24 @@ export default function Stop() {
   const { trip } = open;
   const change = (part: Partial<TripStop>) =>
     saveTrip({ ...trip, stops: trip.stops.map((s) => (s.id === stop.id ? { ...s, ...part } : s)) });
+  /** Uses this stop's values for every later stop of the same kind. */
+  const teach = () => {
+    const isNew = stop.kind === OTHER;
+    const id = isNew ? `my-${newId()}` : stop.kind;
+    saveMyKind({
+      id,
+      name: isNew || id.startsWith('my-') ? stop.name : null,
+      minutes: stop.duration,
+      cost: stop.cost,
+      hours: stop.hours,
+      isOffice: stop.closedOnHolidays,
+      isNearby: stop.isNearby,
+      needs: stop.needs,
+      gives: stop.gives,
+    });
+    if (isNew) change({ kind: id });
+    setTaught(true);
+  };
   const setHours = (hours: TripStop['hours']) => change({ hours, hoursFrom: 'user' });
   const openDay = stop.hours.find((day) => day !== null) ?? NINE_TO_FIVE;
   const usual = learned[stop.kind];
@@ -59,12 +83,11 @@ export default function Stop() {
         </Row>
       }
     >
-      <TextInput
-        accessibilityLabel={text.stop.name}
+      <NameField
+        label={text.stop.name}
         value={stop.name}
-        maxLength={60}
-        onChangeText={(name) => name.trim() && change({ name })}
-        style={[shared.input, styles.name]}
+        size={22}
+        onChange={(name) => change({ name })}
       />
       <Card onPress={() => router.push(`/place/${trip.id}?for=${stop.id}`)}>
         <Body size={15}>{text.stop.where}</Body>
@@ -80,11 +103,11 @@ export default function Stop() {
           onLess={() => change({ duration: Math.max(5, stop.duration - 5) })}
           onMore={() => change({ duration: Math.min(720, stop.duration + 5) })}
         />
-        <Stepper
-          label={text.stop.cost}
-          value={peso(stop.cost)}
-          onLess={() => change({ cost: Math.max(0, stop.cost - 50) })}
-          onMore={() => change({ cost: stop.cost + 50 })}
+        <AmountField
+          label={`${text.stop.cost}, ₱`}
+          value={stop.isPriced || stop.cost > 0 ? stop.cost : null}
+          placeholder="?"
+          onChange={(cost) => change({ cost: cost ?? 0, isPriced: cost !== null })}
         />
       </Row>
       {usual ? <Body size={15}>{text.stop.usual(text.minutes(usual))}</Body> : null}
@@ -176,15 +199,36 @@ export default function Stop() {
       </Row>
 
       <Row>
-        <Card tint={color.pink} style={shared.fill}>
+        <Card
+          tint={color.pink}
+          style={shared.fill}
+          label={`${text.stop.needs}: ${listOf(stop.needs)}`}
+          onPress={() => router.push(`/needs/${trip.id}?stop=${stop.id}&side=needs`)}
+        >
           <Body size={15}>{text.stop.needs}</Body>
           <Sign size={16}>{listOf(stop.needs)}</Sign>
         </Card>
-        <Card tint={color.yellow} style={shared.fill}>
+        <Card
+          tint={color.yellow}
+          style={shared.fill}
+          label={`${text.stop.gives}: ${listOf(stop.gives)}`}
+          onPress={() => router.push(`/needs/${trip.id}?stop=${stop.id}&side=gives`)}
+        >
           <Body size={15}>{text.stop.gives}</Body>
           <Sign size={16}>{listOf(stop.gives)}</Sign>
         </Card>
       </Row>
+      <Card style={styles.teach}>
+        <Body size={15}>{text.mine.note(stop.name)}</Body>
+        <Row>
+          <Button
+            label={isTaught ? text.mine.saved : text.mine.save}
+            size={16}
+            tint={isTaught ? color.green : color.yellow}
+            onPress={teach}
+          />
+        </Row>
+      </Card>
       <Row>
         <Button
           label={text.stop.delete}
@@ -200,7 +244,7 @@ export default function Stop() {
 }
 
 const styles = StyleSheet.create({
-  name: { fontSize: 22 },
+  teach: { gap: 8 },
   week: { flexDirection: 'row', gap: 4 },
   day: { flex: 1, minHeight: 48, justifyContent: 'center', paddingHorizontal: 0 },
 });

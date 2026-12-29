@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 
+import { kindOf } from '@/rules/rules';
 import { fromLinkData } from '@/services/share';
 import { useText } from '@/state/hooks';
 import { newId, tripDefaults, useApp } from '@/state/store';
@@ -15,10 +16,13 @@ export default function Import() {
   const words = text.import;
   const { d } = useLocalSearchParams<{ d?: string }>();
   const saveTrip = useApp((state) => state.saveTrip);
+  const addItem = useApp((state) => state.addItem);
   const shared = useMemo(() => (d ? fromLinkData(d) : null), [d]);
 
   const add = () => {
     if (!shared) return;
+    // Bring along items only the sender had, so their names are readable here.
+    for (const [id, name] of Object.entries(shared.items)) addItem(name, false, id);
     const defaults = tripDefaults();
     const start = defaults.start ?? shared.start;
     const trip: Trip = {
@@ -35,6 +39,8 @@ export default function Import() {
       stops: shared.stops.map((stop) => ({
         ...stop,
         id: newId(),
+        // A kind the sender made does not exist here.
+        kind: kindOf(defaults.rules, stop.kind).id,
         notBefore: null,
         checkedOn: null,
         place: stop.place ?? createStop(stop.kind, { ...defaults, start }).place,

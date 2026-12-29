@@ -5,15 +5,20 @@ import Svg, { Path } from 'react-native-svg';
 import { formatMinute, type Plan, type Recovery } from '@/engine';
 import type { Text } from '@/i18n';
 import { goBack, type OpenTrip, useText, useTrip } from '@/state/hooks';
+import { useApp } from '@/state/store';
+import { usedPlaces } from '@/trip/places';
 import { makePlanB } from '@/trip/planB';
-import { Body, Button, Card, Missing, Row, Screen, Sign } from '@/ui/components';
+import { Body, Button, Card, Missing, NoPlan, Row, Screen, Sign } from '@/ui/components';
 import { color } from '@/ui/theme';
 
 const FORK = 'M177 0V34C177 60 88 44 88 96M177 34C177 60 266 44 266 96';
 
 export default function PlanBRoute() {
   const open = useTrip();
-  if (!open?.result?.ok) return <Missing />;
+  if (!open) return <Missing />;
+  if (!open.result?.ok) {
+    return <NoPlan tripId={open.trip.id} isComplete={open.result !== null} />;
+  }
   return <PlanBScreen open={open} plan={open.result.plan} />;
 }
 
@@ -27,7 +32,11 @@ function PlanBScreen({ open, plan }: { open: OpenTrip; plan: Plan }) {
   const text = useText();
   const words = text.planB;
   const { trip, context } = open;
-  const planB = useMemo(() => makePlanB(trip, plan, context), [trip, plan, context]);
+  const trips = useApp((state) => state.trips);
+  const planB = useMemo(
+    () => makePlanB(trip, plan, context, usedPlaces(trips)),
+    [trip, plan, context, trips],
+  );
   if (!planB) return <Missing />;
 
   const { stop, recovery } = planB;

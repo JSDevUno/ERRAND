@@ -5,15 +5,17 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useText } from '@/state/hooks';
+import { useOnline, useText } from '@/state/hooks';
 import { useApp } from '@/state/store';
 import { Body, Button, Row, Sign } from '@/ui/components';
 import { color } from '@/ui/theme';
 
 void SplashScreen.preventAutoHideAsync();
+
+const CLOCK_MS = 15_000;
 
 export default function Layout() {
   const [hasFonts, fontError] = useFonts({
@@ -26,7 +28,23 @@ export default function Layout() {
   const text = useText();
   const isReady = (hasFonts || fontError !== null) && status !== 'loading';
 
+  const tick = useApp((state) => state.tick);
+  const updateRules = useApp((state) => state.updateRules);
+  const isOnline = useOnline();
+
   useEffect(() => void open(), [open]);
+  // Keeps "now" fresh, also right after the app returns from the background.
+  useEffect(() => {
+    const timer = setInterval(tick, CLOCK_MS);
+    const watcher = AppState.addEventListener('change', (state) => state === 'active' && tick());
+    return () => {
+      clearInterval(timer);
+      watcher.remove();
+    };
+  }, [tick]);
+  useEffect(() => {
+    if (status === 'ready' && isOnline) void updateRules();
+  }, [status, isOnline, updateRules]);
   useEffect(() => {
     if (isReady) void SplashScreen.hideAsync();
   }, [isReady]);

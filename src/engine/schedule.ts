@@ -1,14 +1,15 @@
+import type { BaseRules } from '@/rules/schema';
 import { holidayName } from './holidays';
-import { createClock, estimateLeg, type Leg, NEARBY_LEG } from './ride';
+import { createClock, type Leg, legBetween, nearbyLeg } from './ride';
 import { weekday } from './time';
 import type { LatLng, Minute, OpenHours, Problem, Stop, Visit } from './types';
 
-/** Real road times, when known. Returning null falls back to the estimate. */
-export type LegLookup = (from: LatLng, to: LatLng) => Leg | null;
+/** Real driving minutes, when known. Null falls back to the estimate. */
+export type LegLookup = (from: LatLng, to: LatLng) => Minute | null;
 
 /** Hours that apply on a date, or null when closed. */
-export function hoursOn(stop: Stop, date: string): OpenHours | null {
-  if (stop.closedOnHolidays && holidayName(date)) return null;
+export function hoursOn(stop: Stop, date: string, rules: BaseRules): OpenHours | null {
+  if (stop.closedOnHolidays && holidayName(date, rules)) return null;
   return stop.hours[weekday(date)] ?? null;
 }
 
@@ -35,17 +36,17 @@ export interface Schedule {
 }
 
 export function createSchedule(problem: Problem, lookup?: LegLookup): Schedule {
-  const { stops, ride, date } = problem;
+  const { stops, ride, date, rules } = problem;
   const start = stops.length;
   const home = stops.length + 1;
-  const clock = createClock(ride, date);
-  const hours = stops.map((stop) => hoursOn(stop, date));
+  const clock = createClock(ride, date, rules);
+  const hours = stops.map((stop) => hoursOn(stop, date, rules));
   const points: (LatLng | null)[] = [...stops.map((stop) => stop.at), problem.start, problem.end];
 
   const legs = points.map((from) =>
     points.map((to): Leg => {
-      if (!from || !to) return NEARBY_LEG;
-      return lookup?.(from, to) ?? estimateLeg(from, to, ride);
+      if (!from || !to) return nearbyLeg(rules);
+      return legBetween(from, to, ride, rules, lookup?.(from, to) ?? null);
     }),
   );
   const leg = (from: number, to: number): Leg => (legs[from] as Leg[])[to] as Leg;

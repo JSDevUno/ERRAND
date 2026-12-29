@@ -16,7 +16,7 @@ export const mapStyle = {
   layers: [
     { id: 'land', type: 'background', paint: { 'background-color': color.pink } },
     {
-      id: 'park',
+      id: 'green-area',
       type: 'fill',
       source: 'map',
       'source-layer': 'landcover',

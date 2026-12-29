@@ -53,7 +53,11 @@ if the step "Build the APK" is green.
 - [x] Finish, repeat, stop halfway, and continue after closing the app
 - [x] Online first, with labelled estimates when offline
 - [x] Sharing by link and QR
-- [x] 165 unit tests and 13 full browser journeys passing
+- [x] No facts in the code: `rules.json`, updated online ([guide](docs/RULES.md))
+- [x] Edit what a stop needs and gives, add your own kinds of stops, correct fares
+- [x] Learns real durations and travel pace from finished trips
+- [x] Late trips, trips past midnight, undo, two trips at once, failed saving
+- [x] 301 unit tests, 22 browser journeys, and random users that tap anything
 - [x] Android APK built by GitHub, with a short test on an emulator
 
 ## Written, but not tested for real
@@ -72,8 +76,8 @@ if the step "Build the APK" is green.
        [docs/PLAN.md](docs/PLAN.md).
 3. [ ] Test the AI with real Taglish sentences. If it is too slow, keep the quick
        reader and leave the AI off.
-4. [ ] Replace the approximate starter places in `src/trip/places.ts` with checked ones.
-5. [ ] Check travel and fare estimates in `src/engine/ride.ts` against real trips.
+4. [ ] Replace the approximate places in `rules.json` with checked ones.
+5. [ ] Check fares, speeds, hours, and requirements in `rules.json` against real trips.
 6. [ ] Ask 5 people to finish a real errand with it, and fix what confuses them.
 7. [ ] Before the Play Store: make a private signing key, never commit it, and
        write a privacy policy.

@@ -1,4 +1,5 @@
 import type { Errands } from '@/language/errands';
+import type { BaseRules } from '@/rules/schema';
 
 export type AiStatus =
   | { state: 'unsupported' }
@@ -14,7 +15,11 @@ export interface Ai {
   cancelDownload(): void;
   remove(): Promise<void>;
   /** Never throws. Falls back to the rule-based reading. */
-  read(text: string, fallback: Errands): Promise<{ errands: Errands; usedAi: boolean }>;
+  read(
+    text: string,
+    fallback: Errands,
+    rules: BaseRules,
+  ): Promise<{ errands: Errands; usedAi: boolean }>;
   /** Null when the AI is not ready or its answer cannot be trusted. */
   explain(facts: string, language: 'fil' | 'en'): Promise<string | null>;
 }

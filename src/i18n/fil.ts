@@ -16,17 +16,6 @@ export const fil = {
     'Nobyembre',
     'Disyembre',
   ],
-  items: {
-    'valid-id': 'Valid ID',
-    cash: 'Cash',
-    'birth-cert': 'Birth certificate',
-    'nbi-clearance': 'NBI clearance',
-    'police-clearance': 'Police clearance',
-    'barangay-clearance': 'Barangay clearance',
-    cedula: 'Cedula',
-    orcr: 'OR/CR',
-    prescription: 'Reseta',
-  },
   minutes: (n: number) => {
     const hours = Math.floor(n / 60);
     const rest = n % 60;
@@ -77,6 +66,7 @@ export const fil = {
     neededFor: (item: string) => `Dagdag, para sa ${item}`,
     at: (time: string) => `${time}, eksakto`,
     next: 'Tama, tuloy',
+    nothingHeard: 'Wala akong narinig. Subukan ulit o i-type na lang.',
     noMic: 'Hindi magamit ang mic. I-type na lang muna.',
     hint: 'Isulat lahat ng pupuntahan mo. Ako na ang bahala sa pagkakasunod.',
   },
@@ -257,6 +247,7 @@ export const fil = {
     tooMany: (max: number) => `Hanggang ${max} hinto lang bawat lakad`,
     edit: 'Baguhin ang lakad',
     fits: 'Kasya na ang lakad mo.',
+    outside: (stop: string) => `Sarado ang ${stop} sa oras ng appointment`,
   },
   map: {
     you: 'Ikaw',
@@ -347,6 +338,8 @@ export const fil = {
     arrived: 'Nandito na',
     done: 'Tapos na',
     atHome: 'Nakauwi na',
+    late: (time: string) => `Lampas ka na sa plano. Uwi mo ay mga ${time}.`,
+    undo: 'Bawiin ang huling tap',
     problem: 'May problema',
     broken: 'Hindi na kasya ang natitira.',
     say: (name: string, time: string) => `Susunod, ${name}. Dating mga ${time}.`,
@@ -433,6 +426,63 @@ export const fil = {
     deleteAsk: 'Burahin ang lahat ng lakad, gamit at ayos? Hindi na ito maibabalik.',
     deleteYes: 'Burahin lahat',
   },
+  noPlan: {
+    title: 'Hindi pa kasya',
+    note: 'Walang ruta na kasya sa oras, budget o gamit mo ngayon.',
+    unfinished: 'May kulang pang detalye bago magawa ang ruta.',
+  },
+  notices: {
+    save: 'Hindi ma-save. Baka puno na ang phone. Magbura ng ilang file para hindi mawala ang lakad mo.',
+    pastDay: 'Lumipas na ang araw ng lakad na ito. Pumili ng bagong araw.',
+    overnight: 'Kahapon pa ang lakad na ito. Nakauwi ka na ba?',
+    otherActive: (name: string) => `Tumatakbo pa ang ${name}. Tapusin o itigil muna iyon.`,
+    openIt: 'Buksan iyon',
+    otherDay: (day: string) => `Nakatakda ito sa ${day}. Umalis na ngayon?`,
+    leaveNow: 'Umalis na',
+  },
+  needsScreen: {
+    needs: (name: string) => `Kailangan sa ${name}`,
+    gives: (name: string) => `Makukuha sa ${name}`,
+    intro: 'I-tap ang lahat ng tama. Susundan ito ng ruta.',
+    add: 'Ibang gamit',
+  },
+  mine: {
+    save: 'Laging ganito',
+    saved: 'Naka-save na',
+    note: (name: string) => `Gagamitin ang oras, bayad at kailangan na ito sa susunod na ${name}.`,
+  },
+  values: {
+    title: 'Mga halaga',
+    open: 'Mga halaga at patakaran',
+    openNote: 'Pamasahe, bilis, holiday, coding at iba pa.',
+    rules: (revision: number, date: string) => `Patakaran, bersyon ${revision}, ${date}`,
+    check: 'Tingnan kung may bago',
+    states: {
+      idle: 'Kusang tinitingnan kapag may internet.',
+      checking: 'Tinitingnan',
+      current: 'Ito na ang pinakabago.',
+      updated: 'May bago, at ginagamit na.',
+      offline: 'Hindi makuha ngayon. Ginagamit ang huling kopya.',
+      damaged: 'May mali sa bagong file, kaya hindi ginamit.',
+    },
+    guess: 'Tantiya lang ang mga ito. Palitan kung alam mo ang tama.',
+    learned: (percent: number) =>
+      percent === 0
+        ? 'Tugma sa mga totoong biyahe mo.'
+        : percent > 0
+          ? `Mula sa mga biyahe mo: ${percent}% na mas matagal.`
+          : `Mula sa mga biyahe mo: ${-percent}% na mas mabilis.`,
+    cityKmh: 'Bilis sa lungsod, km/h',
+    waitMinutes: 'Hintay, minuto',
+    baseFare: 'Unang pamasahe, ₱',
+    perKmFare: 'Dagdag bawat km, ₱',
+    perKmGas: 'Gas bawat km, ₱',
+    parkFee: 'Parking, ₱',
+    reset: 'Ibalik sa dati',
+    mine: 'Mga itinuro mo',
+    noMine: 'Wala pa. Pindutin ang Laging ganito sa isang hinto.',
+    sources: 'Pinagmulan',
+  },
   accuracy: {
     checking: 'Kinukuha ang bagong oras at lugar online',
     roads: 'Online: totoong oras sa kalsada, walang live na trapik.',
@@ -447,6 +497,7 @@ export const fil = {
     real: 'Totoong tagal',
     learned: 'Gagamitin ang mga oras na ito sa susunod mong plano.',
     again: 'Ulitin',
+    kept: (items: string) => `Nasa Dala ko na: ${items}.`,
     past: 'Tapos na',
     stop: 'Itigil ang lakad',
     stopAsk: 'Itigil ang lakad? Mabubura ang progreso pero maiiwan ang plano.',

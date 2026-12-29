@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-import { rideSchema, placeSchema, type Trip, tripSchema } from '@/trip/model';
+import { type MyKind, myKindSchema, myTravelSchema, NO_VALUES, paceFrom } from '@/rules/rules';
+import type { Pace } from '@/rules/schema';
+import { placeSchema, rideSchema, type Trip, tripSchema } from '@/trip/model';
+import type { MeasuredTravel } from '@/trip/trip';
 import { type Database, migrate } from './database';
 
 export interface Item {
@@ -19,16 +22,14 @@ export const settingsSchema = z.object({
   /** Real driving times. Sends stop locations to a routing server, so it can be turned off. */
   usesRoadTimes: z.boolean().default(true),
   isAiOn: z.boolean().default(true),
-  lastRideHome: z
-    .number()
-    .int()
-    .min(0)
-    .max(1440)
-    .default(21 * 60 + 30),
+  /** Null uses the time in the rules. */
+  lastRideHome: z.number().int().min(0).max(1440).nullable().default(null),
+  myTravel: myTravelSchema.default(NO_VALUES.travel),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
 const MEASURES_USED = 5;
+const RULES_KEY = 'rules-file';
 
 export class Repository {
   private constructor(private readonly db: Database) {}
@@ -63,6 +64,10 @@ export class Repository {
     return rows.map((row) => ({ id: row.id, name: row.name, isHeld: row.is_held === 1 }));
   }
 
+  async deleteItem(id: string): Promise<void> {
+    await this.db.run('DELETE FROM items WHERE id = ?', [id]);
+  }
+
   async saveItem(item: Item): Promise<void> {
     await this.db.run(
       `INSERT INTO items (id, name, is_held) VALUES (?, ?, ?)
@@ -93,15 +98,68 @@ export class Repository {
     );
   }
 
+  async addTravel({ ride, source, ratio }: MeasuredTravel): Promise<void> {
+    await this.db.run('INSERT INTO measured_travels (ride, source, ratio) VALUES (?, ?, ?)', [
+      ride,
+      source,
+      ratio,
+    ]);
+  }
+
+  async pace(): Promise<Pace> {
+    return paceFrom(
+      await this.db.all<MeasuredTravel>(
+        'SELECT ride, source, ratio FROM measured_travels ORDER BY id DESC LIMIT 500',
+      ),
+    );
+  }
+
+  async myKinds(): Promise<MyKind[]> {
+    const rows = await this.db.all<{ data: string }>('SELECT data FROM my_kinds ORDER BY rowid');
+    return rows.flatMap((row) => parseJson(row.data, myKindSchema) ?? []);
+  }
+
+  async saveMyKind(kind: MyKind): Promise<void> {
+    await this.db.run(
+      'INSERT INTO my_kinds (id, data) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET data = excluded.data',
+      [kind.id, JSON.stringify(myKindSchema.parse(kind))],
+    );
+  }
+
+  async deleteMyKind(id: string): Promise<void> {
+    await this.db.run('DELETE FROM my_kinds WHERE id = ?', [id]);
+  }
+
+  /** Text of the newest rules downloaded, or null. */
+  async rulesText(): Promise<string | null> {
+    const [row] = await this.db.all<{ value: string }>('SELECT value FROM settings WHERE key = ?', [
+      RULES_KEY,
+    ]);
+    return row?.value ?? null;
+  }
+
+  async saveRulesText(text: string): Promise<void> {
+    await this.db.run(
+      'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
+      [RULES_KEY, text],
+    );
+  }
+
   async settings(): Promise<Settings> {
     const rows = await this.db.all<{ key: string; value: string }>(
-      'SELECT key, value FROM settings',
+      'SELECT key, value FROM settings WHERE key <> ?',
+      [RULES_KEY],
     );
     const stored = Object.fromEntries(
       rows.map((row) => [row.key, parseJson(row.value, z.unknown())]),
     );
     const parsed = settingsSchema.safeParse(stored);
-    return parsed.success ? parsed.data : settingsSchema.parse({});
+    if (parsed.success) return parsed.data;
+    // Drop only the damaged values, not every setting.
+    const bad = new Set(parsed.error.issues.map((issue) => String(issue.path[0])));
+    return settingsSchema.parse(
+      Object.fromEntries(Object.entries(stored).filter(([key]) => !bad.has(key))),
+    );
   }
 
   async saveSettings(change: Partial<Settings>): Promise<void> {
@@ -115,7 +173,7 @@ export class Repository {
 
   async deleteEverything(): Promise<void> {
     await this.db.exec(
-      'DELETE FROM trips; DELETE FROM items; DELETE FROM measured_stops; DELETE FROM settings;',
+      'DELETE FROM trips; DELETE FROM items; DELETE FROM measured_stops; DELETE FROM measured_travels; DELETE FROM my_kinds; DELETE FROM settings;',
     );
     await this.db.exec('VACUUM');
   }

@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { formatMinute, type Plan } from '@/engine';
-import { KINDS } from '@/language/kinds';
 import { cancelReminder, remind } from '@/services/reminders';
 import { type OpenTrip, useItemName, useOnlineDetails, useText, useTrip } from '@/state/hooks';
 import { todayDate, useApp } from '@/state/store';
@@ -22,8 +21,6 @@ import {
 import { longDay, peso, rideName } from '@/ui/format';
 import { color } from '@/ui/theme';
 
-const REMIND_BEFORE = 30;
-
 export default function TicketRoute() {
   const open = useTrip();
   return open ? <Ticket open={open} /> : <Missing />;
@@ -34,6 +31,13 @@ function Ticket({ open }: { open: OpenTrip }) {
   const words = text.ticket;
   const { trip, result } = open;
   const accuracy = useOnlineDetails(open);
+  const today = useApp((state) => state.today);
+  const isPast = trip.status === 'planned' && trip.date < today;
+  const pastDay = isPast ? (
+    <Card tint={color.yellow} onPress={() => router.push(`/days/${trip.id}`)}>
+      <Body>{text.notices.pastDay}</Body>
+    </Card>
+  ) : null;
   const to = (path: 'map' | 'why' | 'before' | 'fix' | 'build') => () =>
     router.push(`/${path}/${trip.id}`);
 
@@ -59,6 +63,7 @@ function Ticket({ open }: { open: OpenTrip }) {
           </Row>
         }
       >
+        {pastDay}
         <Card>
           <Sign size={24} tint={color.red}>
             {isIncomplete ? text.home.unfinished : words.impossible}
@@ -72,7 +77,7 @@ function Ticket({ open }: { open: OpenTrip }) {
 
   const unpriced = result.plan.visits
     .map((visit) => open.stop(visit.stopId))
-    .filter((stop) => stop.cost === 0 && !KINDS[stop.kind].isFree)
+    .filter((stop) => stop.cost === 0 && !stop.isPriced)
     .map((stop) => stop.name);
 
   return (
@@ -88,6 +93,7 @@ function Ticket({ open }: { open: OpenTrip }) {
         </Row>
       }
     >
+      {pastDay}
       <Punched open={open} plan={result.plan} />
       {unpriced.length > 0 ? <Notice>{words.noPrice(unpriced.join(', '))}</Notice> : null}
       {result.plan.skipped.map((id) => (
@@ -177,6 +183,7 @@ function Reminder({ open: { trip }, plan }: { open: OpenTrip; plan: Plan }) {
   const text = useText();
   const words = text.ticket;
   const saveTrip = useApp((state) => state.saveTrip);
+  const remindBefore = useApp((state) => state.rules.planning.remindBefore);
   const [hasFailed, setFailed] = useState(false);
 
   const toggle = async () => {
@@ -186,7 +193,7 @@ function Reminder({ open: { trip }, plan }: { open: OpenTrip; plan: Plan }) {
     }
     const [year, month, day] = trip.date.split('-').map(Number) as [number, number, number];
     const leaveAt = plan.visits[0]?.leaveAt ?? trip.departAt;
-    const at = new Date(year, month - 1, day, 0, leaveAt - REMIND_BEFORE);
+    const at = new Date(year, month - 1, day, 0, leaveAt - remindBefore);
     const id = await remind(trip.name, words.reminderBody(formatMinute(leaveAt, true)), at);
     setFailed(id === null);
     if (id) saveTrip({ ...trip, reminderId: id });

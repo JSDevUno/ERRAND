@@ -1,60 +1,77 @@
 import {
   addDays,
+  createClock,
   dropWithDependents,
   type IsoDate,
+  type LatLng,
+  legBetween,
   type LegLookup,
   type Minute,
-  type Plan,
+  nearbyLeg,
+  planHome,
   type PlanResult,
   planTrip,
   type Problem,
   type Recovery,
   remaining,
   type Ride,
+  type Stop,
   weekday,
 } from '@/engine';
 import { addPrerequisites, type CompleteErrand, type Errands } from '@/language/errands';
-import { type KindId, KINDS } from '@/language/kinds';
-import type { Place, Trip, TripStop } from './model';
-import { branchesNear } from './places';
+import { kindOf } from '@/rules/rules';
+import type { RideType, Rules } from '@/rules/schema';
+import type { Place, Progress, Trip, TripStop } from './model';
+import { type Branch, branchesNear } from './places';
 
 export type Language = 'fil' | 'en';
 
 export interface Defaults {
+  rules: Rules;
   language: Language;
   today: IsoDate;
   now: Minute;
   start: Place | null;
   ride: Ride;
   held: readonly string[];
-  /** Usual minutes per kind, learned from finished trips. */
-  learned: Readonly<Record<string, number>>;
+  /** Places from earlier trips. */
+  used: readonly Branch[];
   newId: () => string;
 }
 
+const DAY_END = 24 * 60;
 const QUARTER = 15;
-const DEFAULT_CC = 155;
+const HOUR = 60;
 const roundUp = (minute: Minute, step: number): Minute => Math.ceil(minute / step) * step;
+const clamp = (value: number, low: number, high: number): number =>
+  Math.min(high, Math.max(low, value));
 
 export function createStop(
-  kindId: KindId,
-  defaults: Pick<Defaults, 'language' | 'start' | 'learned' | 'newId'>,
+  kindId: string,
+  {
+    rules,
+    language,
+    start,
+    used,
+    newId,
+  }: Pick<Defaults, 'rules' | 'language' | 'start' | 'used' | 'newId'>,
   change: Partial<TripStop> = {},
 ): TripStop {
-  const kind = KINDS[kindId];
-  const nearest = defaults.start ? branchesNear(kindId, defaults.start.at)[0] : undefined;
+  const kind = kindOf(rules, kindId);
+  const nearest = start ? branchesNear(kind.id, start.at, rules, used)[0] : undefined;
   return {
-    id: defaults.newId(),
-    kind: kindId,
-    name: kind.name[defaults.language],
+    id: newId(),
+    kind: kind.id,
+    name: kind.name[language],
     place: nearest ? { name: nearest.name, at: nearest.at } : null,
     isNearby: kind.isNearby,
     hours: kind.hours.map((day) => day && { ...day }),
     hoursFrom: 'usual',
     phone: null,
     closedOnHolidays: kind.isOffice,
-    duration: defaults.learned[kindId] ?? kind.duration,
-    cost: 0,
+    duration: kind.minutes,
+    cost: kind.cost ?? 0,
+    isPriced: kind.cost !== null || kind.isFree,
     must: true,
     appointment: null,
     notBefore: null,
@@ -67,21 +84,10 @@ export function createStop(
 }
 
 /** Mealtimes, so A* does not put lunch at eight in the morning. */
-const MEALTIMES: Readonly<Record<string, readonly [Minute, Minute]>> = {
-  Almusal: [5 * 60, 10 * 60 + 30],
-  Tanghalian: [10 * 60 + 30, 14 * 60 + 30],
-  Hapunan: [17 * 60, 22 * 60],
-};
-
-function mealHours(
-  title: string | null,
-  departAt: Minute,
-  returnBy: Minute,
-): TripStop['hours'] | null {
-  const [lunchFrom, lunchUntil] = MEALTIMES.Tanghalian as readonly [Minute, Minute];
-  const spansLunch = departAt < lunchFrom && returnBy > lunchUntil;
-  const window = title ? MEALTIMES[title] : spansLunch ? MEALTIMES.Tanghalian : undefined;
-  return window ? Array.from({ length: 7 }, () => ({ open: window[0], close: window[1] })) : null;
+function mealFor(errand: CompleteErrand, rules: Rules, departAt: Minute, returnBy: Minute) {
+  if (!kindOf(rules, errand.kind).isMeal || errand.at !== null) return undefined;
+  if (errand.title) return rules.meals.find((meal) => meal.name.fil === errand.title);
+  return rules.meals.find((m) => m.isUsual && departAt < m.from && returnBy > m.until);
 }
 
 function toStop(
@@ -90,59 +96,93 @@ function toStop(
   departAt: Minute,
   returnBy: Minute,
 ): TripStop {
-  const hours =
-    errand.kind === 'meal' && errand.at === null
-      ? mealHours(errand.title, departAt, returnBy)
-      : null;
-  return createStop(errand.kind, defaults, {
+  const { rules, language } = defaults;
+  const meal = mealFor(errand, rules, departAt, returnBy);
+  const named = rules.meals.find((m) => m.name.fil === errand.title)?.name[language];
+  const stop = createStop(errand.kind, defaults, {
     must: errand.must,
     appointment: errand.at,
     isAdded: errand.neededBy !== null,
-    ...(errand.title ? { name: errand.title } : {}),
-    ...(hours ? { hours } : {}),
+    ...(errand.title ? { name: named ?? errand.title } : {}),
   });
+  if (meal) stop.hours = stop.hours.map(() => ({ open: meal.from, close: meal.until }));
+
+  // A time the user gave beats a usual closing time, except for offices.
+  const { appointment } = stop;
+  if (appointment !== null && !stop.closedOnHolidays) {
+    stop.hours = stop.hours.map((day) => ({
+      open: Math.min(day?.open ?? appointment, appointment),
+      close: Math.min(DAY_END, Math.max(day?.close ?? 0, appointment + stop.duration)),
+    }));
+  }
+  return stop;
+}
+
+function pickRide(wanted: Errands['ride'], usual: Ride, rules: Rules): Ride {
+  if (wanted === null || wanted === usual.type) return usual;
+  if (wanted === 'motor') return { type: 'motor', cc: rules.vehicle.usualCc };
+  return wanted === 'car' ? { type: 'car', plateEnd: null } : { type: 'commute' };
+}
+
+/** Works out the day and the hours to leave and return, from what was said. */
+function pickTimes(errands: Errands, defaults: Defaults, workMinutes: Minute) {
+  const { today, now, rules } = defaults;
+  const { planning } = rules;
+  let date = today;
+  if (errands.dayOffset !== null) date = addDays(today, errands.dayOffset);
+  else if (errands.weekday !== null) {
+    date = addDays(today, (errands.weekday - weekday(today) + 7) % 7 || 7);
+  } else {
+    const times = errands.errands.flatMap((errand) => errand.at ?? []);
+    const hasPassed = times.some((at) => at <= now) || (errands.departAt ?? DAY_END) < now;
+    if (hasPassed || now >= planning.tomorrowFrom) date = addDays(today, 1);
+  }
+
+  const earliest = date === today ? Math.min(roundUp(now, QUARTER), DAY_END - QUARTER) : 0;
+  const firstFixed = Math.min(DAY_END, ...errands.errands.flatMap((errand) => errand.at ?? []));
+  const lastFixed = Math.max(
+    0,
+    ...errands.errands.map((e) => (e.at === null ? 0 : e.at + kindOf(rules, e.kind).minutes)),
+  );
+  // Leave earlier than usual when the first appointment is early.
+  const early = Math.max(0, Math.floor((firstFixed - 2 * HOUR) / QUARTER) * QUARTER);
+  let departAt = Math.max(earliest, errands.departAt ?? Math.min(planning.departAt, early));
+  let returnBy =
+    errands.returnBy ??
+    clamp(
+      Math.max(planning.returnBy, departAt + Math.max(6 * HOUR, workMinutes), lastFixed + 2 * HOUR),
+      0,
+      DAY_END - 30,
+    );
+  if (returnBy <= departAt) {
+    if (errands.departAt === null && errands.returnBy !== null && returnBy > earliest) {
+      departAt = Math.max(earliest, returnBy - 3 * HOUR);
+    } else {
+      returnBy = Math.min(DAY_END, departAt + 3 * HOUR);
+    }
+  }
+  return { date, departAt, returnBy };
 }
 
 /** Turns what the user said into a trip they can check and edit. */
 export function createTrip(errands: Errands, defaults: Defaults): Trip {
+  const { rules, language } = defaults;
   const held = [...new Set([...defaults.held, ...errands.has])];
-  const wanted = addPrerequisites(errands.errands, held);
-
-  let date = defaults.today;
-  if (errands.dayOffset !== null) date = addDays(date, errands.dayOffset);
-  else if (errands.weekday !== null) {
-    date = addDays(date, (errands.weekday - weekday(date) + 7) % 7 || 7);
-  }
-
-  const isToday = date === defaults.today;
-  const departAt =
-    errands.departAt ?? (isToday ? Math.max(8 * 60, roundUp(defaults.now, QUARTER)) : 8 * 60);
-  const latestVisit = Math.max(0, ...wanted.map((e) => (e.at ?? 0) + KINDS[e.kind].duration));
-  const returnBy =
-    errands.returnBy ??
-    Math.min(23 * 60 + 30, Math.max(18 * 60, departAt + 6 * 60, latestVisit + 2 * 60));
-
+  const wanted = addPrerequisites(errands.errands, held, rules);
+  const workMinutes = wanted.reduce((sum, errand) => sum + kindOf(rules, errand.kind).minutes, 0);
+  const { date, departAt, returnBy } = pickTimes(errands, defaults, workMinutes);
   const stops = wanted.map((errand) => toStop(errand, defaults, departAt, returnBy));
-
-  const ride: Ride =
-    errands.ride === null || errands.ride === defaults.ride.type
-      ? defaults.ride
-      : errands.ride === 'motor'
-        ? { type: 'motor', cc: DEFAULT_CC }
-        : errands.ride === 'car'
-          ? { type: 'car', plateEnd: null }
-          : { type: 'commute' };
 
   return {
     id: defaults.newId(),
-    name: stops[0]?.name ?? (defaults.language === 'fil' ? 'Bagong lakad' : 'New trip'),
+    name: stops[0]?.name ?? (language === 'fil' ? 'Bagong lakad' : 'New trip'),
     date,
     status: 'planned',
     start: defaults.start,
-    departAt: Math.min(departAt, 23 * 60 + 45),
+    departAt,
     returnBy,
     budget: errands.budget,
-    ride,
+    ride: pickRide(errands.ride, defaults.ride, rules),
     stops,
     progress: null,
     reminderId: null,
@@ -154,8 +194,11 @@ export function createTrip(errands: Errands, defaults: Defaults): Trip {
 export const needsPlace = (stop: TripStop): boolean => !stop.isNearby && stop.place === null;
 
 export interface Context {
+  rules: Rules;
   held: readonly string[];
   lastRideHome: Minute;
+  today: IsoDate;
+  now: Minute;
   lookup?: LegLookup;
 }
 
@@ -166,18 +209,35 @@ export function heldItems(trip: Trip, held: readonly string[]): string[] {
   return [...new Set([...held, ...gained])];
 }
 
+/** Things from this trip that the user still has afterwards, such as a certificate. */
+export function keptItems(trip: Trip, rules: Rules): string[] {
+  return heldItems(trip, []).filter(
+    (id) => rules.items.find((item) => item.id === id)?.keeps ?? true,
+  );
+}
+
 /** Stops added only to get an item are left out once the user has that item. */
 const isPointless = (stop: TripStop, held: readonly string[]): boolean =>
   stop.isAdded && stop.gives.length > 0 && stop.gives.every((item) => held.includes(item));
 
+/** Minute of the trip's day. A trip left running overnight stays at its last minute. */
+export function tripMinute(trip: Trip, { today, now }: Pick<Context, 'today' | 'now'>): Minute {
+  if (trip.date === today) return now;
+  return trip.date < today ? DAY_END : 0;
+}
+
 export function toProblem(trip: Trip, context: Context): Problem {
   if (!trip.start) throw new Error('A trip needs a starting place');
-  const doneIds = trip.progress?.done.map((item) => item.stopId) ?? [];
+  const { progress } = trip;
+  const doneIds = progress?.done.map((item) => item.stopId) ?? [];
+  const isToday = trip.date === context.today;
   const problem: Problem = {
+    rules: context.rules,
     date: trip.date,
     start: trip.start.at,
     end: trip.start.at,
-    departAt: trip.departAt,
+    // Nobody can leave in the past.
+    departAt: isToday ? Math.max(trip.departAt, context.now) : trip.departAt,
     returnBy: trip.returnBy,
     lastRideHome: context.lastRideHome,
     budget: trip.budget ?? Number.MAX_SAFE_INTEGER,
@@ -187,63 +247,194 @@ export function toProblem(trip: Trip, context: Context): Problem {
       .filter((stop) => doneIds.includes(stop.id) || !isPointless(stop, context.held))
       .map((stop) => ({ ...stop, at: stop.isNearby ? null : (stop.place?.at ?? null) })),
   };
-  if (!trip.progress) return problem;
-  return remaining(problem, {
-    now: trip.progress.clock,
-    at: trip.progress.at.at,
+  if (!progress) return problem;
+
+  const left = remaining(problem, {
+    now: progress.clock,
+    at: progress.at.at,
     doneIds,
     held: heldItems(trip, context.held),
-    spent: trip.progress.spent,
+    spent: progress.spent,
   });
+  const next = trip.stops.find((stop) => stop.id === progress.nextId);
+  if (!next || progress.arrivedAt === null) return { ...left, nextId: progress.nextId };
+
+  // Already inside: opening hours and the appointment no longer matter there.
+  const { arrivedAt } = progress;
+  const start = next.isNearby || !next.place ? left.start : next.place.at;
+  return {
+    ...left,
+    nextId: next.id,
+    start,
+    departAt: arrivedAt,
+    stops: left.stops.map((stop) =>
+      stop.id === next.id ? insideNow(stop, start, arrivedAt) : stop,
+    ),
+  };
+}
+
+/** Arriving early still means waiting to be served; closing time no longer applies. */
+function insideNow(stop: Stop, start: LatLng, arrivedAt: Minute): Stop {
+  const isEarly = stop.appointment !== null && stop.appointment > arrivedAt;
+  return {
+    ...stop,
+    at: stop.at ?? start,
+    appointment: isEarly ? stop.appointment : null,
+    closedOnHolidays: false,
+    hours: stop.hours.map((day) => ({ open: day?.open ?? 0, close: DAY_END * 2 })),
+  };
 }
 
 /** Plans the trip, or what is left of it when it already started. */
 export function solveTrip(trip: Trip, context: Context): PlanResult | null {
   if (!trip.start || trip.stops.some(needsPlace)) return null;
-  return planTrip(toProblem(trip, context), context.lookup);
-}
+  const problem = toProblem(trip, context);
+  if (!trip.progress) return planTrip(problem, context.lookup);
 
-export function startTrip(trip: Trip, now: Minute): Trip {
-  if (!trip.start) throw new Error('A trip needs a starting place');
-  return {
-    ...trip,
-    status: 'active',
-    progress: { clock: now, at: trip.start, arrivedAt: null, spent: 0, done: [] },
+  const now = tripMinute(trip, context);
+  const isInside = trip.progress.arrivedAt !== null;
+  const solve = (departAt: Minute): PlanResult => {
+    if (problem.stops.length === 0) {
+      return { ok: true, plan: planHome({ ...problem, departAt }, context.lookup) };
+    }
+    const result = planTrip({ ...problem, departAt }, context.lookup);
+    if (result.ok || isInside || !problem.nextId) return result;
+    // Heading there no longer works, so any other order is better than none.
+    return planTrip({ ...problem, departAt, nextId: null }, context.lookup);
   };
+  /** A running trip goes on even when it can no longer end on time or on budget. */
+  const solveOrGoLate = (departAt: Minute): PlanResult => {
+    const result = solve(departAt);
+    if (result.ok || result.issues.length > 0) return result;
+    const relaxed = {
+      ...problem,
+      departAt,
+      returnBy: DAY_END,
+      lastRideHome: DAY_END,
+      budget: Number.MAX_SAFE_INTEGER,
+    };
+    const late = planTrip(relaxed, context.lookup);
+    return late.ok ? { ...late, isLate: true } : result;
+  };
+
+  const planned = solveOrGoLate(problem.departAt);
+  if (!planned.ok || isInside) return planned;
+  const arriveAt = planned.plan.visits[0]?.arriveAt ?? planned.plan.homeAt;
+  // Later than expected on the way: move everything by the delay.
+  return now > arriveAt ? solveOrGoLate(problem.departAt + now - arriveAt) : planned;
 }
 
-export function arrive(trip: Trip, now: Minute): Trip {
+/** Fixes the next stop, so later changes do not swap it while the user travels. */
+export function settle(trip: Trip, context: Context): Trip {
   if (!trip.progress) return trip;
-  return { ...trip, progress: { ...trip.progress, arrivedAt: now } };
+  const free = { ...trip, progress: { ...trip.progress, nextId: null, arrivedAt: null } };
+  const result = solveTrip(free, context);
+  const nextId = result?.ok ? (result.plan.visits[0]?.stopId ?? null) : null;
+  return { ...free, progress: { ...free.progress, nextId } };
 }
 
-export function finishStop(trip: Trip, stopId: string, plan: Plan, now: Minute): Trip {
-  const stop = trip.stops.find((item) => item.id === stopId);
-  const visit = plan.visits.find((item) => item.stopId === stopId);
-  if (!trip.progress || !stop || !visit) return trip;
-  const { progress } = trip;
-  const arrivedAt = Math.min(progress.arrivedAt ?? visit.arriveAt, now);
-  return {
+export function startTrip(trip: Trip, context: Context): Trip {
+  if (!trip.start) throw new Error('A trip needs a starting place');
+  const started: Trip = {
     ...trip,
+    date: context.today,
+    status: 'active',
     progress: {
-      clock: now,
-      at: stop.isNearby || !stop.place ? progress.at : stop.place,
+      clock: context.now,
+      at: trip.start,
       arrivedAt: null,
-      spent: progress.spent + stop.cost + visit.travelCost,
-      done: [...progress.done, { stopId, arrivedAt, doneAt: now }],
+      nextId: null,
+      spent: 0,
+      done: [],
+      before: null,
     },
   };
+  return settle(started, context);
+}
+
+function remember({ before: _before, ...progress }: Progress): Progress['before'] {
+  return progress;
+}
+
+export function arrive(trip: Trip, stopId: string, context: Context): Trip {
+  const { progress } = trip;
+  if (!progress) return trip;
+  const arrivedAt = Math.max(progress.clock, tripMinute(trip, context));
+  return {
+    ...trip,
+    progress: { ...progress, arrivedAt, nextId: stopId, before: remember(progress) },
+  };
+}
+
+/** Compares the real trip to a stop with the planned one. Short walks say little. */
+function measureTravel(trip: Trip, stop: TripStop, context: Context) {
+  const { progress } = trip;
+  if (!progress || progress.arrivedAt === null || stop.isNearby || !stop.place) return null;
+  const road = context.lookup?.(progress.at.at, stop.place.at) ?? null;
+  const planned = legBetween(progress.at.at, stop.place.at, trip.ride, context.rules, road);
+  const expected = createClock(trip.ride, trip.date, context.rules).travel(progress.clock, planned);
+  if (!expected) return null;
+  // Rush hour is already in the plan, so it must not be learned twice.
+  const plannedMoving = expected.arriveAt - expected.leaveAt - planned.fixed;
+  const real = progress.arrivedAt - expected.leaveAt - planned.fixed;
+  if (plannedMoving < 10 || real < 5) return null;
+
+  const source = road === null ? ('estimate' as const) : ('road' as const);
+  const usual = context.rules.pace[source][trip.ride.type];
+  const ratio = clamp((real / plannedMoving) * usual, 0.2, 5);
+  return { ride: trip.ride.type, source, ratio };
+}
+
+export function finishStop(trip: Trip, stopId: string, context: Context): Trip {
+  const stop = trip.stops.find((item) => item.id === stopId);
+  const { progress } = trip;
+  if (!progress || !stop || progress.arrivedAt === null) return trip;
+
+  const doneAt = Math.max(progress.arrivedAt, tripMinute(trip, context));
+  const { arrivedAt } = progress;
+  const opens = Math.max(hoursToday(stop, trip.date)?.open ?? 0, stop.appointment ?? 0);
+  const leg =
+    stop.isNearby || !stop.place
+      ? nearbyLeg(context.rules)
+      : legBetween(progress.at.at, stop.place.at, trip.ride, context.rules);
+  const finished: Trip = {
+    ...trip,
+    progress: {
+      clock: doneAt,
+      at: stop.isNearby || !stop.place ? progress.at : stop.place,
+      arrivedAt: null,
+      nextId: null,
+      spent: progress.spent + stop.cost + leg.cost,
+      done: [
+        ...progress.done,
+        {
+          stopId,
+          arrivedAt,
+          startedAt: clamp(opens, arrivedAt, doneAt),
+          doneAt,
+          travelled: measureTravel(trip, stop, context),
+        },
+      ],
+      before: remember(progress),
+    },
+  };
+  return settle(finished, context);
+}
+
+/** Takes back the last "Nandito na" or "Tapos na". */
+export function undoStep(trip: Trip): Trip {
+  const before = trip.progress?.before;
+  return before ? { ...trip, progress: { ...before, before: null } } : trip;
 }
 
 export const finishTrip = (trip: Trip): Trip => ({ ...trip, status: 'done' });
 
 /** The same errands again on another day, with nothing done yet. */
 export function repeatTrip(trip: Trip, today: IsoDate, now: Minute, newId: () => string): Trip {
-  const isToday = trip.departAt > now;
   return {
     ...trip,
     id: newId(),
-    date: isToday ? today : addDays(today, 1),
+    date: trip.departAt > now ? today : addDays(today, 1),
     status: 'planned',
     stops: trip.stops.map((stop) => ({ ...stop, notBefore: null })),
     progress: null,
@@ -255,14 +446,23 @@ export function repeatTrip(trip: Trip, today: IsoDate, now: Minute, newId: () =>
 /** Leaves a running trip and forgets its progress. */
 export const stopTrip = (trip: Trip): Trip => ({ ...trip, status: 'planned', progress: null });
 
-/** Minutes really spent at each finished stop, by kind. */
-export function measuredStops(trip: Trip): { kind: KindId; minutes: number }[] {
-  return (trip.progress?.done ?? []).flatMap(({ stopId, arrivedAt, doneAt }) => {
+/** Minutes really spent at each finished stop, by kind. Waiting outside is not counted. */
+export function measuredStops(trip: Trip): { kind: string; minutes: number }[] {
+  return (trip.progress?.done ?? []).flatMap(({ stopId, arrivedAt, startedAt, doneAt }) => {
     const stop = trip.stops.find((item) => item.id === stopId);
-    const minutes = doneAt - arrivedAt;
+    const minutes = doneAt - (startedAt ?? arrivedAt);
     return stop && minutes >= 2 && minutes <= 720 ? [{ kind: stop.kind, minutes }] : [];
   });
 }
+
+export interface MeasuredTravel {
+  ride: RideType;
+  source: 'estimate' | 'road';
+  ratio: number;
+}
+
+export const measuredTravels = (trip: Trip): MeasuredTravel[] =>
+  (trip.progress?.done ?? []).flatMap(({ travelled }) => travelled ?? []);
 
 export function applyRecovery(trip: Trip, stopId: string, recovery: Recovery): Trip {
   const edit = (change: Partial<TripStop>): Trip => ({
@@ -312,10 +512,10 @@ export function moveToNewTrip(
       ...trip,
       id: newId(),
       name: trip.stops.find((stop) => stop.id === stopId)?.name ?? trip.name,
-      date: addDays(trip.date, 1),
+      date: addDays(context.today, 1),
       status: 'planned',
-      departAt: 8 * 60,
-      returnBy: Math.max(trip.returnBy, 18 * 60),
+      departAt: context.rules.planning.departAt,
+      returnBy: Math.max(trip.returnBy, context.rules.planning.returnBy),
       stops: movedStops.map((stop) => ({
         ...stop,
         id: newId(),

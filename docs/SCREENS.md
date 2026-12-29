@@ -8,6 +8,8 @@ Home -> Say or type -> Build -> Ticket -> Before leaving -> On the trip -> Home
 |---|---|
 | Home | Say or type, Build by hand, My ride, What I have, Settings, or a saved trip |
 | Build | A stop, My ride, Best day, Ticket |
+| A stop | What it needs, what it gives, Place |
+| Settings | Values and rules |
 | Ticket | Map, Why this order, Does not fit, Before leaving |
 | Before leaving | Plan B, Share, On the trip |
 | On the trip | Rides, Map, Problem, next stop, then Home |

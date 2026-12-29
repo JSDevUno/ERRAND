@@ -10,6 +10,7 @@ Android emulator. It still needs testing on real phones.
 
 ## Rules of the project
 
+- Facts live in [`rules.json`](docs/RULES.md), not in the code.
 - Free to use: no subscription, no login, no paid API.
 - A\* makes the plan. AI only listens and explains.
 - The app must work without the AI, by tapping.
@@ -43,6 +44,7 @@ npm run build:web && npm run e2e
 ## Read more
 
 - [TODO and laptop setup](TODO.md)
+- [How to change facts and rules](docs/RULES.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Plan and phone checklist](docs/PLAN.md)
 - [Screens](docs/SCREENS.md)

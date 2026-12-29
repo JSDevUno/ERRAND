@@ -2,14 +2,15 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { formatMinute } from '@/engine';
-import { useText, useTrip } from '@/state/hooks';
+import { useItemName, useText, useTrip } from '@/state/hooks';
 import { newId, nowMinute, todayDate, useApp } from '@/state/store';
-import { repeatTrip } from '@/trip/trip';
+import { keptItems, repeatTrip } from '@/trip/trip';
 import {
   Body,
   Button,
   Card,
   Missing,
+  Notice,
   Row,
   Screen,
   Sign,
@@ -23,6 +24,7 @@ import { color } from '@/ui/theme';
 export default function Done() {
   const text = useText();
   const words = text.doneScreen;
+  const itemName = useItemName();
   const open = useTrip();
   const saveTrip = useApp((state) => state.saveTrip);
   const deleteTrip = useApp((state) => state.deleteTrip);
@@ -34,6 +36,7 @@ export default function Done() {
 
   const { trip } = open;
   const { done, spent } = open.trip.progress;
+  const kept = keptItems(trip, open.context.rules);
   const repeat = () => {
     const again = repeatTrip(trip, todayDate(), nowMinute(), newId);
     saveTrip(again);
@@ -87,6 +90,7 @@ export default function Done() {
         </Card>
       ))}
       {done.length > 0 ? <Body size={16}>{words.learned}</Body> : null}
+      {kept.length > 0 ? <Notice>{words.kept(kept.map(itemName).join(', '))}</Notice> : null}
       <Row>
         <Button label={text.build.delete} onPress={confirm.ask} size={14} />
       </Row>

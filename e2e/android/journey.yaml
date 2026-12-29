@@ -10,7 +10,7 @@ appId: io.github.jsdevuno.lakad
 - takeScreenshot: 1-home
 - tapOn: 'Sabihin'
 - tapOn: 'Saan ka pupunta?'
-- inputText: 'Botika tapos grocery'
+- inputText: 'Bukas, botika tapos grocery'
 - hideKeyboard
 - assertVisible: '2 hinto ang nakuha'
 - takeScreenshot: 2-speak
@@ -38,3 +38,14 @@ appId: io.github.jsdevuno.lakad
     timeout: 60000
 - tapOn: 'Buksan ang Botika'
 - assertVisible: 'Ito ang ruta mo'
+- tapOn: 'Lakad na'
+- assertVisible: 'Bago umalis'
+- takeScreenshot: 6-before
+- back
+- back
+- tapOn: 'Ayos ng app'
+- scrollUntilVisible:
+    element: 'Mga halaga at patakaran'
+- tapOn: 'Mga halaga at patakaran'
+- assertVisible: 'Patakaran, bersyon.*'
+- takeScreenshot: 7-values

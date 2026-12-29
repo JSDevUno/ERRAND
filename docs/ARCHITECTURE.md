@@ -4,6 +4,7 @@
 
 | Folder | What it does | Depends on the phone? |
 |---|---|---|
+| `src/rules` | Checks `rules.json` and combines it with the user's own values | No |
 | `src/engine` | A\*, travel estimates, vehicle rules, holidays, Plan B, best day | No |
 | `src/language` | Reads Taglish, checks AI answers | No |
 | `src/trip` | Trip data and what can happen to it | No |
@@ -25,6 +26,16 @@ The parts that decide things have no phone code, so they are tested alone.
   appointment. Equal plans are settled by the most room before appointments.
 - Leaving earlier never arrives later, even with rush hour and coding. The search
   relies on this, and a test checks it minute by minute.
+
+## A running trip
+
+- The next stop stays fixed while the user is on the way, so the plan does not
+  jump around.
+- Late on the way moves everything. Past the return time or budget, the trip
+  goes on and says it is late.
+- After arriving, closing time and the appointment no longer block finishing.
+- Going home is always possible. The last tap can be undone.
+- Real minutes and real travel times are saved when the trip ends, and used next time.
 
 ## Online first
 
@@ -49,11 +60,10 @@ lists stops and rewrites explanations. It never decides the plan. Its answers
 must match a fixed shape, and explanations with a number that is not in the
 facts are rejected.
 
-## Vehicle rules
+## Facts
 
-- Motorcycles need 400 cc on the OR/CR for expressways.
-- Number coding applies to cars on ordinary weekdays, 7 to 10 AM and 5 to 8 PM.
-  City rules such as Makati's are not included.
+Vehicle rules, coding, holidays, fares, and requirements are in `rules.json`.
+See [RULES.md](RULES.md).
 
 ## Privacy and safety
 
@@ -65,7 +75,8 @@ facts are rejected.
 
 ## Known limits
 
-- Travel times, fares, and starter places are estimates.
+- Travel times, fares, and starter places are estimates until real trips correct them.
+- City coding rules such as Makati's are not included.
 - Holidays are complete for 2026 and 2027, except Eid and local holidays.
 - Release builds are signed with a test key. Make a private key before
   publishing to the Play Store.

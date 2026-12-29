@@ -28,6 +28,13 @@ const MIGRATIONS: readonly string[] = [
    );
    CREATE INDEX measured_by_kind ON measured_stops (kind, id);
    CREATE TABLE settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);`,
+  `CREATE TABLE my_kinds (id TEXT PRIMARY KEY NOT NULL, data TEXT NOT NULL);
+   CREATE TABLE measured_travels (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     ride TEXT NOT NULL,
+     source TEXT NOT NULL,
+     ratio REAL NOT NULL CHECK (ratio > 0)
+   );`,
 ];
 
 export async function migrate(db: Database): Promise<void> {

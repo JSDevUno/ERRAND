@@ -5,9 +5,9 @@ import { z } from 'zod';
 import {
   acceptErrands,
   acceptExplanation,
-  ERRANDS_JSON_SCHEMA,
+  errandsJsonSchema,
   explainPrompt,
-  READ_PROMPT,
+  readPrompt,
 } from '@/language/aiPrompt';
 import { type Ai, type AiStatus, MODEL } from './ai.types';
 
@@ -125,10 +125,10 @@ export const ai: Ai = {
     if (model.exists) model.delete();
     setStatus({ state: 'missing' });
   },
-  async read(text, fallback) {
-    const answer = await ask(READ_PROMPT, text.slice(0, 600), ERRANDS_JSON_SCHEMA);
+  async read(text, fallback, rules) {
+    const answer = await ask(readPrompt(rules), text.slice(0, 600), errandsJsonSchema(rules));
     if (answer === null) return { errands: fallback, usedAi: false };
-    const errands = acceptErrands(answer, fallback);
+    const errands = acceptErrands(answer, fallback, rules);
     return { errands, usedAi: errands !== fallback };
   },
   async explain(facts, language) {

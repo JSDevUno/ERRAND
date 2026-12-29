@@ -9,7 +9,7 @@ import { directionsUrl } from '@/services/googleMaps';
 import { useOnline, useText, useTrip } from '@/state/hooks';
 import { useApp } from '@/state/store';
 import type { Place } from '@/trip/model';
-import { Body, Button, Missing, Notice, Row, Sign } from '@/ui/components';
+import { Body, Button, Missing, NoPlan, Notice, Row, Sign } from '@/ui/components';
 import { MapHeader } from '@/ui/MapHeader';
 import { color } from '@/ui/theme';
 
@@ -35,7 +35,10 @@ export default function MapScreen() {
     return [{ id: 'user', label: text.map.you, at: from.at, kind: 'user' }, ...later];
   }, [open, text]);
 
-  if (!open?.result?.ok) return <Missing />;
+  if (!open) return <Missing />;
+  if (!open.result?.ok) {
+    return <NoPlan tripId={open.trip.id} isComplete={open.result !== null} />;
+  }
   const { trip, result } = open;
   const next = result.plan.visits[0];
   const nextStop = next && open.stop(next.stopId);
@@ -78,7 +81,9 @@ export default function MapScreen() {
             tint={color.red}
             labelTint={color.white}
             grow={1.2}
-            onPress={() => void Linking.openURL(directionsUrl(target, trip.ride))}
+            onPress={() =>
+              void Linking.openURL(directionsUrl(target, trip.ride, open.context.rules))
+            }
           />
         </Row>
       </View>
