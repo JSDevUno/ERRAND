@@ -18,6 +18,7 @@ import {
   styles as shared,
   TicketEdge,
 } from '@/ui/components';
+import { unbookedStops } from '@/trip/trip';
 import { longDay, peso, rideName } from '@/ui/format';
 import { color } from '@/ui/theme';
 
@@ -94,6 +95,11 @@ function Ticket({ open }: { open: OpenTrip }) {
       }
     >
       {pastDay}
+      {unbookedStops(trip, open.context).map((stop) => (
+        <Card key={stop.id} tint={color.yellow} onPress={() => router.push(`/ask/${trip.id}`)}>
+          <Body>{text.office.unbooked(stop.name)}</Body>
+        </Card>
+      ))}
       <Punched open={open} plan={result.plan} />
       {unpriced.length > 0 ? <Notice>{words.noPrice(unpriced.join(', '))}</Notice> : null}
       {result.plan.skipped.map((id) => (

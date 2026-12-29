@@ -51,6 +51,7 @@ export async function plan(
   page: Page,
   sentence: string,
   places: Record<string, string> = {},
+  stopsAtQuestions = false,
 ): Promise<void> {
   await page.goto('/');
   await press(page, 'Sabihin');
@@ -66,13 +67,20 @@ export async function plan(
     await press(page, place);
   }
   await press(page, 'Ayusin ang ruta');
+  await page.waitForURL(/ask|ticket/);
+  if (/ask/.test(page.url()) && !stopsAtQuestions) await press(page, 'Ayusin ang ruta');
 }
 
 export async function planPassport(page: Page): Promise<void> {
   await plan(
     page,
     'Kukuha ako ng passport, 2 PM sa DFA. Dadaan ako sa parcel, tapos kakain. Kung kaya, mag-grocery.',
+    {},
+    true,
   );
+  await press(page, 'Bagong passport');
+  await press(page, 'Wala pa');
+  await press(page, 'Ayusin ang ruta');
   await press(page, 'Ayusin');
   await press(page, 'Meron ako nito');
   await see(page, 'Kasya na ang lakad mo.');

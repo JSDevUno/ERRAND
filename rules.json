@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "revision": 2,
+  "revision": 3,
   "updated": "2026-12-30",
   "planning": {
     "departAt": "08:00",
@@ -10,7 +10,8 @@
     "appointmentBuffer": 20,
     "lostWhenClosed": 15,
     "comeBackAfter": 60,
-    "remindBefore": 30
+    "remindBefore": 30,
+    "recheckAfterDays": 180
   },
   "travel": {
     "note": "Pamasahe: modern jeep ayon sa LTFRB mula Setyembre 28, 2026. Toll: karaniwan ng NLEX at SLEX, mas mahal ang Skyway. Tantiya ang bilis, gas at parking.",
@@ -186,15 +187,27 @@
     {
       "text": "Manonood kami ng sine, tapos sunduin ang bata sa school",
       "errands": [
-        { "words": "manonood kami ng sine", "kind": "mall" },
-        { "words": "sunduin ang bata sa school", "kind": "school" }
+        {
+          "words": "manonood kami ng sine",
+          "kind": "mall"
+        },
+        {
+          "words": "sunduin ang bata sa school",
+          "kind": "school"
+        }
       ]
     },
     {
       "text": "Ipapaayos ko ang aircon bago pumunta kay Tita",
       "errands": [
-        { "words": "ipapaayos ko ang aircon", "kind": "repair" },
-        { "words": "kay tita", "kind": "friend" }
+        {
+          "words": "ipapaayos ko ang aircon",
+          "kind": "repair"
+        },
+        {
+          "words": "kay tita",
+          "kind": "friend"
+        }
       ]
     }
   ],
@@ -206,6 +219,15 @@
         "en": "Valid ID"
       },
       "words": ["valid id", "id"],
+      "keeps": true
+    },
+    {
+      "id": "passport",
+      "name": {
+        "fil": "Passport",
+        "en": "Passport"
+      },
+      "words": ["passport", "epassport"],
       "keeps": true
     },
     {
@@ -334,7 +356,94 @@
       "isOffice": true,
       "needs": ["birth-cert", "valid-id"],
       "gives": [],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "dfa-new",
+          "name": {
+            "fil": "Bagong passport",
+            "en": "New passport"
+          },
+          "words": ["bagong passport", "new passport", "first passport", "unang passport"],
+          "cost": 0,
+          "needs": ["birth-cert", "valid-id"],
+          "gives": [],
+          "booking": "https://www.passport.gov.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            },
+            {
+              "text": {
+                "fil": "PSA birth certificate at photocopy",
+                "en": "PSA birth certificate and a photocopy"
+              },
+              "item": "birth-cert"
+            },
+            {
+              "text": {
+                "fil": "Isang tanggap na ID at photocopy",
+                "en": "One accepted ID and a photocopy"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Patunay ng bayad",
+                "en": "Proof of payment"
+              }
+            }
+          ],
+          "note": {
+            "fil": "Bayad: ₱950 regular o ₱1,200 mabilisan. Kung gamit mo ang apelyido ng asawa mo, dalhin din ang PSA marriage certificate.",
+            "en": "Fee: ₱950 regular or ₱1,200 expedited. If you use your spouse's surname, also bring a PSA marriage certificate."
+          },
+          "source": "https://consular.dfa.gov.ph/adult-new/",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "id": "dfa-renew",
+          "name": {
+            "fil": "Renewal ng passport",
+            "en": "Passport renewal"
+          },
+          "words": ["renew", "renewal", "mag renew", "i renew", "ire renew", "magpa renew"],
+          "cost": 0,
+          "needs": ["passport"],
+          "gives": [],
+          "booking": "https://www.passport.gov.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            },
+            {
+              "text": {
+                "fil": "Kasalukuyang ePassport at photocopy ng data page",
+                "en": "Current ePassport and a photocopy of its data page"
+              },
+              "item": "passport"
+            },
+            {
+              "text": {
+                "fil": "Patunay ng bayad",
+                "en": "Proof of payment"
+              }
+            }
+          ],
+          "note": {
+            "fil": "May dagdag na papeles kung nawala ang passport, nagpalit ng pangalan, o luma at hindi pa ePassport.",
+            "en": "More papers are needed for a lost passport, a change of name, or an old passport that is not an ePassport."
+          },
+          "source": "https://consular.dfa.gov.ph/adult-renewal-epassport/",
+          "checkedOn": "2026-12-30"
+        }
+      ]
     },
     {
       "id": "psa",
@@ -360,7 +469,87 @@
       "isOffice": true,
       "needs": ["cash", "valid-id"],
       "gives": ["birth-cert"],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "psa-copy",
+          "name": {
+            "fil": "Kopya ng birth certificate",
+            "en": "Birth certificate copy"
+          },
+          "words": ["birth certificate", "birth cert"],
+          "cost": 155,
+          "needs": ["cash", "valid-id"],
+          "gives": ["birth-cert"],
+          "booking": "https://appointment.psa.gov.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Appointment slip",
+                "en": "Appointment slip"
+              }
+            },
+            {
+              "text": {
+                "fil": "Isang valid ID",
+                "en": "One valid ID"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            }
+          ],
+          "note": {
+            "fil": "May walk-in lane para sa may National ID, pero may limitasyon. ₱155 bawat kopya.",
+            "en": "There is a walk-in lane for people with a National ID, with limits. ₱155 per copy."
+          },
+          "source": "https://psa.gov.ph/content/public-advisory-104",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "id": "psa-other",
+          "name": {
+            "fil": "Marriage, death o CENOMAR",
+            "en": "Marriage, death, or CENOMAR"
+          },
+          "words": ["marriage certificate", "marriage cert", "cenomar", "death certificate"],
+          "cost": null,
+          "needs": ["cash", "valid-id"],
+          "gives": [],
+          "booking": "https://appointment.psa.gov.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Appointment slip",
+                "en": "Appointment slip"
+              }
+            },
+            {
+              "text": {
+                "fil": "Isang valid ID",
+                "en": "One valid ID"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            }
+          ],
+          "note": {
+            "fil": "₱155 bawat kopya, ₱210 kung CENOMAR. Kung para sa iba, kailangan din ang ID nila at authorization.",
+            "en": "₱155 per copy, ₱210 for a CENOMAR. For someone else, bring their ID and an authorization."
+          },
+          "source": "https://psa.gov.ph/content/public-advisory-104",
+          "checkedOn": "2026-12-30"
+        }
+      ]
     },
     {
       "id": "nbi",
@@ -378,7 +567,48 @@
       "isOffice": true,
       "needs": ["valid-id"],
       "gives": ["nbi-clearance"],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "nbi-clearance",
+          "name": {
+            "fil": "NBI clearance",
+            "en": "NBI clearance"
+          },
+          "words": ["nbi clearance"],
+          "cost": 0,
+          "needs": ["valid-id"],
+          "gives": ["nbi-clearance"],
+          "booking": "https://clearance.nbi.gov.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Dalawang valid ID, orihinal at hindi expired",
+                "en": "Two valid IDs, original and not expired"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Reference number o QR code",
+                "en": "Reference number or QR code"
+              }
+            },
+            {
+              "text": {
+                "fil": "Patunay ng bayad",
+                "en": "Proof of payment"
+              }
+            }
+          ],
+          "note": {
+            "fil": "₱130 at dagdag na bayad online. Kung may HIT, babalik ka pagkalipas ng 5 hanggang 10 araw na may pasok. Puwedeng online ang renewal.",
+            "en": "₱130 plus an online charge. With a HIT, you return after 5 to 10 working days. Renewal can be done online."
+          },
+          "source": "https://nbi.gov.ph/nbi-clearance/",
+          "checkedOn": "2026-12-30"
+        }
+      ]
     },
     {
       "id": "police",
@@ -396,7 +626,48 @@
       "isOffice": true,
       "needs": ["valid-id"],
       "gives": ["police-clearance"],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "police-clearance",
+          "name": {
+            "fil": "Police clearance",
+            "en": "Police clearance"
+          },
+          "words": ["police clearance"],
+          "cost": 0,
+          "needs": ["valid-id"],
+          "gives": ["police-clearance"],
+          "booking": "https://pnpclearance.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Isang valid ID, orihinal at hindi expired",
+                "en": "One valid ID, original and not expired"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Reference number o QR code",
+                "en": "Reference number or QR code"
+              }
+            },
+            {
+              "text": {
+                "fil": "Patunay ng bayad",
+                "en": "Proof of payment"
+              }
+            }
+          ],
+          "note": {
+            "fil": "₱150 at dagdag na bayad online. Magdala ng pangalawang ID kung mayroon, dahil dalawa ang nakasulat sa isang lumang gabay nila.",
+            "en": "₱150 plus an online charge. Bring a second ID if you have one, because an older guide of theirs asks for two."
+          },
+          "source": "https://pnp.gov.ph/national-police-clearance/",
+          "checkedOn": "2026-12-30"
+        }
+      ]
     },
     {
       "id": "barangay",
@@ -414,7 +685,34 @@
       "isOffice": true,
       "needs": ["valid-id"],
       "gives": ["barangay-clearance"],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "barangay-clearance",
+          "name": {
+            "fil": "Barangay clearance",
+            "en": "Barangay clearance"
+          },
+          "words": ["barangay clearance", "brgy clearance"],
+          "cost": null,
+          "needs": ["valid-id"],
+          "gives": ["barangay-clearance"],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Valid ID",
+                "en": "Valid ID"
+              },
+              "item": "valid-id"
+            }
+          ],
+          "note": {
+            "fil": "Iba-iba ang patakaran at bayad ng bawat barangay. Magtanong muna sa inyo.",
+            "en": "Rules and fees differ in every barangay. Ask yours first."
+          },
+          "checkedOn": null
+        }
+      ]
     },
     {
       "id": "cityhall",
@@ -422,7 +720,7 @@
         "fil": "City Hall",
         "en": "City Hall"
       },
-      "words": ["city hall", "munisipyo", "cedula", "business permit"],
+      "words": ["city hall", "munisipyo", "cedula", "business permit", "sedula"],
       "minutes": 60,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -430,9 +728,68 @@
         "close": "17:00"
       },
       "isOffice": true,
-      "needs": [],
+      "needs": ["valid-id"],
       "gives": ["cedula"],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "cedula",
+          "name": {
+            "fil": "Cedula",
+            "en": "Cedula"
+          },
+          "words": ["cedula", "sedula"],
+          "cost": null,
+          "needs": ["valid-id"],
+          "gives": ["cedula"],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Valid ID",
+                "en": "Valid ID"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Patunay ng kita, tulad ng payslip o BIR 2316",
+                "en": "Proof of income, such as a payslip or BIR 2316"
+              }
+            }
+          ],
+          "note": {
+            "fil": "Batay ito sa Quezon City. Maaaring iba sa inyong lungsod.",
+            "en": "This is based on Quezon City. Your city may differ."
+          },
+          "source": "https://quezoncity.gov.ph/departments/city-treasurers-office/",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "id": "permit",
+          "name": {
+            "fil": "Business permit",
+            "en": "Business permit"
+          },
+          "words": ["business permit", "mayors permit", "mayor's permit"],
+          "cost": null,
+          "needs": ["valid-id"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Valid ID",
+                "en": "Valid ID"
+              },
+              "item": "valid-id"
+            }
+          ],
+          "note": {
+            "fil": "Mahaba ang listahan at iba sa bawat lungsod. Hingin muna sa city hall.",
+            "en": "The list is long and differs per city. Ask your city hall for it first."
+          },
+          "checkedOn": null
+        }
+      ]
     },
     {
       "id": "lto",
@@ -459,7 +816,72 @@
       "isOffice": true,
       "needs": ["valid-id"],
       "gives": [],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "lto-license",
+          "name": {
+            "fil": "Renewal ng lisensya",
+            "en": "License renewal"
+          },
+          "words": ["license", "lisensya", "drivers license", "driver's license"],
+          "cost": null,
+          "needs": [],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Medical certificate mula sa clinic na accredited ng LTO",
+                "en": "Medical certificate from an LTO-accredited clinic"
+              }
+            },
+            {
+              "text": {
+                "fil": "CDE certificate, kung unang renewal ng 5-year na lisensya",
+                "en": "CDE certificate, for the first renewal of a 5-year license"
+              }
+            },
+            {
+              "text": {
+                "fil": "Kasalukuyang lisensya",
+                "en": "Your current license"
+              }
+            }
+          ],
+          "note": {
+            "fil": "Tapusin muna ang anumang huli o multa.",
+            "en": "Settle any traffic violation first."
+          },
+          "source": "https://lto.gov.ph/wp-content/uploads/2025/09/LTO-CC-2025-External.pdf",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "id": "lto-vehicle",
+          "name": {
+            "fil": "Rehistro ng sasakyan",
+            "en": "Vehicle registration"
+          },
+          "words": ["rehistro", "registration", "or/cr", "orcr"],
+          "cost": null,
+          "needs": ["orcr"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "OR/CR",
+                "en": "OR/CR"
+              },
+              "item": "orcr"
+            }
+          ],
+          "note": {
+            "fil": "May iba pang kailangan. Tingnan muna sa LTO.",
+            "en": "Other papers are needed. Check with the LTO first."
+          },
+          "source": "https://lto.gov.ph",
+          "checkedOn": null
+        }
+      ]
     },
     {
       "id": "sss",
@@ -477,7 +899,40 @@
       "isOffice": true,
       "needs": ["valid-id"],
       "gives": [],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "sss-number",
+          "name": {
+            "fil": "Kumuha ng SS number",
+            "en": "Get an SS number"
+          },
+          "words": ["sss number", "ss number", "magpa miyembro sa sss"],
+          "cost": 0,
+          "needs": [],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            },
+            {
+              "text": {
+                "fil": "Birth certificate, o pamalit tulad ng passport",
+                "en": "Birth certificate, or a substitute such as a passport"
+              }
+            }
+          ],
+          "note": {
+            "fil": "Puwede ring kumuha online sa site ng SSS.",
+            "en": "You can also get one online on the SSS site."
+          },
+          "source": "https://www.sss.gov.ph/become-an-sss-member/",
+          "checkedOn": "2026-12-30"
+        }
+      ]
     },
     {
       "id": "philhealth",
@@ -495,7 +950,37 @@
       "isOffice": true,
       "needs": ["valid-id"],
       "gives": [],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "philhealth-join",
+          "name": {
+            "fil": "Magpa-miyembro",
+            "en": "Become a member"
+          },
+          "words": ["philhealth id", "philhealth number"],
+          "cost": 0,
+          "needs": ["valid-id"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Dalawang kopya ng member form (PMRF)",
+                "en": "Two copies of the member form (PMRF)"
+              }
+            },
+            {
+              "text": {
+                "fil": "Kopya ng ID o birth certificate",
+                "en": "Copy of an ID or birth certificate"
+              },
+              "item": "valid-id"
+            }
+          ],
+          "source": "https://www.philhealth.gov.ph/advisories/2023/PA2023-0034.pdf",
+          "checkedOn": "2026-12-30"
+        }
+      ]
     },
     {
       "id": "pagibig",
@@ -513,7 +998,47 @@
       "isOffice": true,
       "needs": ["valid-id"],
       "gives": [],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "pagibig-update",
+          "name": {
+            "fil": "Magpalit ng detalye",
+            "en": "Update your details"
+          },
+          "words": ["pag ibig update"],
+          "cost": 0,
+          "needs": ["valid-id"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Change of information form (MCIF)",
+                "en": "Change of information form (MCIF)"
+              }
+            },
+            {
+              "text": {
+                "fil": "Kopya ng valid ID",
+                "en": "Copy of a valid ID"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Patunay ng pagbabago, tulad ng birth o marriage certificate",
+                "en": "Proof of the change, such as a birth or marriage certificate"
+              }
+            }
+          ],
+          "note": {
+            "fil": "Puwedeng online ang pagpapamiyembro.",
+            "en": "Joining can be done online."
+          },
+          "source": "https://pagibigfund.gov.ph/member_membership.html",
+          "checkedOn": "2026-12-30"
+        }
+      ]
     },
     {
       "id": "bir",
@@ -531,7 +1056,43 @@
       "isOffice": true,
       "needs": ["valid-id"],
       "gives": [],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "bir-tin",
+          "name": {
+            "fil": "Kumuha ng TIN",
+            "en": "Get a TIN"
+          },
+          "words": ["tin", "tin id", "tin number"],
+          "cost": 0,
+          "needs": ["valid-id"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Dalawang BIR Form 1902 (empleyado) o 1904",
+                "en": "Two copies of BIR Form 1902 (employee) or 1904"
+              }
+            },
+            {
+              "text": {
+                "fil": "ID na may tirahan at petsa ng kapanganakan, at photocopy",
+                "en": "ID showing your address and birthdate, and a photocopy"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Patunay ng tirahan, kung wala sa ID",
+                "en": "Proof of address, if your ID has none"
+              }
+            }
+          ],
+          "source": "https://bir-cdn.bir.gov.ph/BIR/pdf/CDR%20-%202025c.pdf",
+          "checkedOn": "2026-12-30"
+        }
+      ]
     },
     {
       "id": "postoffice",
@@ -539,7 +1100,7 @@
         "fil": "Post Office",
         "en": "Post Office"
       },
-      "words": ["post office", "philpost", "koreo"],
+      "words": ["post office", "philpost", "koreo", "postal id"],
       "minutes": 30,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -547,9 +1108,72 @@
         "close": "17:00"
       },
       "isOffice": true,
-      "needs": [],
+      "needs": ["valid-id"],
       "gives": [],
-      "checkedOn": null
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "post-claim",
+          "name": {
+            "fil": "Kumuha ng padala",
+            "en": "Claim an item"
+          },
+          "words": ["kunin ang sulat", "claim"],
+          "cost": null,
+          "needs": ["valid-id"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Notice card",
+                "en": "Notice card"
+              }
+            },
+            {
+              "text": {
+                "fil": "Dalawang valid ID",
+                "en": "Two valid IDs"
+              },
+              "item": "valid-id"
+            }
+          ],
+          "source": "https://phlpost.gov.ph/wp-content/uploads/2026/04/APPROVED-PHLPost-Citizens-Charter-Series-of-2026.pdf",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "id": "post-id",
+          "name": {
+            "fil": "Postal ID",
+            "en": "Postal ID"
+          },
+          "words": ["postal id"],
+          "cost": null,
+          "needs": [],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            },
+            {
+              "text": {
+                "fil": "PSA birth certificate o isang government ID",
+                "en": "PSA birth certificate or one government ID"
+              }
+            },
+            {
+              "text": {
+                "fil": "Patunay ng tirahan",
+                "en": "Proof of address"
+              }
+            }
+          ],
+          "source": "https://phlpost.gov.ph/cpt-press-releases/phlpost-simplifies-postal-id-application-for-all/",
+          "checkedOn": "2026-12-30"
+        }
+      ]
     },
     {
       "id": "bank",
@@ -1173,25 +1797,45 @@
       "kind": "psa",
       "name": "PSA East Avenue, Quezon City",
       "lat": 14.6391,
-      "lng": 121.0454
+      "lng": 121.0454,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "07:00",
+        "close": "17:00"
+      }
     },
     {
       "kind": "psa",
       "name": "PSA Pasay, Macapagal Ave",
       "lat": 14.5471,
-      "lng": 120.9861
+      "lng": 120.9861,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "07:00",
+        "close": "17:00"
+      }
     },
     {
       "kind": "psa",
       "name": "PSA Muntinlupa, Alabang",
       "lat": 14.4116,
-      "lng": 121.046
+      "lng": 121.046,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "07:00",
+        "close": "17:00"
+      }
     },
     {
       "kind": "psa",
       "name": "PSA Parañaque, Ayala Malls Manila Bay",
       "lat": 14.5228,
-      "lng": 120.9893
+      "lng": 120.9893,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "07:00",
+        "close": "17:00"
+      }
     },
     {
       "kind": "dfa",

@@ -3,7 +3,17 @@ import { join } from 'node:path';
 
 import { readErrands } from '@/language/reader';
 import json from '../../../rules.json';
-import { bundledRules, combineRules, kindOf, type MyKind, NO_VALUES, paceFrom } from '../rules';
+import {
+  bundledRules,
+  combineRules,
+  kindOf,
+  type MyKind,
+  NO_VALUES,
+  paceFrom,
+  parseRules,
+  termsOf,
+  parseRules,
+} from '../rules';
 
 const mine = (change: Partial<MyKind> & { id: string }): MyKind => ({
   name: null,
@@ -36,7 +46,7 @@ describe('combining values', () => {
       kinds: [mine({ id: 'my-1', name: 'Mananahi' })],
     });
     expect(readErrands('Pupunta sa mananahi ng 3 PM', rules).errands).toEqual([
-      { kind: 'my-1', title: null, at: 900, must: true },
+      { kind: 'my-1', title: null, at: 900, must: true, service: null },
     ]);
   });
 
@@ -61,6 +71,25 @@ describe('combining values', () => {
 });
 
 /** Facts belong in rules.json. This keeps them from returning to the code. */
+describe('office details', () => {
+  const services = bundledRules.kinds.flatMap((kind) => kind.services);
+  it('names an official site for everything marked as checked', () => {
+    const checked = services.filter((service) => service.checkedOn !== null);
+    expect(checked.length).toBeGreaterThan(8);
+    expect(checked.filter((service) => !service.source)).toEqual([]);
+  });
+  it('refuses links that are not secure', () => {
+    const json = jest.requireActual('../../../rules.json');
+    const text = JSON.stringify(json).replace('https://www.passport.gov.ph', 'javascript:alert(1)');
+    expect(parseRules(text)).toBeNull();
+  });
+  it('lets values the user taught win over a service', () => {
+    const nbi = kindOf(bundledRules, 'nbi');
+    expect(termsOf(nbi, null).needs).toEqual(['valid-id']);
+    expect(termsOf({ ...nbi, needs: ['cedula'], isMine: true }, null).needs).toEqual(['cedula']);
+  });
+});
+
 describe('no facts in the code', () => {
   const root = join(__dirname, '..', '..');
   const filesIn = (folder: string): string[] =>

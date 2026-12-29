@@ -52,7 +52,11 @@ export default function PlacePicker() {
 
   const choose = (
     place: Place,
-    details?: { hours: (OpenHours | null)[] | null; phone: string | null },
+    details?: {
+      hours: (OpenHours | null)[] | null;
+      phone: string | null;
+      hoursFrom?: TripStop['hoursFrom'];
+    },
   ) => {
     if (stop) {
       const change: Partial<TripStop> = {
@@ -60,7 +64,7 @@ export default function PlacePicker() {
         isNearby: false,
         phone: details?.phone ?? null,
         checkedOn: null,
-        ...(details?.hours ? { hours: details.hours, hoursFrom: 'map' } : {}),
+        ...(details?.hours ? { hours: details.hours, hoursFrom: details.hoursFrom ?? 'map' } : {}),
       };
       const changed = {
         ...trip,
@@ -70,11 +74,11 @@ export default function PlacePicker() {
     } else {
       const start = { name: place.name, at: place.at };
       // Offices were left without a branch while the start was unknown.
-      const stops = trip.stops.map((s) =>
-        s.isNearby || s.place
-          ? s
-          : { ...s, place: createStop(s.kind, { ...tripDefaults(), start }).place },
-      );
+      const stops = trip.stops.map((s) => {
+        if (s.isNearby || s.place) return s;
+        const { place, hours } = createStop(s.kind, { ...tripDefaults(), start });
+        return { ...s, place, ...(s.hoursFrom === 'usual' ? { hours } : {}) };
+      });
       saveTrip({ ...trip, start, stops });
       if (!home) changeSettings({ home: start });
     }
@@ -161,7 +165,16 @@ export default function PlacePicker() {
 
       <Body size={15}>{text.place.list}</Body>
       {ready.map((place) => (
-        <Card key={place.name} onPress={() => choose(place)}>
+        <Card
+          key={place.name}
+          onPress={() =>
+            choose(place, {
+              phone: null,
+              hours: near.find((branch) => branch.name === place.name)?.hours ?? null,
+              hoursFrom: 'usual',
+            })
+          }
+        >
           <Sign size={16}>{place.name}</Sign>
         </Card>
       ))}

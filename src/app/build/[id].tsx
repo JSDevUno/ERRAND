@@ -6,7 +6,7 @@ import type { Errands } from '@/language/errands';
 import { useItemName, useText, useTrip, openFromHome } from '@/state/hooks';
 import { todayDate, tripDefaults, useApp } from '@/state/store';
 import type { Trip } from '@/trip/model';
-import { createTrip, needsPlace } from '@/trip/trip';
+import { createTrip, needsPlace, officeQuestions } from '@/trip/trip';
 import {
   Body,
   AmountField,
@@ -86,7 +86,8 @@ function Build() {
     else if (unplaced) router.push(`/place/${trip.id}?for=${unplaced.id}`);
     else if (isActive) {
       openFromHome(`/go/${trip.id}`);
-    } else router.push(`/ticket/${trip.id}`);
+    } else if (officeQuestions(trip, open.context).length > 0) router.push(`/ask/${trip.id}`);
+    else router.push(`/ticket/${trip.id}`);
   };
 
   return (

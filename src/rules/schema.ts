@@ -14,6 +14,7 @@ const clock = z
   });
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
 const label = z.string().trim().min(1).max(80);
+const longLabel = z.string().trim().min(1).max(260);
 const bothNames = z.object({ fil: label, en: label });
 /** Plain words. `*` stands for any one word. */
 const words = z.array(z.string().trim().min(2).max(40)).max(60);
@@ -81,6 +82,30 @@ const weeklyHours = z
     Array.from({ length: 7 }, (_, day) => (days.includes(day) ? { open, close } : null)),
   );
 
+/** Opened in the browser, so only secure addresses are allowed. */
+const link = z.url({ protocol: /^https$/ }).max(300);
+
+/** One thing people do at an office, with what its official site asks for. */
+const serviceSchema = z.object({
+  id,
+  name: bothNames,
+  words,
+  cost: money.nullable().default(null),
+  /** Items A* can plan around. The checklist is what the user reads. */
+  needs: z.array(id).max(10),
+  gives: z.array(id).max(10),
+  /** Where to book. Left out when no appointment is needed. */
+  booking: link.optional(),
+  checklist: z
+    .array(z.object({ text: z.object({ fil: longLabel, en: longLabel }), item: id.optional() }))
+    .min(1)
+    .max(12),
+  note: z.object({ fil: longLabel, en: longLabel }).optional(),
+  source: link.optional(),
+  /** Day someone last compared this with the official site. Null means never. */
+  checkedOn: date.nullable(),
+});
+
 const kindSchema = z.object({
   id,
   name: bothNames,
@@ -97,6 +122,7 @@ const kindSchema = z.object({
   isMeal: z.boolean().default(false),
   needs: z.array(id).max(10),
   gives: z.array(id).max(10),
+  services: z.array(serviceSchema).max(8).default([]),
   checkedOn: date.nullable(),
 });
 
@@ -126,6 +152,8 @@ export const rulesSchema = z
       lostWhenClosed: z.number().int().min(0).max(120),
       comeBackAfter: z.number().int().min(5).max(480),
       remindBefore: z.number().int().min(0).max(240),
+      /** Office details older than this are shown as old. */
+      recheckAfterDays: z.number().int().min(7).max(1000),
     }),
     travel: travelSchema,
     vehicle: z.object({
@@ -160,7 +188,9 @@ export const rulesSchema = z
       .array(window.and(z.object({ name: bothNames, words, isUsual: z.boolean().default(false) })))
       .max(6),
     kinds: z.array(kindSchema).min(1).max(150),
-    branches: z.array(z.object({ kind: id, name: label, lat, lng })).max(500),
+    branches: z
+      .array(z.object({ kind: id, name: label, lat, lng, hours: weeklyHours.optional() }))
+      .max(500),
     areas: z.array(z.object({ name: label, lat, lng })).max(200),
   })
   .superRefine((rules, context) => {
@@ -172,7 +202,12 @@ export const rulesSchema = z
     if (items.size !== rules.items.length) fail('Two items share an id');
     if (!kinds.has(OTHER)) fail(`The kind "${OTHER}" is required`);
     for (const kind of rules.kinds) {
-      for (const item of [...kind.needs, ...kind.gives]) {
+      const listed = kind.services.flatMap((service) => [
+        ...service.needs,
+        ...service.gives,
+        ...service.checklist.flatMap((line) => line.item ?? []),
+      ]);
+      for (const item of [...kind.needs, ...kind.gives, ...listed]) {
         if (!items.has(item)) fail(`${kind.id} uses an unknown item: ${item}`);
       }
     }
@@ -188,9 +223,15 @@ export const rulesSchema = z
 
 /** The kind used for any place the rules do not describe. */
 export const OTHER = 'other';
+/** Chosen at an office when none of its services fit. */
+export const OTHER_SERVICE = 'other';
 
 export type BaseRules = z.output<typeof rulesSchema>;
-export type Kind = BaseRules['kinds'][number];
+export type Service = z.output<typeof serviceSchema>;
+export type Kind = BaseRules['kinds'][number] & {
+  /** True when the user taught their own values, which then win over a service. */
+  isMine?: boolean;
+};
 export type RuleItem = BaseRules['items'][number];
 export type Travel = BaseRules['travel'];
 export type RideType = 'commute' | 'motor' | 'car';
@@ -200,5 +241,6 @@ export type Pace = Record<'estimate' | 'road', Record<RideType, number>>;
 
 /** The rules in use: the file, plus what this user changed and what trips taught. */
 export interface Rules extends BaseRules {
+  kinds: Kind[];
   pace: Pace;
 }

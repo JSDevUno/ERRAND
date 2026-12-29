@@ -70,6 +70,7 @@ export function acceptErrands(
       title: title.charAt(0).toUpperCase() + title.slice(1),
       at: null,
       must: true,
+      service: null,
     });
   }
   return added.length > 0 ? { ...known, errands: [...known.errands, ...added] } : known;

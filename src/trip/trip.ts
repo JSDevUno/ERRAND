@@ -18,9 +18,14 @@ import {
   type Stop,
   weekday,
 } from '@/engine';
-import { addPrerequisites, type CompleteErrand, type Errands } from '@/language/errands';
-import { kindOf } from '@/rules/rules';
-import type { RideType, Rules } from '@/rules/schema';
+import {
+  addPrerequisites,
+  type CompleteErrand,
+  type Errands,
+  serviceGiving,
+} from '@/language/errands';
+import { kindOf, serviceOf, termsOf } from '@/rules/rules';
+import { OTHER_SERVICE, type RideType, type Rules } from '@/rules/schema';
 import type { Place, Progress, Trip, TripStop } from './model';
 import { type Branch, branchesNear } from './places';
 
@@ -58,6 +63,8 @@ export function createStop(
   change: Partial<TripStop> = {},
 ): TripStop {
   const kind = kindOf(rules, kindId);
+  const service = serviceOf(kind, change.service ?? null)?.id ?? null;
+  const terms = termsOf(kind, service);
   const nearest = start ? branchesNear(kind.id, start.at, rules, used)[0] : undefined;
   return {
     id: newId(),
@@ -65,21 +72,23 @@ export function createStop(
     name: kind.name[language],
     place: nearest ? { name: nearest.name, at: nearest.at } : null,
     isNearby: kind.isNearby,
-    hours: kind.hours.map((day) => day && { ...day }),
+    hours: (nearest?.hours ?? kind.hours).map((day) => day && { ...day }),
     hoursFrom: 'usual',
     phone: null,
     closedOnHolidays: kind.isOffice,
     duration: kind.minutes,
-    cost: kind.cost ?? 0,
-    isPriced: kind.cost !== null || kind.isFree,
+    cost: terms.cost ?? 0,
+    isPriced: terms.cost !== null || kind.isFree,
     must: true,
     appointment: null,
     notBefore: null,
-    needs: [...kind.needs],
-    gives: [...kind.gives],
+    isUnbooked: false,
+    needs: [...terms.needs],
+    gives: [...terms.gives],
     checkedOn: null,
     isAdded: false,
     ...change,
+    service,
   };
 }
 
@@ -122,6 +131,7 @@ function toStop(
     must: errand.must,
     appointment: errand.at,
     isAdded: errand.neededBy !== null,
+    service: errand.service,
     ...(errand.title ? { name: named ?? errand.title } : {}),
   });
   if (meal) stop.hours = stop.hours.map(() => ({ open: meal.from, close: meal.until }));
@@ -236,8 +246,82 @@ export function keptItems(trip: Trip, rules: Rules): string[] {
 }
 
 /** Stops added only to get an item are left out once the user has that item. */
-const isPointless = (stop: TripStop, held: readonly string[]): boolean =>
+export const isPointless = (stop: TripStop, held: readonly string[]): boolean =>
   stop.isAdded && stop.gives.length > 0 && stop.gives.every((item) => held.includes(item));
+
+/** The bookable service of a stop, when it has one. */
+const bookingOf = (stop: TripStop, rules: Rules): string | undefined =>
+  serviceOf(kindOf(rules, stop.kind), stop.service)?.booking;
+
+/** Office stops where the purpose or the appointment is still unknown. */
+export function officeQuestions(trip: Trip, { rules, held }: Pick<Context, 'rules' | 'held'>) {
+  return trip.stops.filter((stop) => {
+    if (isPointless(stop, held)) return false;
+    const isUnclear = stop.service === null && kindOf(rules, stop.kind).services.length > 1;
+    const isUnknown =
+      bookingOf(stop, rules) !== undefined && stop.appointment === null && !stop.isUnbooked;
+    return isUnclear || isUnknown;
+  });
+}
+
+/** Stops whose office may turn the user away without an appointment. */
+export const unbookedStops = (trip: Trip, { rules, held }: Pick<Context, 'rules' | 'held'>) =>
+  trip.stops.filter(
+    (stop) => stop.isUnbooked && !isPointless(stop, held) && bookingOf(stop, rules) !== undefined,
+  );
+
+/** Leaves out added stops that nothing needs any more, then checks again. */
+function withoutUnwanted(stops: TripStop[], doneIds: readonly string[]): TripStop[] {
+  const kept = stops.filter(
+    (stop) =>
+      !stop.isAdded ||
+      doneIds.includes(stop.id) ||
+      stops.some((other) => other.needs.some((item) => stop.gives.includes(item))),
+  );
+  return kept.length === stops.length ? kept : withoutUnwanted(kept, doneIds);
+}
+
+/**
+ * Sets what the user does at an office. Stops added only for the old purpose go
+ * away, and stops for newly needed things are added.
+ */
+export function chooseService(
+  trip: Trip,
+  stopId: string,
+  serviceId: string,
+  defaults: Pick<Defaults, 'rules' | 'language' | 'start' | 'used' | 'newId' | 'held'>,
+): Trip {
+  const { rules, held } = defaults;
+  let stops = trip.stops.map((stop) => {
+    if (stop.id !== stopId) return stop;
+    const kind = kindOf(rules, stop.kind);
+    const terms = termsOf(kind, serviceId);
+    const service = serviceId === OTHER_SERVICE ? OTHER_SERVICE : serviceOf(kind, serviceId)?.id;
+    return {
+      ...stop,
+      service: service ?? null,
+      isUnbooked: false,
+      needs: [...terms.needs],
+      gives: [...terms.gives],
+      cost: terms.cost ?? 0,
+      isPriced: terms.cost !== null || kind.isFree,
+    };
+  });
+
+  const doneIds = trip.progress?.done.map((item) => item.stopId) ?? [];
+  stops = withoutUnwanted(stops, doneIds);
+
+  for (let index = 0; index < stops.length; index += 1) {
+    const stop = stops[index] as TripStop;
+    for (const item of stop.needs) {
+      const source = rules.items.find((other) => other.id === item)?.from;
+      if (!source || held.includes(item) || stops.some((s) => s.gives.includes(item))) continue;
+      const service = serviceGiving(kindOf(rules, source), item);
+      stops.push(createStop(source, defaults, { must: stop.must, isAdded: true, service }));
+    }
+  }
+  return { ...trip, stops };
+}
 
 /** Minute of the trip's day. A trip left running overnight stays at its last minute. */
 export function tripMinute(trip: Trip, { today, now }: Pick<Context, 'today' | 'now'>): Minute {
@@ -540,6 +624,8 @@ export function moveToNewTrip(
         id: newId(),
         notBefore: null,
         appointment: null,
+        // The old appointment is for the day that is being left.
+        isUnbooked: stop.isUnbooked || stop.appointment !== null,
       })),
       progress: null,
       reminderId: null,

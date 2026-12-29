@@ -15,7 +15,7 @@ describe('acceptErrands', () => {
     ]);
     expect(result.errands).toEqual([
       ...known.errands,
-      { kind: 'other', title: 'Ihatid ang aso sa vet', at: null, must: true },
+      { kind: 'other', title: 'Ihatid ang aso sa vet', at: null, must: true, service: null },
     ]);
   });
 

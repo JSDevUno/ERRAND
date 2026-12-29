@@ -43,6 +43,7 @@ export default function Import() {
         kind: kindOf(defaults.rules, stop.kind).id,
         notBefore: null,
         checkedOn: null,
+        isUnbooked: false,
         place: stop.place ?? createStop(stop.kind, { ...defaults, start }).place,
       })),
       progress: null,

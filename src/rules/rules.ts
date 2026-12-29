@@ -9,6 +9,7 @@ import {
   type RideType,
   type RuleItem,
   type Rules,
+  type Service,
   rulesSchema,
   type Travel,
   travelSchema,
@@ -81,7 +82,7 @@ export function combineRules(base: BaseRules, mine: MyValues): Rules {
   const known = base.kinds.map((kind): Kind => {
     const my = mine.kinds.find((other) => other.id === kind.id);
     const minutes = mine.learnedMinutes[kind.id] ?? kind.minutes;
-    return my ? { ...kind, ...withoutName(my) } : { ...kind, minutes };
+    return my ? { ...kind, ...withoutName(my), isMine: true } : { ...kind, minutes };
   });
   const added = mine.kinds.flatMap((my): Kind[] =>
     my.name === null || base.kinds.some((kind) => kind.id === my.id)
@@ -93,6 +94,7 @@ export function combineRules(base: BaseRules, mine: MyValues): Rules {
             words: [my.name.toLowerCase()],
             isFree: false,
             isMeal: false,
+            services: [],
             checkedOn: null,
           },
         ],
@@ -117,6 +119,20 @@ export function kindOf(rules: BaseRules, kindId: string): Kind {
     rules.kinds.find((kind) => kind.id === kindId) ?? rules.kinds.find((kind) => kind.id === OTHER);
   if (!found) throw new Error('The rules have no kind for a plain stop');
   return found;
+}
+
+/** The chosen service. An office with only one needs no choosing. */
+export function serviceOf(kind: Kind, serviceId: string | null): Service | undefined {
+  if (serviceId === null && kind.services.length === 1) return kind.services[0];
+  return kind.services.find((service) => service.id === serviceId);
+}
+
+/** What a stop needs, gives, and costs. Values the user taught win. */
+export function termsOf(
+  kind: Kind,
+  serviceId: string | null,
+): Pick<Kind, 'needs' | 'gives' | 'cost'> {
+  return (kind.isMine ? undefined : serviceOf(kind, serviceId)) ?? kind;
 }
 
 export const itemOf = (rules: BaseRules, itemId: string): RuleItem | undefined =>

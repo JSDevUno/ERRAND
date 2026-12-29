@@ -6,6 +6,7 @@ import { itemOf, kindOf } from '@/rules/rules';
 import { atThisMoment, goBack, type OpenTrip, useItemName, useText, useTrip } from '@/state/hooks';
 import { newId, tripDefaults, useApp } from '@/state/store';
 import type { Trip } from '@/trip/model';
+import { serviceGiving } from '@/language/errands';
 import { createStop, moveToNewTrip, needsPlace, settle, toProblem } from '@/trip/trip';
 import { Body, Button, Card, Missing, NoPlan, Notice, Row, Screen, Sign } from '@/ui/components';
 import { peso } from '@/ui/format';
@@ -164,7 +165,10 @@ function IssueCard({
                 const extra = createStop(
                   provider,
                   { ...tripDefaults(), start: trip.start },
-                  { isAdded: true },
+                  {
+                    isAdded: true,
+                    service: serviceGiving(kindOf(context.rules, provider), issue.item),
+                  },
                 );
                 saveTrip({ ...trip, stops: [...trip.stops, extra] });
                 if (needsPlace(extra)) router.push(`/place/${trip.id}?for=${extra.id}`);

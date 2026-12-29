@@ -111,6 +111,7 @@ interface Vocabulary {
   kinds: { id: string; pattern: RegExp }[];
   meals: { name: string; pattern: RegExp }[];
   items: { id: string; pattern: string }[];
+  services: { kind: string; id: string; pattern: RegExp }[];
 }
 
 const vocabularies = new WeakMap<BaseRules, Vocabulary>();
@@ -135,6 +136,13 @@ function vocabularyOf(rules: BaseRules): Vocabulary {
     items: rules.items
       .filter((item) => item.words.length > 0)
       .map((item) => ({ id: item.id, pattern: anyOf(item.words) })),
+    services: rules.kinds.flatMap((kind) =>
+      kind.services.map(({ id, words }) => ({
+        kind: kind.id,
+        id,
+        pattern: new RegExp(word(anyOf(words))),
+      })),
+    ),
   };
   vocabularies.set(rules, made);
   return made;
@@ -265,9 +273,16 @@ export function readErrands(input: string, rules: BaseRules): Errands {
       if (match && name) found.push({ kind: OTHER, title: titleCase(name), from: match.index });
     }
 
-    const added = found.map(({ kind, title, from }) => ({
+    const added = found.map(({ kind, title, from }): { from: number; errand: Errand } => ({
       from,
-      errand: { kind, title, at: null, must: !isOptional } as Errand,
+      errand: {
+        kind,
+        title,
+        at: null,
+        must: !isOptional,
+        service:
+          vocabulary.services.find((s) => s.kind === kind && s.pattern.test(clause))?.id ?? null,
+      },
     }));
     for (const time of times) {
       const nearest = [...added].sort(
@@ -306,6 +321,7 @@ function mergeRepeats(errands: readonly Errand[]): Errand[] {
       same.at ??= errand.at;
       same.title ??= errand.title;
       same.must ||= errand.must;
+      same.service ??= errand.service;
     } else {
       merged.push({ ...errand });
     }

@@ -181,6 +181,8 @@ test('plans with what the user says a stop needs', async ({ page }) => {
   await press(page, 'Meron ako nito');
   await press(page, 'Idagdag ang City Hall');
   await press(page, 'Kahit saan malapit');
+  // The City Hall asks for an ID too.
+  await press(page, 'Meron ako nito');
   await see(page, 'Kasya na ang lakad mo.');
   await page.screenshot({ path: 'test-results/missing.png' });
 
@@ -239,4 +241,27 @@ test('uses a fare the user corrected', async ({ page }) => {
   for (const name of ['Valid ID', 'Cash']) await page.getByRole('checkbox', { name }).click();
   await plan(page, 'PSA');
   await see(page, /Pamasahe, tantiya ₱1,0\d\d/);
+});
+
+test('asks why the user goes to an office, and shows the right papers', async ({ page }) => {
+  await plan(page, 'Passport', {}, true);
+  await see(page, 'Sa mga opisina');
+  await see(page, 'Idinagdag para makuha ang Birth certificate.');
+  await page.screenshot({ path: 'test-results/office.png', fullPage: true });
+
+  // A renewal needs the old passport, not the PSA.
+  await press(page, 'Renewal ng passport');
+  await expect(page.getByText('Idinagdag para makuha ang Birth certificate.')).toHaveCount(0);
+  await see(page, /Kasalukuyang ePassport/);
+  await see(page, /Nasuri sa opisyal na site/);
+  await press(page, 'Wala pa');
+  await see(page, /Mag-book muna bago pumunta/);
+  await press(page, 'Ayusin ang ruta');
+  await press(page, 'Ayusin');
+  await press(page, 'Meron ako nito');
+  await press(page, 'Balik sa ticket');
+  await see(page, /Wala ka pang appointment sa DFA/);
+  await press(page, 'Lakad na');
+  await see(page, /Kasalukuyang ePassport/);
+  await page.screenshot({ path: 'test-results/office-before.png', fullPage: true });
 });
