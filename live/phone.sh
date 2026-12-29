@@ -2,11 +2,11 @@
 APP=io.github.jsdevuno.lakad
 say() { echo "PHONE $*"; }
 flow() { # name, then steps on stdin
-  adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1
-  if adb shell cat /sdcard/d.xml | grep -q "isn&apos;t responding\|isn't responding"; then
+  adb shell uiautomator dump /sdcard/d.xml </dev/null >/dev/null 2>&1
+  if adb shell cat /sdcard/d.xml </dev/null | grep -q "isn&apos;t responding\|isn't responding"; then
     say "closing a system popup"
-    P=$(adb shell cat /sdcard/d.xml | grep -oE 'text="Wait"[^>]*bounds="[^"]+"' | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ')
-    set -- "$1" $P; adb shell input tap $((($2+$4)/2)) $((($3+$5)/2)); sleep 5
+    P=$(adb shell cat /sdcard/d.xml </dev/null | grep -oE 'text="Wait"[^>]*bounds="[^"]+"' | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ')
+    set -- "$1" $P; adb shell input tap $((($2+$4)/2)) $((($3+$5)/2)) </dev/null; sleep 5
   fi
   { echo "appId: $APP"; echo '---'; cat; } > "/tmp/$1.yaml"
   if maestro test "/tmp/$1.yaml" > "/tmp/$1.log" 2>&1; then say "$1 PASSED"; else say "$1 FAILED"; grep -E 'FAILED|not found|false|rror' "/tmp/$1.log" | head -5; texts; fi
