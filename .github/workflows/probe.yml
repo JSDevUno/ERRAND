@@ -1,26 +1,52 @@
 name: Probe
 on: { push: { branches: [emulator-check] } }
 permissions: { contents: read, actions: read }
+concurrency: { group: probe, cancel-in-progress: true }
 jobs:
-  probe:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx --yes tsx live/services.ts
+  ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          curl -fsSL -o model.gguf https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf
+          echo "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897  model.gguf" | sha256sum -c
+          docker run -d --name llama -p 8080:8080 -v "$PWD:/m" ghcr.io/ggml-org/llama.cpp:server -m /m/model.gguf -c 4096 --host 0.0.0.0 --jinja
+          for i in $(seq 60); do curl -fs http://127.0.0.1:8080/health && break; sleep 2; done
+          npx --yes tsx live/ai.ts || docker logs llama | tail -50
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
-        with: { name: lakad-apk, path: apk, run-id: 52501121152, github-token: '${{ github.token }}' }
+        with: { name: lakad-apk, path: apk, run-id: 52520371500, github-token: '${{ github.token }}' }
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          sudo apt-get install -y -q imagemagick >/dev/null
           curl -fsSL https://get.maestro.mobile.dev | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
-          target: default
+          target: google_apis
           profile: pixel_6
           cores: 4
-          ram-size: 4096M
-          script: sh e2e/android/run.sh "$(find apk -name '*.apk' | head -1)"
+          ram-size: 5120M
+          disk-size: 9000M
+          script: sh live/phone.sh "$(find apk -name '*.apk' | head -1)"

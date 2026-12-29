@@ -10,7 +10,7 @@ import { explainPlan } from '@/trip/explain';
 import { Body, Button, Missing, NoPlan, Row, Screen, Sign } from '@/ui/components';
 import { color } from '@/ui/theme';
 
-const NAME_WIDTH = 74;
+const NAME_WIDTH = 86;
 const ROW = 58;
 const HOLE = 40;
 
@@ -76,7 +76,7 @@ function Holes({ open, plan }: { open: OpenTrip; plan: Plan }) {
   const count = plan.visits.length;
   const rows = [...plan.visits].reverse().map((visit) => visit.stopId);
   const column = count > 0 ? (width - NAME_WIDTH) / count : 0;
-  const hole = Math.min(HOLE, column - 4);
+  const hole = Math.max(0, Math.min(HOLE, column - 4));
   const line = plan.visits
     .map((visit, position) => {
       const x = NAME_WIDTH + column * (position + 0.5);
@@ -120,8 +120,13 @@ function Holes({ open, plan }: { open: OpenTrip; plan: Plan }) {
                       isWinner && { borderColor: color.red },
                     ]}
                   >
-                    {isTried ? (
-                      <Body size={12} tint={color.white} numberOfLines={1}>
+                    {isTried && hole > 22 ? (
+                      <Body
+                        size={Math.min(12, hole * 0.34)}
+                        tint={color.white}
+                        numberOfLines={1}
+                        maxFontSizeMultiplier={1}
+                      >
                         {formatMinute(best)}
                       </Body>
                     ) : null}

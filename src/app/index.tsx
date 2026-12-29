@@ -1,6 +1,6 @@
 import { type Href, router } from 'expo-router';
 import { type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
@@ -11,7 +11,7 @@ import type { Trip } from '@/trip/model';
 import { needsPlace } from '@/trip/trip';
 import { Body, Notice, Sign } from '@/ui/components';
 import { longDay, rideName } from '@/ui/format';
-import { color } from '@/ui/theme';
+import { color, screen } from '@/ui/theme';
 
 const RANK = { active: 0, planned: 1, done: 2 } as const;
 const LOOKS = [
@@ -47,6 +47,9 @@ function noteOf(trip: Trip, text: Text): string {
 export default function Home() {
   const text = useText();
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const isShort = height < screen.short;
+  const side = Math.max(14, (width - screen.column) / 2);
   const trips = useApp((state) => state.trips);
   const ride = useApp((state) => state.settings.ride);
   const hasSaveProblem = useApp((state) => state.hasSaveProblem);
@@ -54,15 +57,21 @@ export default function Home() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <View style={styles.roof}>
+      <View style={[styles.roof, { paddingHorizontal: side }, isShort && styles.lowRoof]}>
         <View style={styles.lamp} />
-        <Sign accessibilityRole="header" size={50} tint={color.yellow} style={styles.name}>
+        <Sign
+          accessibilityRole="header"
+          size={isShort ? 34 : 48}
+          tint={color.yellow}
+          numberOfLines={1}
+          style={styles.name}
+        >
           E-Lakad
         </Sign>
         <View style={styles.lamp} />
       </View>
 
-      <View style={styles.windshield}>
+      <View style={[styles.windshield, { marginHorizontal: side }]}>
         <View style={styles.glare} />
         <View style={styles.ask}>
           <Body tint={color.white}>{text.home.ask}</Body>
@@ -141,7 +150,7 @@ export default function Home() {
         </ScrollView>
       </View>
 
-      <View style={styles.grille}>
+      <View style={[styles.grille, { paddingHorizontal: side }, isShort && styles.lowGrille]}>
         <Headlight label={text.home.build} onPress={() => router.push('/build/new')}>
           <Path d="M12 5v14M5 12h14" />
         </Headlight>
@@ -149,7 +158,7 @@ export default function Home() {
           accessibilityRole="button"
           accessibilityLabel={text.home.say}
           onPress={() => router.push('/speak')}
-          style={styles.bars}
+          style={[styles.bars, isShort && styles.lowBars]}
         >
           {Array.from({ length: 11 }, (_, index) => (
             <View key={index} style={styles.bar} />
@@ -166,7 +175,12 @@ export default function Home() {
               <Rect x={9} y={3} width={6} height={11} rx={3} />
               <Path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
             </Svg>
-            <Sign size={18} tint={color.white}>
+            <Sign
+              size={width < 360 ? 15 : 18}
+              tint={color.white}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1}
+            >
               {text.home.say}
             </Sign>
           </View>
@@ -177,7 +191,12 @@ export default function Home() {
         </Headlight>
       </View>
 
-      <View style={[styles.bumper, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+      <View
+        style={[
+          styles.bumper,
+          { paddingHorizontal: side, paddingBottom: Math.max(insets.bottom, 10) },
+        ]}
+      >
         <Body size={15} align="center" style={styles.side}>
           {text.home.build}
         </Body>
@@ -235,15 +254,15 @@ function Headlight({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.yellow },
   roof: {
-    height: 104,
+    minHeight: 104,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
     backgroundColor: color.red,
     borderBottomWidth: 6,
     borderColor: color.ink,
   },
+  lowRoof: { minHeight: 60 },
   name: {
     textShadowColor: color.ink,
     textShadowOffset: { width: 4, height: 4 },
@@ -259,7 +278,6 @@ const styles = StyleSheet.create({
   },
   windshield: {
     flex: 1,
-    marginHorizontal: 14,
     overflow: 'hidden',
     backgroundColor: color.indigo,
     borderWidth: 6,
@@ -273,7 +291,7 @@ const styles = StyleSheet.create({
     left: '58%',
     top: -60,
     width: 90,
-    height: 700,
+    height: 1600,
     backgroundColor: color.indigoLight,
     transform: [{ rotate: '24deg' }],
   },
@@ -298,12 +316,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 14,
     paddingVertical: 16,
   },
   light: {
-    width: 80,
-    height: 80,
+    flexShrink: 1,
+    flexBasis: 80,
+    maxWidth: 80,
+    aspectRatio: 1,
     borderRadius: 40,
     borderWidth: 6,
     borderColor: color.ink,
@@ -318,7 +337,8 @@ const styles = StyleSheet.create({
     backgroundColor: color.white,
   },
   bars: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 124,
     height: 128,
     flexDirection: 'row',
     alignItems: 'center',
@@ -332,12 +352,14 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 40,
     borderBottomRightRadius: 40,
   },
+  lowGrille: { paddingVertical: 8 },
+  lowBars: { height: 92 },
   bar: { width: 4, height: '100%', backgroundColor: color.ink },
   badge: {
     position: 'absolute',
     alignSelf: 'center',
-    left: 14,
-    right: 14,
+    left: 0,
+    right: 0,
     alignItems: 'center',
     gap: 4,
     paddingTop: 10,
@@ -351,7 +373,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: 8,
-    paddingHorizontal: 18,
     backgroundColor: color.chrome,
     borderTopWidth: 6,
     borderColor: color.ink,

@@ -121,8 +121,19 @@ export function boundsOf(points: readonly MapPoint[]): [number, number, number, 
   ];
 }
 
-export const lineOf = (points: readonly MapPoint[]): GeoJSON.Feature<GeoJSON.LineString> => ({
-  type: 'Feature',
-  properties: {},
-  geometry: { type: 'LineString', coordinates: points.map(({ at }) => [at.lng, at.lat]) },
+/** Empty when every stop is "anywhere nearby": a line needs two places. */
+export const lineOf = (
+  points: readonly MapPoint[],
+): GeoJSON.FeatureCollection<GeoJSON.LineString> => ({
+  type: 'FeatureCollection',
+  features:
+    points.length < 2
+      ? []
+      : [
+          {
+            type: 'Feature',
+            properties: {},
+            geometry: { type: 'LineString', coordinates: points.map(({ at }) => [at.lng, at.lat]) },
+          },
+        ],
 });

@@ -1,0 +1,129 @@
+#!/bin/sh
+APP=io.github.jsdevuno.lakad
+say() { echo "PHONE $*"; }
+flow() { # name, then steps on stdin
+  { echo "appId: $APP"; echo '---'; cat; } > "/tmp/$1.yaml"
+  if maestro test "/tmp/$1.yaml" > "/tmp/$1.log" 2>&1; then say "$1 PASSED"; else say "$1 FAILED"; grep -E 'FAILED|not found|false|rror' "/tmp/$1.log" | head -5; texts; fi
+  shot "$1"
+}
+texts() { adb shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1; adb shell cat /sdcard/s.xml | grep -oE 'text="[^"]+"' | cut -c1-120 | head -40; }
+shot() { adb exec-out screencap -p > "/tmp/$1.png" && convert "/tmp/$1.png" -resize 400x -quality 55 "/tmp/$1.jpg" && echo "IMG:$1:$(base64 -w0 "/tmp/$1.jpg")"; }
+adb root; sleep 3; adb wait-for-device
+adb shell settings put global hide_error_dialogs 1
+adb install "$1"
+adb shell setprop persist.sys.timezone Asia/Manila
+adb emu geo fix 121.0437 14.6760
+say "time $(adb shell date)"
+say "speech services: $(adb shell cmd package query-services -a android.speech.RecognitionService | grep -c 'ServiceInfo')"
+adb shell cmd package query-services --brief -a android.speech.RecognitionService
+
+echo '--- GPS'
+flow gps-refused <<'Y'
+- launchApp: { clearState: true }
+- extendedWaitUntil: { visible: 'Sabihin', timeout: 60000 }
+- tapOn: 'Sabihin'
+- tapOn: 'Saan ka pupunta?'
+- inputText: 'Bukas, botika tapos grocery'
+- hideKeyboard
+- tapOn: 'Tama, tuloy'
+- tapOn: 'Pumili kung saan ka aalis'
+- tapOn: 'Nandito ako ngayon'
+- extendedWaitUntil: { visible: ".*(on.t allow|DON.T ALLOW).*", timeout: 15000 }
+- tapOn: ".*(on.t allow|DON.T ALLOW).*"
+- extendedWaitUntil: { visible: 'Hindi pinayagan ang lokasyon.*', timeout: 15000 }
+Y
+( for i in $(seq 40); do adb emu geo fix 121.0437 14.6760 >/dev/null; sleep 1; done ) &
+flow gps-allowed <<'Y'
+- tapOn: 'Nandito ako ngayon'
+- extendedWaitUntil: { visible: '.*(While using|WHILE USING).*', timeout: 15000 }
+- tapOn: '.*(While using|WHILE USING).*'
+- extendedWaitUntil: { visible: '.*Kasalukuyang lugar.*', timeout: 45000 }
+Y
+wait
+say "location now: $(adb shell dumpsys location | grep -m1 -oE 'last location=[^ ]+ [^ ]+' )"
+adb shell cmd location set-location-enabled false
+flow gps-off <<'Y'
+- tapOn: '.*Kasalukuyang lugar.*'
+- tapOn: 'Nandito ako ngayon'
+- waitForAnimationToEnd: { timeout: 20000 }
+Y
+texts
+adb shell cmd location set-location-enabled true
+adb shell input keyevent BACK
+
+echo '--- LIVE SEARCH AND ROADS'
+flow search <<'Y'
+- launchApp
+- extendedWaitUntil: { visible: 'Buksan ang Botika', timeout: 60000 }
+- tapOn: 'Buksan ang Botika'
+- tapOn: { text: 'Baguhin', optional: true }
+- scrollUntilVisible: { element: 'Grocery' }
+- tapOn: 'Grocery'
+- scrollUntilVisible: { element: '.*(alapit|Lugar|lugar).*' }
+- takeScreenshot: stop
+Y
+texts
+
+echo '--- REMINDER'
+flow reminder <<'Y'
+- launchApp
+- extendedWaitUntil: { visible: 'Buksan ang Botika', timeout: 60000 }
+- tapOn: 'Buksan ang Botika'
+- tapOn: { text: 'Ayusin ang ruta', optional: true }
+- assertVisible: 'Ito ang ruta mo'
+- scrollUntilVisible: { element: 'Paalalahanan ako' }
+- tapOn: 'Paalalahanan ako'
+- tapOn: { text: '(Allow|ALLOW)', optional: true }
+- extendedWaitUntil: { visible: 'May paalala na', timeout: 15000 }
+Y
+adb shell dumpsys alarm | grep -B2 -A6 "$APP" | grep -E 'RTC|when=|origWhen|window=' | head -8
+adb shell dumpsys alarm | grep -A4 "tag=.*$APP" | head
+WHEN=$(adb shell dumpsys alarm | grep -A8 "$APP" | grep -oE 'origWhen=[0-9-]+ [0-9:.]+' | head -1 | cut -d= -f2)
+say "alarm at $WHEN"
+if [ -n "$WHEN" ]; then
+  E=$(( $(TZ=Asia/Manila date -d "$WHEN" +%s) - 20 ))
+  adb shell am force-stop com.nothing; adb shell input keyevent HOME
+  adb shell settings put global auto_time 0
+  adb shell date "@$E"; say "clock set to $(adb shell date)"
+  for i in $(seq 1 30); do sleep 15; N=$(adb shell dumpsys notification --noredact | grep -A25 "pkg=$APP" | grep -oE 'android.(title|text)=.*'); [ -n "$N" ] && break; done
+  say "after $((i*15))s: ${N:-NO NOTIFICATION}"
+  adb shell cmd statusbar expand-notifications; sleep 2; shot notification; adb shell cmd statusbar collapse
+fi
+
+echo '--- MIC'
+flow mic <<'Y'
+- launchApp
+- extendedWaitUntil: { visible: 'Sabihin', timeout: 60000 }
+- tapOn: 'Sabihin'
+- tapOn: 'Magsalita'
+- tapOn: { text: '.*(While using|WHILE USING).*', optional: true }
+- waitForAnimationToEnd: { timeout: 8000 }
+Y
+sleep 8; texts
+
+echo '--- AI'
+adb shell settings put global auto_time 1
+flow ai-download <<'Y'
+- launchApp
+- extendedWaitUntil: { visible: 'Ayos ng app', timeout: 60000 }
+- tapOn: 'Ayos ng app'
+- scrollUntilVisible: { element: 'I-download.*' }
+- tapOn: 'I-download.*'
+- extendedWaitUntil: { visible: '.*Dina-download.*', timeout: 30000 }
+- extendedWaitUntil: { visible: 'Handa na', timeout: 600000 }
+Y
+flow ai-read <<'Y'
+- back
+- tapOn: 'Sabihin'
+- tapOn: 'Saan ka pupunta?'
+- inputText: 'Papa-check up si mama sa doctor ng 9 AM, bili ng gamot pagkatapos'
+- hideKeyboard
+- tapOn: 'Ipabasa sa AI'
+- extendedWaitUntil: { visible: 'Binabasa ng AI', timeout: 5000 }
+- extendedWaitUntil: { notVisible: 'Binabasa ng AI', timeout: 400000 }
+Y
+grep -E 'Binabasa' /tmp/ai-read.log; texts
+adb shell dumpsys meminfo $APP | grep -E 'TOTAL PSS|TOTAL RSS'
+echo '--- LOG'
+adb logcat -d -v time ReactNativeJS:V AndroidRuntime:E DEBUG:F '*:S' | tail -40 | cut -c1-240
+exit 0

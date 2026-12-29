@@ -9,6 +9,7 @@ import {
   TextInput,
   type TextProps,
   type TextStyle,
+  useWindowDimensions,
   View,
   type ViewStyle,
 } from 'react-native';
@@ -18,12 +19,17 @@ import Svg, { Path } from 'react-native-svg';
 
 import { formatMinute } from '@/engine';
 import { goBack, useText } from '@/state/hooks';
-import { color, font, space } from './theme';
+import { color, font, screen, space } from './theme';
 
 type LabelProps = TextProps & { size?: number; tint?: string; align?: TextStyle['textAlign'] };
 
 /** Signboard lettering. */
 export function Sign({ size = 20, tint = color.ink, align, style, ...props }: LabelProps) {
+  const { width } = useWindowDimensions();
+  // Big lettering shrinks on narrow phones. Small lettering stays readable.
+  // Android stops the app on a size of 0, so there is a lower limit.
+  const shrink = Math.min(1, Math.max(0.75, width / screen.designWidth));
+  const fontSize = size < 28 ? size : size * shrink;
   return (
     <NativeText
       maxFontSizeMultiplier={1.2}
@@ -31,8 +37,8 @@ export function Sign({ size = 20, tint = color.ink, align, style, ...props }: La
       style={[
         {
           fontFamily: font.display,
-          fontSize: size,
-          lineHeight: size * 1.18,
+          fontSize,
+          lineHeight: fontSize * 1.18,
           color: tint,
           textAlign: align,
         },
@@ -74,10 +80,19 @@ interface ScreenProps {
 
 export function Screen({ title, tint, isDark = false, footer, right, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const text = useText();
+  const isShort = height < screen.short;
+  const buttons = footer ? (
+    <View
+      style={[styles.footer, styles.column, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}
+    >
+      {footer}
+    </View>
+  ) : null;
   return (
     <View style={[styles.screen, { backgroundColor: tint, paddingTop: insets.top }]}>
-      <View style={styles.header}>
+      <View style={[styles.header, styles.column]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={text.common.back}
@@ -102,21 +117,24 @@ export function Screen({ title, tint, isDark = false, footer, right, children }:
       </View>
       <ScrollView
         style={styles.fill}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, styles.column]}
         keyboardShouldPersistTaps="handled"
       >
         {children}
+        {/* In split screen, fixed buttons would leave no room to read. */}
+        {isShort ? buttons : null}
       </ScrollView>
-      {footer ? (
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
-          {footer}
-        </View>
-      ) : null}
+      {isShort ? null : buttons}
     </View>
   );
 }
 
 const DOUBLE_TAP_MS = 400;
+
+/** Room for the longest word at the largest text, so words never break in the middle. */
+const LETTER_WIDTH = 0.8 * 1.2;
+const roomFor = (label: string, size: number): number =>
+  Math.max(...label.split(/[\s-]+/).map((word) => word.length)) * size * LETTER_WIDTH + 24;
 
 interface ButtonProps {
   label: string;
@@ -155,17 +173,23 @@ export function Button({
       onPress={press}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: tint, flexGrow: grow, opacity: isDisabled ? 0.45 : pressed ? 0.8 : 1 },
+        {
+          backgroundColor: tint,
+          flexGrow: grow,
+          minWidth: roomFor(label, size) + (icon ? 30 : 0),
+          opacity: isDisabled ? 0.45 : pressed ? 0.8 : 1,
+        },
       ]}
     >
       {icon}
-      <Sign size={size} tint={labelTint} align="center" numberOfLines={2} style={styles.shrink}>
+      <Sign size={size} tint={labelTint} align="center" numberOfLines={3} style={styles.shrink}>
         {label}
       </Sign>
     </Pressable>
   );
 }
 
+/** Side by side, or under each other when there is no room. */
 export const Row = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (
   <View style={[styles.row, style]}>{children}</View>
 );
@@ -225,8 +249,8 @@ export function Check({ title, note, state, isOn, onPress }: CheckProps) {
       <View style={styles.fill}>
         <Sign size={18}>{title}</Sign>
         {note ? <Body size={15}>{note}</Body> : null}
+        {state ? <Body size={15}>{state}</Body> : null}
       </View>
-      {state ? <Body size={15}>{state}</Body> : null}
     </Pressable>
   );
 }
@@ -253,13 +277,13 @@ export function Stepper({ label, value, onLess, onMore }: StepperProps) {
     </Pressable>
   );
   return (
-    <View style={styles.fill}>
+    <View style={styles.field}>
       <Body size={16} style={styles.fieldLabel}>
         {label}
       </Body>
       <View style={styles.stepper}>
         {side('−', text.common.less, onLess)}
-        <Sign size={14} align="center" numberOfLines={2} style={styles.fill}>
+        <Sign size={14} align="center" numberOfLines={3} style={styles.fill}>
           {value}
         </Sign>
         {side('+', text.common.more, onMore)}
@@ -311,7 +335,7 @@ export function AmountField({
 }: AmountFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
-    <View style={styles.fill}>
+    <View style={styles.field}>
       <Body size={16} style={styles.fieldLabel}>
         {label}
       </Body>
@@ -402,7 +426,7 @@ export function Confirm({ question, yes, isOpen, onYes, onNo }: ConfirmProps) {
   return (
     <Modal visible={isOpen} transparent animationType="fade" onRequestClose={onNo}>
       <View style={styles.shade}>
-        <View style={[styles.card, styles.dialog]} accessibilityViewIsModal>
+        <View style={[styles.card, styles.column, styles.dialog]} accessibilityViewIsModal>
           <Body size={19} accessibilityRole="alert">
             {question}
           </Body>
@@ -488,6 +512,9 @@ export const styles = StyleSheet.create({
   screen: { flex: 1 },
   fill: { flex: 1 },
   shrink: { flexShrink: 1 },
+  /** Keeps lines readable on tablets. */
+  column: { width: '100%', maxWidth: screen.column, alignSelf: 'center' },
+  field: { flexGrow: 1, flexShrink: 1, flexBasis: 170 },
   pressed: { opacity: 0.8 },
   header: {
     flexDirection: 'row',
@@ -508,7 +535,7 @@ export const styles = StyleSheet.create({
   },
   content: { paddingHorizontal: space.edge, paddingBottom: 24, gap: space.gap, flexGrow: 1 },
   footer: { paddingHorizontal: space.edge, paddingTop: 10, gap: space.gap },
-  row: { flexDirection: 'row', gap: space.gap },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.gap },
   button: {
     flexBasis: 0,
     minHeight: 60,
@@ -535,14 +562,14 @@ export const styles = StyleSheet.create({
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 56,
+    minHeight: 56,
     borderWidth: 3,
     borderColor: color.ink,
     backgroundColor: color.white,
   },
   step: {
     width: 44,
-    height: '100%',
+    alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: color.ink,
@@ -559,6 +586,7 @@ export const styles = StyleSheet.create({
   dialog: { backgroundColor: color.white, gap: 16, paddingVertical: 18 },
   notice: { backgroundColor: color.white },
   input: {
+    minWidth: 130,
     minHeight: 54,
     paddingHorizontal: 12,
     borderWidth: 3,

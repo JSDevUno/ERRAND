@@ -156,7 +156,7 @@ export default function Stop() {
               setHours(stop.hours.map((d, i) => (i === index ? (d ? null : openDay) : d)))
             }
           >
-            <Body size={14} align="center">
+            <Body size={12} align="center" maxFontSizeMultiplier={1}>
               {text.daysShort[index]}
             </Body>
           </Card>
@@ -201,7 +201,7 @@ export default function Stop() {
       <Row>
         <Card
           tint={color.pink}
-          style={shared.fill}
+          style={shared.field}
           label={`${text.stop.needs}: ${listOf(stop.needs)}`}
           onPress={() => router.push(`/needs/${trip.id}?stop=${stop.id}&side=needs`)}
         >
@@ -210,7 +210,7 @@ export default function Stop() {
         </Card>
         <Card
           tint={color.yellow}
-          style={shared.fill}
+          style={shared.field}
           label={`${text.stop.gives}: ${listOf(stop.gives)}`}
           onPress={() => router.push(`/needs/${trip.id}?stop=${stop.id}&side=gives`)}
         >

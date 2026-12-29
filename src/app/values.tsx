@@ -144,6 +144,6 @@ const styles = StyleSheet.create({
   top: { marginTop: 8 },
   ride: { gap: 10 },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  field: { width: '47%', flexDirection: 'row' },
+  field: { flexGrow: 1, flexBasis: 110, flexDirection: 'row' },
   mine: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

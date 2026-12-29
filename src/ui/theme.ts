@@ -19,4 +19,13 @@ export const font = {
   black: 'Overpass_900Black',
 } as const;
 
+export const screen = {
+  /** The width the lettering was drawn for. */
+  designWidth: 390,
+  /** Widest a page gets, on tablets and foldables. */
+  column: 640,
+  /** Below this height, as in split screen, less stays fixed on screen. */
+  short: 540,
+} as const;
+
 export const space = { edge: 18, gap: 10 } as const;
