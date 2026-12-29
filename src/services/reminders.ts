@@ -27,7 +27,7 @@ export async function remind(title: string, body: string, at: Date): Promise<str
       date: at,
       channelId: CHANNEL,
       // Rings on time. Battery savers on some phones delay other reminders.
-      alarmClock: true,
+      delivery: 'alarmClock',
     },
   });
 }
