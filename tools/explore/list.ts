@@ -147,13 +147,14 @@ export function filtersFor(rules: ExploreRules, presets: Presets): string[] {
  * Pages that describe a brand or a group instead of one place. Shops of one
  * chain share a page, and the whole brand being famous says nothing about them.
  */
-export function sharedPages(features: readonly Feature[]): Set<string> {
+export function sharedPages(features: readonly Feature[], biggestKm: number): Set<string> {
   const first = new Map<string, Point>();
   const shared = new Set<string>();
   for (const { tags, box } of features) {
     if (tags['brand:wikidata']) shared.add(tags['brand:wikidata']);
     if (tags['operator:wikidata']) shared.add(tags['operator:wikidata']);
-    if (!tags.wikidata) continue;
+    // A sight can share its page with the wide protected area around it.
+    if (!tags.wikidata || sizeKm(box) > biggestKm) continue;
     const at = centreOf(box);
     const known = first.get(tags.wikidata);
     if (!known) first.set(tags.wikidata, at);
@@ -218,7 +219,7 @@ export function toPlaces(
   presets: Presets,
   volcanoes: readonly Point[] = [],
 ): Place[] {
-  const shared = sharedPages(features);
+  const shared = sharedPages(features, rules.biggestKm);
   const closedNames = wordPattern(rules.notForVisitors);
   const never = rules.never.map((preset) => tagsOf(preset, presets));
   const kinds = rules.interests.map(({ id, presets: usual, ifKnown }) => ({

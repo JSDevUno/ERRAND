@@ -271,7 +271,6 @@ const known = await getPages();
 const features = withPages(onMap, known, explore, presets);
 console.log(`${features.length} things on the map, ${known.length} pages`);
 const added = features.filter((feature, index) => feature !== onMap[index]);
-console.log('CHOC', JSON.stringify(known.filter((p) => /Chocolate/.test(p.name))), JSON.stringify(onMap.filter((f) => /Chocolate Hills/.test(f.tags.name ?? '')).map((f) => [f.tags, f.box])));
 console.log(`Linked by name: ${added.map(({ tags }) => tags.name).join(', ')}`);
 const parts = await getAreaParts();
 const pages = new Set(

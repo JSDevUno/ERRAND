@@ -104,6 +104,14 @@ describe('places', () => {
     ).toHaveLength(1);
   });
 
+  it('keeps the page of a sight inside a wide protected area', () => {
+    const features = [
+      feature({ tourism: 'attraction', wikidata: 'Q6' }),
+      feature({ leisure: 'nature_reserve', wikidata: 'Q6' }, at(14.1, 121, 0.3)),
+    ];
+    expect(placesOf(features, { Q6: 800 }).map((place) => place.readers)).toEqual([800]);
+  });
+
   it('links a famous place to its page by name', () => {
     const page = { id: 'Q4', name: 'Chocolate Hills', lat: 14.02, lng: 121 };
     const features = [
@@ -152,7 +160,7 @@ describe('places', () => {
       feature({ amenity: 'cafe', wikidata: 'Q8', 'brand:wikidata': 'Q8' }),
       feature({ amenity: 'cafe', wikidata: 'Q7' }),
     ];
-    expect([...sharedPages(features)].sort()).toEqual(['Q8', 'Q9']);
+    expect([...sharedPages(features, RULES.biggestKm)].sort()).toEqual(['Q8', 'Q9']);
     expect(placesOf(features, { Q9: 5e6, Q8: 5e6, Q7: 30 }).map((p) => p.readers)).toEqual([
       0, 0, 0, 30,
     ]);
