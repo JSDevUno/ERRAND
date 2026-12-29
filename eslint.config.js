@@ -20,4 +20,14 @@ module.exports = defineConfig([
       'no-console': ['error', { allow: ['error'] }],
     },
   },
+  {
+    files: ['src/**'],
+    ignores: ['**/__tests__/**'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        { property: 'matchAll', message: 'Hermes on Android loses named groups. Use allMatches.' },
+      ],
+    },
+  },
 ]);

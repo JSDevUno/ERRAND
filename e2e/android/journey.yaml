@@ -10,9 +10,10 @@ appId: io.github.jsdevuno.lakad
 - takeScreenshot: 1-home
 - tapOn: 'Sabihin'
 - tapOn: 'Saan ka pupunta?'
-- inputText: 'Bukas, botika tapos grocery'
+- inputText: 'Bukas, botika ng 10 AM tapos grocery'
 - hideKeyboard
 - assertVisible: '2 hinto ang nakuha'
+- assertVisible: '10:00 AM, eksakto'
 - takeScreenshot: 2-speak
 - tapOn: 'Tama, tuloy'
 - tapOn: 'Pumili kung saan ka aalis'

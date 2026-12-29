@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -29,6 +30,7 @@ export function MapHeader({ title, is3D, onChange }: Props) {
   );
   return (
     <View style={[styles.bar, { top: insets.top + 12 }]}>
+      <StatusBar style="dark" />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={text.common.back}

@@ -32,6 +32,7 @@ export function MapCanvas({ points, is3D, onFail }: MapCanvasProps) {
     <Map
       style={StyleSheet.absoluteFill}
       mapStyle={mapStyle}
+      compass={false}
       onDidFinishLoadingMap={() => {
         isLoaded.current = true;
       }}

@@ -64,6 +64,18 @@ export const normalise = (text: string): string =>
     .replace(/(?<!\w)mag([a-z]{2})\1/g, 'mag$1')
     .trim();
 
+/** Like `matchAll`, which loses named groups in Hermes, the engine on Android. */
+function allMatches(pattern: RegExp, text: string): RegExpExecArray[] {
+  const found: RegExpExecArray[] = [];
+  pattern.lastIndex = 0;
+  for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
+    found.push(match);
+    // An empty match would repeat forever.
+    if (!match[0]) pattern.lastIndex += 1;
+  }
+  return found;
+}
+
 function toMinute(groups: Record<string, string | undefined>): number | null {
   const spoken = groups.word ? NUMBER_WORDS[groups.word] : Number(groups.hour);
   const minutes = Number(groups.minute ?? 0);
@@ -130,7 +142,7 @@ function vocabularyOf(rules: BaseRules): Vocabulary {
 
 function findKinds(text: string, { kinds }: Vocabulary): Found[] {
   const found = kinds.flatMap(({ id, pattern }) =>
-    [...text.matchAll(pattern)].map((match) => ({
+    allMatches(pattern, text).map((match) => ({
       kind: id,
       from: match.index,
       to: match.index + match[0].length,
@@ -227,7 +239,7 @@ export function readErrands(input: string, rules: BaseRules): Errands {
     }
 
     const times: { at: number; from: number }[] = [];
-    for (const match of clause.matchAll(new RegExp(String.raw`(?<![\w₱,])${TIME}`, 'g'))) {
+    for (const match of allMatches(new RegExp(String.raw`(?<![\w₱,])${TIME}`, 'g'), clause)) {
       const isExplicit =
         match.groups?.word ||
         match.groups?.period ||
