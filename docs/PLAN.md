@@ -2,7 +2,7 @@
 
 | Phase | What gets built | Done when |
 |---|---|---|
-| 0. Design (done) | 20 screens, including commuter ticket and rides | Every screen is drawn |
+| 0. Design (done) | 22 screens, connected from planning to getting home | Every screen is drawn |
 | 1. A\* engine | Stop order, hours, budget, vehicle rules, commuting (walk, wait, fare, last trip home), Plan B, best day, plans that do not fit | Tests pass, including impossible plans |
 | 2. Phone test | Rough app with only the 3D map and the AI | We know whether both run well on a real phone |
 | 3. Working app | Real screens, saved data, planning by tapping | A full trip can be planned offline with estimated travel times |

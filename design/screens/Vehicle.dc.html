@@ -2,7 +2,7 @@
 <html lang="fil">
 <head>
 <meta charset="utf-8">
-<title>Sasakyan ko</title>
+<title>Sakay ko</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -28,20 +28,24 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D91E
 <span style="font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 52px">{{ plate }}</span><span style="margin-top: 4px; font-size: 16px; font-weight: 700">{{ sub }}</span>
 </div>
 <div style="min-height: 88px; display: flex; gap: 12px; margin: 14px 18px 0">
-<sc-if value="{{ isMotor }}" hint-placeholder-val="{{ true }}"><div style="flex: 1"><p style="margin: 0 0 6px; font-weight: 700">Makina, ayon sa OR/CR</p><div style="display: flex; height: 58px; box-sizing: border-box; border: 3px solid #17155C; background: #fff"><button onClick="{{ cdn }}" aria-label="Bawasan" style="flex: none; width: 44px; border: 0; background: #17155C; color: #fff; font-size: 28px; font-weight: 900">−</button><span style="flex: 1; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 18px">{{ ccs }}</span><button onClick="{{ cup }}" aria-label="Dagdagan" style="flex: none; width: 44px; border: 0; background: #17155C; color: #fff; font-size: 28px; font-weight: 900">+</button></div></div></sc-if>
-<sc-if value="{{ hasPlate }}" hint-placeholder-val="{{ true }}"><div style="flex: 1"><p style="margin: 0 0 6px; font-weight: 700">Dulo ng plaka</p><div style="display: flex; height: 58px; box-sizing: border-box; border: 3px solid #17155C; background: #fff"><button onClick="{{ edn }}" aria-label="Bawasan" style="flex: none; width: 44px; border: 0; background: #17155C; color: #fff; font-size: 28px; font-weight: 900">−</button><span style="flex: 1; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 18px">{{ end }}</span><button onClick="{{ eup }}" aria-label="Dagdagan" style="flex: none; width: 44px; border: 0; background: #17155C; color: #fff; font-size: 28px; font-weight: 900">+</button></div></div></sc-if>
-<sc-if value="{{ isCom }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 700">Isasama sa oras ang lakad papunta sa sakayan, paghihintay at pamasahe.</p></sc-if>
+<sc-if value="{{ isMotor }}" hint-placeholder-val="{{ false }}"><div style="flex: 1"><p style="margin: 0 0 6px; font-weight: 700">Makina, ayon sa OR/CR</p><div style="display: flex; height: 58px; box-sizing: border-box; border: 3px solid #17155C; background: #fff"><button onClick="{{ cdn }}" aria-label="Bawasan" style="flex: none; width: 44px; border: 0; background: #17155C; color: #fff; font-size: 28px; font-weight: 900">−</button><span style="flex: 1; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 18px">{{ ccs }}</span><button onClick="{{ cup }}" aria-label="Dagdagan" style="flex: none; width: 44px; border: 0; background: #17155C; color: #fff; font-size: 28px; font-weight: 900">+</button></div></div></sc-if>
+<sc-if value="{{ hasPlate }}" hint-placeholder-val="{{ false }}"><div style="flex: 1"><p style="margin: 0 0 6px; font-weight: 700">Dulo ng plaka</p><div style="display: flex; height: 58px; box-sizing: border-box; border: 3px solid #17155C; background: #fff"><button onClick="{{ edn }}" aria-label="Bawasan" style="flex: none; width: 44px; border: 0; background: #17155C; color: #fff; font-size: 28px; font-weight: 900">−</button><span style="flex: 1; display: flex; align-items: center; justify-content: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 18px">{{ end }}</span><button onClick="{{ eup }}" aria-label="Dagdagan" style="flex: none; width: 44px; border: 0; background: #17155C; color: #fff; font-size: 28px; font-weight: 900">+</button></div></div></sc-if>
+<sc-if value="{{ isCom }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 700">Isasama sa oras ang lakad papunta sa sakayan, paghihintay at pamasahe.</p></sc-if>
 </div>
 <div style="margin: 14px 18px 0; display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{ rules }}" as="r" hint-placeholder-count="3"><div style="padding: 11px 14px 8px; background: {{ r.bg }}; color: {{ r.fg }}; border: 3px solid #17155C"><span style="display: block; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 18px">{{ r.t }}</span><span style="display: block; margin-top: 3px; font-size: 16px; line-height: 1.25; font-weight: 700">{{ r.d }}</span></div></sc-for>
 </div>
 <div style="flex: 1"></div>
-<a href="{{ go }}" style="margin: 0 18px 22px; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; min-height: 62px; background: #17155C; color: #fff; font-size: 20px">Ito ang gamit ko</a>
+<p style="margin: 0 18px 8px; font-size: 17px; font-weight: 700">Kailan gagamitin?</p>
+<div style="display: flex; gap: 10px; padding: 0 18px 22px">
+<a href="Build.dc.html" style="flex: 1.2; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; padding: 14px 6px 10px; background: #17155C; color: #fff; font-size: 17px">Sa lakad na ito</a>
+<a href="Main.dc.html" style="flex: 1; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; padding: 14px 6px 10px; background: #fff; font-size: 17px">Palagi</a>
+</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-state = { v: 'b', i: 2, e: 4 };
+state = { v: 'a', i: 2, e: 4 };
 renderVals() {
 const s = this.state, ccl = [110,125,155,250,399,400,500,650], cc = ccl[s.i], legal = cc >= 400;
 const day = { 1:'Lunes',2:'Lunes',3:'Martes',4:'Martes',5:'Miyerkoles',6:'Miyerkoles',7:'Huwebes',8:'Huwebes',9:'Biyernes',0:'Biyernes' }[s.e];
@@ -50,7 +54,7 @@ const W = { bg: '#fff', fg: '#17155C' }, Y = { bg: '#FFD400', fg: '#17155C' }, R
 const rules = s.v === 'a' ? [{ t: 'Huling biyahe', d: 'Uuwi ka bago magsara ang tren at bus.', ...Y }, { t: 'Tantiya muna', d: 'Tantiya ang oras at pamasahe. Nasa Google Maps ang aktuwal na sakay.', ...W }, { t: 'Walang coding', d: 'Hindi kailangan ng parking o toll.', ...W }]
 : s.v === 'b' ? [legal ? { t: 'Puwede sa expressway', d: 'Class 1 ang toll, kapareho ng kotse. Kasama sa budget.', ...W } : { t: 'Bawal sa expressway', d: 'Kulang sa 400 cc. Hindi ka dadaan doon, kahit mas mabilis.', ...R }, { t: 'Coding', d: 'Exempt sa MMDA. Sa Makati, tingnan muna: iba-iba ang sabi.', ...Y }, { t: 'Parking ng motor', d: 'Dagdag 5 minuto bawat hinto.', ...W }]
 : [{ t: 'Puwede sa expressway', d: 'Kasama ang toll sa budget. May RFID ka dapat.', ...W }, { t: 'Coding tuwing ' + day, d: '7 hanggang 10 AM at 5 hanggang 8 PM. Makati, buong araw.', ...R }, { t: 'Parking', d: 'Dagdag 10 minuto at bayad bawat hinto.', ...Y }];
-return { a: b('a'), b: b('b'), c: b('c'), rules, isMotor: s.v === 'b', hasPlate: s.v === 'c', isCom: s.v === 'a', go: s.v === 'a' ? 'TicketC.dc.html' : 'Build.dc.html', ccs: cc + ' cc', end: String(s.e),
+return { a: b('a'), b: b('b'), c: b('c'), rules, isMotor: s.v === 'b', hasPlate: s.v === 'c', isCom: s.v === 'a', ccs: cc + ' cc', end: String(s.e),
 plate: s.v === 'a' ? 'Commute' : s.v === 'b' ? cc + ' cc' : 'Dulo ' + s.e, sub: s.v === 'a' ? 'Jeep, bus, tren, lakad' : s.v === 'b' ? (legal ? 'Motor, puwede sa expressway' : 'Motor, hindi pang-expressway') : 'Kotse, coding tuwing ' + day,
 cdn: () => this.setState({ i: Math.max(0, s.i - 1) }), cup: () => this.setState({ i: Math.min(7, s.i + 1) }), edn: () => this.setState({ e: (s.e + 9) % 10 }), eup: () => this.setState({ e: (s.e + 1) % 10 }) };
 }

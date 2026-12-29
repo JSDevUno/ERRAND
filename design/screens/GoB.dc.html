@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<title>Nasa lakad, Plan B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Overpass:wght@500;700;900&display=swap">
+<style>
+body{margin:0}
+a{color:#17155C;text-decoration:none}a:hover{color:#17155C}
+button{font-family:Overpass,sans-serif;color:#17155C;cursor:pointer;border-radius:0}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D91E18;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #FFD400; color: #17155C; font-family: Overpass, sans-serif; font-size: 16px; line-height: 1.3; display: flex; flex-direction: column">
+<div style="flex: none; display: flex; align-items: center; gap: 12px; padding: 18px 18px 12px">
+<a href="Main.dc.html" aria-label="Bumalik" style="flex: none; width: 46px; height: 46px; box-sizing: border-box; background: #fff; border: 3px solid #17155C; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17155C" stroke-width="3" aria-hidden="true"><path d="M15 4l-8 8 8 8"></path></svg></a>
+<h1 style="margin: 4px 0 0; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 25px; color: #17155C">Nasa lakad, Plan B</h1>
+</div>
+
+<div style="margin: 0 18px; padding: 12px 6px 9px; background: #FFB3CB; border: 3px solid #17155C; display: flex"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><span aria-hidden="true" style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 3px solid #17155C; background: {{ d0 }}"></span><span style="font-size: 15px; font-weight: 900">ATM</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><span aria-hidden="true" style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 3px solid #17155C; background: {{ d1 }}"></span><span style="font-size: 15px; font-weight: 900">PSA 2</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><span aria-hidden="true" style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 3px solid #17155C; background: {{ d2 }}"></span><span style="font-size: 15px; font-weight: 900">Parcel</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><span aria-hidden="true" style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 3px solid #17155C; background: {{ d3 }}"></span><span style="font-size: 15px; font-weight: 900">Kain</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><span aria-hidden="true" style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 3px solid #17155C; background: {{ d4 }}"></span><span style="font-size: 15px; font-weight: 900">DFA</span></div></div>
+<div style="margin: 20px 18px 0; padding: 18px 18px 16px; background: #fff; border: 5px solid #17155C; transform: rotate(-1.2deg)">
+<span style="display: block; font-size: 18px; font-weight: 700">Papunta sa</span>
+<span style="display: block; height: 92px; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: {{ size }}; line-height: 92px; white-space: nowrap; color: #D91E18">{{ name }}</span>
+<span style="display: block; margin-top: 8px; font-size: 19px; font-weight: 700">{{ via }}</span>
+</div>
+<div style="display: flex; margin: 24px 18px 0; gap: 18px">
+<div style="flex: 1"><span style="display: block; font-weight: 700">Dating</span><span style="font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 40px">{{ at }}</span></div>
+<div style="flex: 1"><span style="display: block; font-weight: 700">{{ endT }}</span><span style="font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 40px">{{ end }}</span></div>
+</div>
+<div style="margin: 14px 18px 0; min-height: 64px; border-top: 3px solid #17155C; padding-top: 12px; font-size: 18px; line-height: 1.4; font-weight: 700">{{ note }}</div>
+<div style="margin: 14px 18px 0; padding: 10px 14px 8px; background: #8FE0B0; border: 3px solid #17155C; display: flex; align-items: center; justify-content: space-between"><div><span style="display: block; font-weight: 700">Pagkatapos</span><span style="font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 22px">{{ next }}</span></div><span style="font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; font-size: 22px">{{ nextT }}</span></div>
+<div style="flex: 1"></div>
+<div style="display: flex; gap: 10px; padding: 0 18px">
+<a href="Map.dc.html" style="flex: 1; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; background: #fff; font-size: 17px">Mapa</a>
+<sc-if value="{{ ride }}" hint-placeholder-val="{{ false }}"><a href="Ride.dc.html" style="flex: 1.6; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; background: #17155C; color: #fff; font-size: 18px">Mga sakay</a></sc-if>
+<sc-if value="{{ gmaps }}" hint-placeholder-val="{{ true }}"><a href="{{ url }}" target="_blank" rel="noopener" style="flex: 1.6; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; background: #17155C; color: #fff; font-size: 18px">Google Maps</a></sc-if>
+</div>
+<div style="display: flex; gap: 10px; padding: 10px 18px 22px">
+<a href="Problem.dc.html" style="flex: 1.25; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; background: #D91E18; color: #fff; font-size: 17px">May problema</a>
+<sc-if value="{{ more }}" hint-placeholder-val="{{ true }}"><button onClick="{{ step }}" style="flex: 1; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; background: #fff; font-size: 17px">Tapos na</button></sc-if>
+<sc-if value="{{ last }}" hint-placeholder-val="{{ false }}"><a href="Main.dc.html" style="flex: 1; box-sizing: border-box; min-height: 58px; display: flex; align-items: center; justify-content: center; padding: 14px 14px 10px; border: 4px solid #17155C; text-align: center; font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.05; background: #8FE0B0; font-size: 17px">Nakauwi na</a></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { i: 0 };
+renderVals() {
+const S = [["PSA 2", "Ibang sangay ng PSA", "9:30", "Sara", "5:00", "Lumipat ka ng sangay. Kunin pa rin dito ang birth certificate.", "PSA Civil Registry outlet Quezon City"], ["Parcel", "Kunin ang parcel sa Cubao", "11:20", "Sara", "8:00", "Nasa iyo na ang birth certificate. Ihanda ang valid ID.", "Cubao, Quezon City"], ["Kain", "Kahit saan malapit", "11:40", "Tapos dapat", "12:25", "45 minuto na lang ang kain, para abot sa DFA.", "Kainan sa Cubao, Quezon City"], ["DFA", "DFA Aseana, Parañaque", "1:35", "Appointment", "2:00", "Ilabas ang birth certificate at valid ID.", "DFA Aseana Parañaque"], ["Bahay", "Pauwi sa Cubao", "4:50", "Huling biyahe", "9:30", "Itatabi ang totoong tagal ng bawat hinto para mas tama ang susunod na plano.", "Cubao, Quezon City"]], i = this.state.i, s = S[i], n = S[i + 1], c = (k) => k <= i ? '#17155C' : 'transparent';
+return { name: s[0], via: s[1], at: s[2], endT: s[3], end: s[4], note: s[5], size: s[0].length > 5 ? '58px' : s[0].length > 3 ? '78px' : '104px', next: n ? n[0] : 'Tapos na ang lakad', nextT: n ? n[2] : '',
+ride: s[6] === '', gmaps: s[6] !== '', url: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(s[6]) + '&travelmode=transit',
+more: !!n, last: !n, step: () => this.setState({ i: Math.min(i + 1, S.length - 1) }), d0: c(0), d1: c(1), d2: c(2), d3: c(3), d4: c(4) };
+}
+}
+</script>
+</body>
+</html>

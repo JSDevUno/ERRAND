@@ -38,9 +38,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D91E
 class Component extends DCLogic {
 state = { p: 6 };
 renderVals() {
-const D = [['Mar 29','Ngayon, kaya pa','4:15',1,'Kaya pa ngayon, pero 40 minuto lang ang palugit mo bago ang DFA.'],['Miy 30','Rizal Day','',0,'Sarado ang mga opisina ng gobyerno.'],['Huw 31','Tumawag muna','?',2,'Huling araw ng taon. Tawagan muna kung bukas sila.'],['Biy 1','Bagong Taon','',0,'Sarado ang mga opisina ng gobyerno.'],['Sab, Lin','Sarado ang opisina','',0,'Walang pasok ang PSA at DFA sa plano mo.'],['Lun 4','Mahaba ang pila','5:10',3,'Malamang mahaba ang pila. Lampas ka sa 4:30.'],['Mar 5','Pinakamabilis','3:55',4,'Pinakamaaga ang uwi. Ilipat mo muna ang DFA appointment sa araw na ito.']];
+const D = [['Mar 29','Ngayon, kaya pa','4:50',1,'Kaya pa ngayon, pero 30 minuto lang ang palugit mo bago ang DFA.'],['Miy 30','Rizal Day','',0,'Sarado ang mga opisina ng gobyerno.'],['Huw 31','Tumawag muna','?',2,'Huling araw ng taon. Tawagan muna kung bukas sila.'],['Biy 1','Bagong Taon','',0,'Sarado ang mga opisina ng gobyerno.'],['Sab, Lin','Sarado ang opisina','',0,'Walang pasok ang PSA at DFA sa plano mo.'],['Lun 4','Mahaba ang pila','5:25',1,'Malamang mahaba ang pila. 5 minuto na lang bago ang 5:30 mo.'],['Mar 5','Pinakamabilis','4:30',4,'Pinakamaaga ang uwi. Ilipat mo muna ang DFA appointment sa araw na ito.']];
 const s = this.state;
-return { why: D[s.p][4], cta: D[s.p][3] === 3 ? 'Bakit hindi kasya' : D[s.p][3] === 0 ? 'Pumili ng iba' : 'Gamitin ang araw na ito', go: D[s.p][3] === 3 ? 'NoFit.dc.html' : D[s.p][3] === 0 ? 'Days.dc.html' : 'Ticket.dc.html',
+return { why: D[s.p][4], cta: D[s.p][3] === 0 ? 'Pumili ng iba' : 'Gamitin ang araw na ito', go: D[s.p][3] === 0 ? 'Days.dc.html' : 'Ticket.dc.html',
 days: D.map((d, i) => { const off = d[3] === 0, on = i === s.p; return { n: d[0], w: d[1], t: d[2], on, bg: on ? '#FFD400' : off ? '#17155C' : '#fff', fg: off && !on ? '#fff' : '#17155C', bd: on ? '#fff' : '#17155C', pick: () => this.setState({ p: i }) }; }) };
 }
 }

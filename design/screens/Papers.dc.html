@@ -39,7 +39,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D91E
 class Component extends DCLogic {
 state = { on: [true, true, false, true, true, true, false] };
 renderVals() {
-const d = [['Valid ID','Papel'],['Cash','₱1,500'],['Birth cert','Kukunin sa PSA'],['Appointment','DFA, 2:00 PM'],['OR/CR','Papel ng motor'],['Helmet','Gamit'],['Eco bag','Para sa grocery']];
+const d = [['Valid ID','Papel'],['Cash','₱1,500'],['Birth cert','Kukunin sa PSA'],['Appointment','DFA, 2:00 PM'],['Beep card','Para sa tren'],['Payong','Gamit'],['Eco bag','Para sa grocery']];
 return { items: d.map((x, i) => { const o = this.state.on[i]; return { n: x[0], d: i === 2 && o ? 'Hindi na dadaan sa PSA' : x[1], on: o, s: o ? 'Meron' : 'Wala pa', bg: o ? '#8FE0B0' : '#fff', dot: o ? '#17155C' : 'transparent', flip: () => this.setState({ on: this.state.on.map((v, j) => j === i ? !v : v) }) }; }) };
 }
 }

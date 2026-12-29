@@ -47,25 +47,25 @@ def got(name,why,col):
 page('Prompt.dc.html','Sabihin o i-type ang lakad','#2B2A86','Sabihin o i-type',f'''
 <div style="margin: 4px 18px 0; background: #fff; border: 4px solid #17155C">
 <label for="lakad" style="display: block; padding: 12px 16px 0; font-size: 16px; font-weight: 700">Saan ka pupunta?</label>
-<textarea id="lakad" rows="4" value="{{{{ text }}}}" onChange="{{{{ type }}}}" placeholder="Hal. DFA ng 2 PM, tapos parcel" style="display: block; width: 100%; box-sizing: border-box; height: 136px; padding: 6px 16px 8px; border: 0; background: #fff; color: #17155C; resize: none; font-family: Overpass, sans-serif; font-size: 20px; line-height: 1.35; font-weight: 700"></textarea>
+<textarea id="lakad" rows="4" value="{{{{ text }}}}" onChange="{{{{ type }}}}" placeholder="Hal. DFA ng 2 PM, tapos parcel" style="display: block; width: 100%; box-sizing: border-box; height: 150px; padding: 6px 16px 4px; border: 0; background: #fff; color: #17155C; resize: none; font-family: Overpass, sans-serif; font-size: 20px; line-height: 1.35; font-weight: 700"></textarea>
 <div style="display: flex; border-top: 4px solid #17155C">
 <button onClick="{{{{ talk }}}}" aria-pressed="{{{{ on }}}}" style="flex: 1; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-right: 4px solid #17155C; background: {{{{ micBg }}}}; color: {{{{ micFg }}}}; font-size: 18px; font-weight: 900"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg><span>{{{{ micT }}}}</span></button>
 <button onClick="{{{{ clear }}}}" style="flex: 1; min-height: 60px; border: 0; background: #fff; font-size: 18px; font-weight: 900">Burahin</button>
 </div>
 </div>
-<p style="margin: 18px 18px 10px; font-size: 18px; font-weight: 700; color: #fff">Limang hinto ang naintindihan ng AI</p>
+<p style="margin: 14px 18px 8px; font-size: 18px; font-weight: 700; color: #fff">Anim na hinto ang naintindihan ng AI</p>
 <div style="margin: 0 18px; display: flex; flex-direction: column; gap: 8px">
-{got('DFA','2:00 PM, hindi puwedeng mahuli','#fff')}
+{got('DFA','2:00 PM, eksakto','#fff')}
 {got('Parcel','Sinabi mo','#fff')}
 {got('Kain','Sinabi mo','#fff')}
-{got('PSA','Dagdag: hahanapin ng DFA','#FFD400')}
-{got('ATM','Dagdag: cash para sa PSA','#FFD400')}
+{got('Grocery','Kung kaya lang','#fff')}
+{got('PSA','Hahanapin ng DFA','#FFD400')}
+{got('ATM','Cash para sa PSA','#FFD400')}
 </div>
 <div style="flex: 1"></div>
 <div style="display: flex; gap: 10px; padding: 0 18px 24px">
-<a href="Build.dc.html" style="flex: 1; {BTN}; background: #fff; font-size: 17px">Baguhin</a>
 <a href="Build.dc.html" style="flex: 1.5; {BTN}; background: #D91E18; color: #fff; font-size: 17px">Tama, tuloy</a>
-</div>''','''state = { text: 'Kukuha ako ng passport, 2 PM ang appointment ko sa DFA. Dadaan din ako sa parcel, tapos kakain.', on: false };
+</div>''','''state = { text: 'Kukuha ako ng passport, 2 PM ang appointment ko sa DFA. Dadaan din ako sa parcel, tapos kakain. Kung kaya, mag-grocery.', on: false };
 renderVals() {
 const s = this.state;
 return { text: s.text, on: s.on, type: (e) => this.setState({ text: e.target.value }), clear: () => this.setState({ text: '', on: false }), talk: () => this.setState({ on: !s.on }),
@@ -76,10 +76,10 @@ micT: s.on ? 'Nakikinig' : 'Magsalita', micBg: s.on ? '#D91E18' : '#FFD400', mic
 page('Build.dc.html','Buuin ang lakad','#FFD400','Buuin ang lakad',f'''
 <div style="margin: 0 18px; display: flex; border: 4px solid #17155C; background: #17155C; gap: 4px">
 <div style="flex: 1; background: #fff; padding: 9px 10px 7px"><span style="display: block; font-size: 14px; font-weight: 700">Alis, Cubao</span><span style="{B}; font-size: 21px">8:00</span></div>
-<div style="flex: 1; background: #fff; padding: 9px 10px 7px"><span style="display: block; font-size: 14px; font-weight: 700">Uwi bago</span><span style="{B}; font-size: 21px">4:30</span></div>
+<div style="flex: 1; background: #fff; padding: 9px 10px 7px"><span style="display: block; font-size: 14px; font-weight: 700">Uwi bago</span><span style="{B}; font-size: 21px">5:30</span></div>
 <div style="flex: 1.1; background: #fff; padding: 9px 10px 7px"><span style="display: block; font-size: 14px; font-weight: 700">Budget</span><span style="{B}; font-size: 21px">₱1,500</span></div>
 </div>
-<a href="Vehicle.dc.html" style="margin: 8px 18px 0; min-height: 46px; box-sizing: border-box; padding: 9px 12px 6px; background: #8FE0B0; border: 3px solid #17155C; display: flex; align-items: center; justify-content: space-between; font-weight: 900"><span>Motor, 155 cc</span><span>Iwas expressway</span></a>
+<a href="Vehicle.dc.html" style="margin: 8px 18px 0; min-height: 46px; box-sizing: border-box; padding: 9px 12px 6px; background: #8FE0B0; border: 3px solid #17155C; display: flex; align-items: center; justify-content: space-between; font-weight: 900"><span>Sakay: Commute</span><span>Palitan</span></a>
 <div style="margin: 8px 18px 0; display: flex; flex-direction: column; gap: 7px">
 <sc-for list="{{{{ stops }}}}" as="s" hint-placeholder-count="6">
 <div style="display: flex; align-items: stretch; background: #fff; border: 3px solid #17155C">
@@ -165,7 +165,7 @@ this.t = setInterval(() => { if (this.state.n >= 12) { clearInterval(this.t); th
 renderVals() {
 const names = ['DFA','Parcel','PSA','Kain','ATM'];
 const order = ['4-0','1-0','2-1','3-1','1-1','1-2','3-2','2-2','3-3','1-3','2-3','0-4'];
-const est = { '4-0':'4:15','1-0':'6:40','2-1':'4:15','3-1':'5:30','1-1':'4:50','1-2':'4:15','3-2':'4:35','2-2':'4:50','3-3':'4:15','1-3':'4:35','2-3':'5:30','0-4':'4:15' };
+const est = { '4-0':'4:50','1-0':'7:15','2-1':'4:50','3-1':'6:05','1-1':'5:25','1-2':'4:50','3-2':'5:10','2-2':'5:25','3-3':'4:50','1-3':'5:10','2-3':'6:05','0-4':'4:50' };
 const win = ['4-0','2-1','1-2','3-3','0-4'];
 const n = Math.min(this.state.n, order.length), done = this.state.n > 12;
 return { done, count: String(n), msg: done ? 'butas lang, nahanap na. Paliwanag ng AI: nauna ang ATM dahil kailangan ng cash sa PSA.' : 'butas na ang nasubukan. Sandali lang.', again: () => this.run(),
@@ -181,26 +181,49 @@ def row(t,n,d,g,first=False):
 <span style="flex: none; width: 74px; font-size: 15px; line-height: 1.15; font-weight: 900; text-align: right">{g}</span>
 </div>'''
 perf=lambda c,pos:f'<div aria-hidden="true" style="height: 9px; background: radial-gradient(circle at 10px {pos}, {c} 6px, transparent 6.5px) 0 0 / 20px 9px repeat-x, #FFB3CB"></div>'
-page('Ticket.dc.html','Ticket ng lakad','#D91E18','Ito ang ruta mo',f'''
+def ticket(fn,title,sub,name,uwi,rows,cost,total,note,foot,script=None):
+    page(fn,title,'#D91E18','Ito ang ruta mo',f'''
 <div style="margin: 2px 16px 0">
 {perf('#D91E18','0')}
 <div style="background: #FFB3CB; padding: 10px 16px 10px">
-<div style="display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 10px"><div><span style="display: block; font-weight: 700">Cubao 8:00, motor, iwas expressway</span><span style="display: block; {B}; font-size: 38px">Passport</span></div><div style="text-align: right"><span style="display: block; font-weight: 700">Uwi</span><span style="display: block; {B}; font-size: 26px">4:15</span></div></div>
-{row('8:20','ATM','10 minuto','+ cash')}
-{row('9:00','PSA','1 oras 30 minuto, ₱155','+ birth cert')}
-{row('11:00','Parcel','15 minuto','+ parcel')}
-{row('11:30','Kain','1 oras, mga ₱180','busog')}
-{row('2:00','DFA','May 40 minutong palugit, ₱950','passport')}
-<div style="border-top: 3px solid #17155C; padding-top: 10px; display: flex; justify-content: space-between; font-size: 17px; font-weight: 900"><span>Gas, parking ₱120</span><span>Kabuuan ₱1,405</span></div>
+<div style="display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 10px"><div><span style="display: block; font-weight: 700">{sub}</span><span style="display: block; {B}; font-size: 38px; white-space: nowrap">{name}</span></div><div style="text-align: right"><span style="display: block; font-weight: 700">Uwi</span><span style="display: block; {B}; font-size: 26px">{uwi}</span></div></div>
+{''.join(row(*x) for x in rows)}
+<div style="border-top: 3px solid #17155C; padding-top: 10px; display: flex; justify-content: space-between; font-size: 17px; font-weight: 900"><span>{cost}</span><span>Kabuuan {total}</span></div>
 </div>
 {perf('#D91E18','9px')}
 </div>
-<div style="margin: 14px 16px 0; padding: 11px 14px 9px; background: #fff; border: 3px solid #17155C; font-weight: 700; line-height: 1.3; display: flex; align-items: center; gap: 12px"><span style="flex: 1">Hindi kasya ang Grocery. Lalampas ka sa 4:30.</span><a href="Solve.dc.html" style="flex: none; min-height: 44px; box-sizing: border-box; padding: 11px 10px 6px; background: #FFD400; border: 3px solid #17155C; font-weight: 900">Bakit ito?</a></div>
+<div style="margin: 14px 16px 0; padding: 11px 14px 9px; background: #fff; border: 3px solid #17155C; font-weight: 700; line-height: 1.3; display: flex; align-items: center; gap: 12px">{note}</div>
 <div style="flex: 1"></div>
-<div style="display: flex; gap: 10px; padding: 0 16px 22px">
-<a href="Map.dc.html" style="flex: 1; {BTN}; background: #fff; font-size: 18px">Mapa</a>
-<a href="Before.dc.html" style="flex: 1.5; {BTN}; background: #FFD400; font-size: 18px">Lakad na</a>
-</div>''',headcol='#fff',back='Build.dc.html')
+<div style="display: flex; gap: 8px; padding: 0 16px 22px">
+{foot}
+</div>''',script,headcol='#fff',back='Build.dc.html' if fn=='Ticket.dc.html' else 'Main.dc.html')
+ticket('Ticket.dc.html','Ticket ng lakad','Cubao 8:00, commute','Passport','4:50',[
+('8:10','ATM','Lakad lang, 10 minuto','+ cash'),
+('8:50','PSA','Tren, jeep. 1 oras 30 minuto, ₱155','+ birth cert'),
+('10:55','Parcel','Jeep, 15 minuto','+ parcel'),
+('11:20','Kain','Lakad lang. 1 oras, mga ₱180','busog'),
+('1:30','DFA','Tren, bus. 30 minutong palugit, ₱950','passport')],
+'Pamasahe mga ₱110','₱1,395',
+'<span style="flex: 1">Hindi kasya ang Grocery. Lalampas ka sa 5:30.</span><a href="NoFit.dc.html" style="flex: none; min-height: 44px; box-sizing: border-box; padding: 11px 10px 6px; background: #FFD400; border: 3px solid #17155C; font-weight: 900">Ayusin</a>',
+f'''<a href="Map.dc.html" style="flex: 1; {BTN}; padding: 14px 4px 10px; background: #fff; font-size: 16px">Mapa</a>
+<a href="Solve.dc.html" style="flex: 1; {BTN}; padding: 14px 4px 10px; background: #fff; font-size: 16px">Bakit?</a>
+<a href="Before.dc.html" style="flex: 1.4; {BTN}; padding: 14px 4px 10px; background: #FFD400; font-size: 17px">Lakad na</a>''')
+later='''state = { on: false };
+renderVals() { return { on: this.state.on, t: this.state.on ? 'May paalala na' : 'Paalalahanan ako', flip: () => this.setState({ on: !this.state.on }) }; }'''
+remind=f'<button onClick="{{{{{{{{ flip }}}}}}}}" aria-pressed="{{{{{{{{ on }}}}}}}}" style="flex: 1; {BTN}; background: #FFD400; font-size: 18px">{{{{{{{{ t }}}}}}}}</button>'.replace('{{{{','{{').replace('}}}}','}}')
+ticket('Baguio.dc.html','Ticket papuntang Baguio','Cubao 3:30 AM, kotse','Baguio','8:30',[
+('8:30','Almusal','1 oras, mga ₱250','busog'),
+('9:45','Burnham','Bangka, 1 oras, ₱200','pasyal'),
+('11:15','Mines View','45 minuto','litrato'),
+('12:30','Kain','1 oras, mga ₱500','busog'),
+('2:00','Strawberry','La Trinidad. 1 oras, ₱250','prutas')],
+'Gas at toll ₱3,900','₱5,100','<span>Walang coding kapag Sabado. Ihanda ang RFID para sa toll.</span>',remind,later)
+ticket('Bills.dc.html','Ticket ng bayad bills','Cubao 9:00, motor 155 cc','Bills','12:40',[
+('9:20','Bangko','40 minuto','+ cash'),
+('10:20','Meralco','30 minuto, ₱2,100','bayad na'),
+('11:05','Tubig','20 minuto, ₱450','bayad na'),
+('11:35','Kain','45 minuto, mga ₱150','busog')],
+'Gas, parking ₱80','₱2,780','<span>Kulang sa 400 cc ang motor, kaya iwas expressway ang ruta.</span>',remind,later)
 
 # 7 MAP 3D
 F='position: absolute; box-sizing: border-box; border: 1.5px solid #17155C'
@@ -234,11 +257,11 @@ page('Map.dc.html','Mapa sa 3D','#8FD3F4',None,f'''
 </div>
 <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 236px; box-sizing: border-box; background: #FFD400; border-top: 5px solid #17155C; padding: 14px 18px 22px; display: flex; flex-direction: column">
 <label for="ikot" style="display: flex; align-items: center; gap: 12px; font-weight: 700">Ikutin<input id="ikot" type="range" min="-80" max="80" value="{{{{ rot }}}}" onInput="{{{{ turn }}}}" onChange="{{{{ turn }}}}" style="flex: 1; height: 32px; accent-color: #D91E18"></label>
-<div style="display: flex; align-items: flex-end; justify-content: space-between; margin-top: 6px"><div><span style="display: block; font-weight: 700">Susunod, 9:00 AM</span><span style="display: block; {B}; font-size: 36px">PSA</span></div><span style="font-size: 16px; line-height: 1.3; font-weight: 700; text-align: right">Bukas hanggang 5:00<br>Mga 30 minuto ang biyahe</span></div>
+<div style="display: flex; align-items: flex-end; justify-content: space-between; margin-top: 6px"><div><span style="display: block; font-weight: 700">Susunod, 8:50 AM</span><span style="display: block; {B}; font-size: 36px">PSA</span></div><span style="font-size: 16px; line-height: 1.3; font-weight: 700; text-align: right">Bukas hanggang 5:00<br>Mga 30 minuto ang biyahe</span></div>
 <div style="flex: 1"></div>
 <div style="display: flex; gap: 10px">
-<a href="Go.dc.html" style="flex: 1; {BTN}; background: #fff; font-size: 17px">Lakad na</a>
-<a href="https://www.google.com/maps/dir/?api=1&amp;destination=PSA+East+Avenue+Quezon+City&amp;travelmode=two-wheeler" style="flex: 1.3; {BTN}; background: #D91E18; color: #fff; font-size: 17px">Google Maps</a>
+<a href="Ticket.dc.html" style="flex: 1; {BTN}; background: #fff; font-size: 17px">Ticket</a>
+<a href="Ride.dc.html" style="flex: 1.3; {BTN}; background: #D91E18; color: #fff; font-size: 17px">Mga sakay</a>
 </div>
 </div>''','''state = { rot: -32, flat: false };
 renderVals() {
@@ -257,39 +280,61 @@ pins: [['Ikaw',149,470,'#D91E18','#fff'],['1 ATM',149,372,'#fff','#17155C'],['2 
 }''')
 
 # 8 GO
-def done(n,on):
-    c='#17155C' if on else 'transparent'
-    return f'<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><span aria-hidden="true" style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 3px solid #17155C; background: {c}"></span><span style="font-size: 15px; font-weight: 900">{n}</span></div>'
-page('Go.dc.html','Nasa lakad ngayon','#FFD400','Nasa lakad',f'''
-<div style="margin: 0 18px; padding: 12px 6px 9px; background: #FFB3CB; border: 3px solid #17155C; display: flex">{done('ATM',1)}{done('PSA',0)}{done('Parcel',0)}{done('Kain',0)}{done('DFA',0)}</div>
+def go(fn,title,head,stops):
+    dots=''.join(f'<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><span aria-hidden="true" style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 3px solid #17155C; background: {{{{{{{{ d{i} }}}}}}}}"></span><span style="font-size: 15px; font-weight: 900">{n}</span></div>'.replace('{{{{','{{').replace('}}}}','}}') for i,n in enumerate(['ATM']+[x[0] for x in stops[:-1]]))
+    page(fn,title,'#FFD400',head,f'''
+<div style="margin: 0 18px; padding: 12px 6px 9px; background: #FFB3CB; border: 3px solid #17155C; display: flex">{dots}</div>
 <div style="margin: 20px 18px 0; padding: 18px 18px 16px; background: #fff; border: 5px solid #17155C; transform: rotate(-1.2deg)">
 <span style="display: block; font-size: 18px; font-weight: 700">Papunta sa</span>
-<span style="display: block; {B}; font-size: 104px; line-height: 0.95; color: #D91E18">PSA</span>
-<span style="display: block; margin-top: 8px; font-size: 19px; font-weight: 700">via East Avenue, Quezon City</span>
+<span style="display: block; height: 92px; {B}; font-size: {{{{ size }}}}; line-height: 92px; white-space: nowrap; color: #D91E18">{{{{ name }}}}</span>
+<span style="display: block; margin-top: 8px; font-size: 19px; font-weight: 700">{{{{ via }}}}</span>
 </div>
 <div style="display: flex; margin: 24px 18px 0; gap: 18px">
-<div style="flex: 1"><span style="display: block; font-weight: 700">Dating</span><span style="{B}; font-size: 40px">9:00</span></div>
-<div style="flex: 1"><span style="display: block; font-weight: 700">Sara</span><span style="{B}; font-size: 40px">5:00</span></div>
+<div style="flex: 1"><span style="display: block; font-weight: 700">Dating</span><span style="{B}; font-size: 40px">{{{{ at }}}}</span></div>
+<div style="flex: 1"><span style="display: block; font-weight: 700">{{{{ endT }}}}</span><span style="{B}; font-size: 40px">{{{{ end }}}}</span></div>
 </div>
-<div style="margin: 14px 18px 0; border-top: 3px solid #17155C; padding-top: 12px; font-size: 18px; line-height: 1.4; font-weight: 700">Dala mo na ang cash. Kunin ang birth certificate, hahanapin ito ng DFA mamaya.</div>
-<div style="margin: 18px 18px 0; padding: 10px 14px 8px; background: #8FE0B0; border: 3px solid #17155C; display: flex; align-items: center; justify-content: space-between"><div><span style="display: block; font-weight: 700">Pagkatapos</span><span style="{B}; font-size: 22px">Parcel</span></div><span style="{B}; font-size: 22px">11:00</span></div>
+<div style="margin: 14px 18px 0; min-height: 64px; border-top: 3px solid #17155C; padding-top: 12px; font-size: 18px; line-height: 1.4; font-weight: 700">{{{{ note }}}}</div>
+<div style="margin: 14px 18px 0; padding: 10px 14px 8px; background: #8FE0B0; border: 3px solid #17155C; display: flex; align-items: center; justify-content: space-between"><div><span style="display: block; font-weight: 700">Pagkatapos</span><span style="{B}; font-size: 22px">{{{{ next }}}}</span></div><span style="{B}; font-size: 22px">{{{{ nextT }}}}</span></div>
 <div style="flex: 1"></div>
-<a href="https://www.google.com/maps/dir/?api=1&amp;destination=PSA+East+Avenue+Quezon+City&amp;travelmode=two-wheeler" style="margin: 0 18px; {BTN}; min-height: 66px; background: #17155C; color: #fff; font-size: 20px">Buksan ang daan</a>
+<div style="display: flex; gap: 10px; padding: 0 18px">
+<a href="Map.dc.html" style="flex: 1; {BTN}; background: #fff; font-size: 17px">Mapa</a>
+<sc-if value="{{{{ ride }}}}" hint-placeholder-val="{{{{ {'true' if fn=='Go.dc.html' else 'false'} }}}}"><a href="Ride.dc.html" style="flex: 1.6; {BTN}; background: #17155C; color: #fff; font-size: 18px">Mga sakay</a></sc-if>
+<sc-if value="{{{{ gmaps }}}}" hint-placeholder-val="{{{{ {'false' if fn=='Go.dc.html' else 'true'} }}}}"><a href="{{{{ url }}}}" target="_blank" rel="noopener" style="flex: 1.6; {BTN}; background: #17155C; color: #fff; font-size: 18px">Google Maps</a></sc-if>
+</div>
 <div style="display: flex; gap: 10px; padding: 10px 18px 22px">
 <a href="Problem.dc.html" style="flex: 1.25; {BTN}; background: #D91E18; color: #fff; font-size: 17px">May problema</a>
-<a href="Map.dc.html" style="flex: 1; {BTN}; background: #fff; font-size: 17px">Tapos na</a>
-</div>''')
+<sc-if value="{{{{ more }}}}" hint-placeholder-val="{{{{ true }}}}"><button onClick="{{{{ step }}}}" style="flex: 1; {BTN}; background: #fff; font-size: 17px">Tapos na</button></sc-if>
+<sc-if value="{{{{ last }}}}" hint-placeholder-val="{{{{ false }}}}"><a href="Main.dc.html" style="flex: 1; {BTN}; background: #8FE0B0; font-size: 17px">Nakauwi na</a></sc-if>
+</div>''','''state = { i: 0 };
+renderVals() {
+const S = '''+json.dumps(stops,ensure_ascii=False)+''', i = this.state.i, s = S[i], n = S[i + 1], c = (k) => k <= i ? '#17155C' : 'transparent';
+return { name: s[0], via: s[1], at: s[2], endT: s[3], end: s[4], note: s[5], size: s[0].length > 5 ? '58px' : s[0].length > 3 ? '78px' : '104px', next: n ? n[0] : 'Tapos na ang lakad', nextT: n ? n[2] : '',
+ride: s[6] === '', gmaps: s[6] !== '', url: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(s[6]) + '&travelmode=transit',
+more: !!n, last: !n, step: () => this.setState({ i: Math.min(i + 1, S.length - 1) }), d0: c(0), d1: c(1), d2: c(2), d3: c(3), d4: c(4) };
+}''')
+DFA=['DFA','DFA Aseana, Parañaque','1:30','Appointment','2:00','Ilabas ang birth certificate at valid ID.','DFA Aseana Parañaque']
+UWI=['Bahay','Pauwi sa Cubao','4:50','Huling biyahe','9:30','Itatabi ang totoong tagal ng bawat hinto para mas tama ang susunod na plano.','Cubao, Quezon City']
+go('Go.dc.html','Nasa lakad ngayon','Nasa lakad',[
+['PSA','East Avenue, Quezon City','8:50','Sara','5:00','Dala mo na ang cash. Kunin ang birth certificate, hahanapin ito ng DFA mamaya.',''],
+['Parcel','Kunin ang parcel sa Cubao','10:55','Sara','8:00','Nasa iyo na ang birth certificate. Ihanda ang valid ID.','Cubao, Quezon City'],
+['Kain','Kahit saan malapit','11:20','Tapos dapat','12:20','May 1 oras ka para kumain.','Kainan sa Cubao, Quezon City'],
+DFA,UWI])
+go('GoB.dc.html','Nasa lakad, Plan B','Nasa lakad, Plan B',[
+['PSA 2','Ibang sangay ng PSA','9:30','Sara','5:00','Lumipat ka ng sangay. Kunin pa rin dito ang birth certificate.','PSA Civil Registry outlet Quezon City'],
+['Parcel','Kunin ang parcel sa Cubao','11:20','Sara','8:00','Nasa iyo na ang birth certificate. Ihanda ang valid ID.','Cubao, Quezon City'],
+['Kain','Kahit saan malapit','11:40','Tapos dapat','12:25','45 minuto na lang ang kain, para abot sa DFA.','Kainan sa Cubao, Quezon City'],
+DFA[:2]+['1:35']+DFA[3:],UWI])
 
 # 9 PROBLEM
-def opt(t,d,c,r,fg='#17155C'):
-    return f'''<a href="Replan.dc.html" style="display: block; flex: 1; box-sizing: border-box; padding: 20px 18px 13px; background: {c}; border: 4px solid #17155C; transform: rotate({r}deg); color: {fg}"><span style="display: block; {B}; font-size: 36px">{t}</span><span style="display: block; margin-top: 6px; font-size: 18px; font-weight: 700">{d}</span></a>'''
+def opt(t,d,c,r,to,fg='#17155C'):
+    return f'''<a href="{to}.dc.html" style="display: flex; flex-direction: column; justify-content: center; flex: 1; box-sizing: border-box; padding: 10px 18px 6px; background: {c}; border: 4px solid #17155C; transform: rotate({r}deg); color: {fg}"><span style="display: block; {B}; font-size: 30px">{t}</span><span style="display: block; margin-top: 4px; font-size: 17px; font-weight: 700">{d}</span></a>'''
 page('Problem.dc.html','May problema','#D91E18','Ano ang nangyari?',f'''
-<p style="margin: 0 18px 20px; font-size: 18px; line-height: 1.4; font-weight: 700; color: #fff">Nasa PSA ka, 9:05 AM. Pumili ng isa, aayusin agad ang natitirang lakad.</p>
+<p style="margin: 0 18px 20px; font-size: 18px; line-height: 1.4; font-weight: 700; color: #fff">Nasa PSA ka, 9:05 AM. Pumili ng isa, aayusin agad ang natitira.</p>
 <div style="flex: 1; margin: 0 18px 26px; display: flex; flex-direction: column; gap: 18px">
-{opt('Sarado','Hanap ng ibang sangay','#fff',-1)}
-{opt('Offline','Lumipat o bumalik mamaya','#FFD400',0.8)}
-{opt('Puno na','Ilipat sa ibang araw','#8FE0B0',-0.6)}
-{opt('Kulang papel','Idagdag kung saan kukunin','#FFB3CB',1)}
+{opt('Sarado o offline','Lumipat sa ibang sangay','#fff',-1,'Replan')}
+{opt('Puno na','Ilipat sa ibang araw','#FFD400',0.8,'Days')}
+{opt('May kulang ako','Tingnan ang dala mo','#8FE0B0',-0.6,'Papers')}
+{opt('Walang masakyan','Magpalit ng sakay','#FFB3CB',1,'Vehicle')}
 </div>
 <a href="Go.dc.html" style="margin: 0 18px 22px; {BTN}; background: #17155C; color: #fff; font-size: 18px">Wala, tuloy lang</a>''',headcol='#fff',back='Go.dc.html')
 
@@ -298,39 +343,43 @@ def nr(t,n,d,new=False):
     bg='#FFD400' if new else '#fff'
     return f'''<div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px 8px; background: {bg}; border: 3px solid #17155C"><span style="flex: none; width: 74px; {B}; font-size: 21px">{t}</span><div style="flex: 1"><span style="display: block; {B}; font-size: 20px">{n}</span><span style="display: block; margin-top: 2px; font-size: 15px; line-height: 1.2; font-weight: 700">{d}</span></div></div>'''
 page('Replan.dc.html','Bagong ruta','#8FE0B0','Bagong ruta',f'''
-<div style="margin: 0 18px; position: relative; padding: 12px 14px 9px; background: #C9CCDA; border: 3px solid #17155C; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 74px; {B}; font-size: 21px">9:00</span><div style="flex: 1"><span style="display: block; {B}; font-size: 20px; text-decoration: line-through; text-decoration-thickness: 4px; text-decoration-color: #D91E18">PSA East Ave</span><span style="display: block; margin-top: 2px; font-size: 15px; font-weight: 700">Offline, sabi mo ng 9:05</span></div></div>
-<div style="margin: 20px 18px 0"><span style="display: block; font-size: 18px; font-weight: 700">Uwi mo pa rin</span><span style="display: block; {B}; font-size: 74px; line-height: 1">4:15</span><span style="display: block; font-size: 18px; line-height: 1.4; font-weight: 700">Ito ang Plan B mo. Inuna ang Parcel habang papunta sa ibang PSA.</span></div>
+<div style="margin: 0 18px; position: relative; padding: 12px 14px 9px; background: #C9CCDA; border: 3px solid #17155C; display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 74px; {B}; font-size: 21px">8:50</span><div style="flex: 1"><span style="display: block; {B}; font-size: 20px; text-decoration: line-through; text-decoration-thickness: 4px; text-decoration-color: #D91E18">PSA East Ave</span><span style="display: block; margin-top: 2px; font-size: 15px; font-weight: 700">Sarado o offline, sabi mo ng 9:05</span></div></div>
+<div style="margin: 20px 18px 0"><span style="display: block; font-size: 18px; font-weight: 700">Uwi mo pa rin</span><span style="display: block; {B}; font-size: 74px; line-height: 1">4:50</span><span style="display: block; font-size: 18px; line-height: 1.4; font-weight: 700">Ito ang Plan B mo. Lumipat ng PSA at pinaikli ang kain.</span></div>
 <div style="margin: 20px 18px 0; display: flex; flex-direction: column; gap: 8px">
-{nr('10:00','Parcel','Inuna, bukas na pagdating mo',True)}
-{nr('10:30','PSA, sangay 2','Bagong sangay, 1 oras 30 minuto',True)}
-{nr('12:10','Kain','50 minuto, umikli nang 10')}
-{nr('2:00','DFA','10 minuto na lang ang palugit')}
+{nr('9:30','PSA, sangay 2','Bagong sangay, 1 oras 30 minuto',True)}
+{nr('11:20','Parcel','15 minuto')}
+{nr('11:40','Kain','45 minuto, umikli nang 15',True)}
+{nr('1:35','DFA','25 minuto ang palugit')}
 </div>
 <div style="flex: 1"></div>
 <div style="display: flex; gap: 10px; padding: 0 18px 22px">
 <a href="Problem.dc.html" style="flex: 1; {BTN}; background: #fff; font-size: 17px">Iba pa</a>
-<a href="Go.dc.html" style="flex: 1.5; {BTN}; background: #17155C; color: #fff; font-size: 17px">Sundan ito</a>
+<a href="GoB.dc.html" style="flex: 1.5; {BTN}; background: #17155C; color: #fff; font-size: 17px">Sundan ito</a>
 </div>''',back='Problem.dc.html')
 
 # 12 VEHICLE
 def vb(k,l):
     return f'''<button onClick="{{{{ {k}.pick }}}}" aria-pressed="{{{{ {k}.on }}}}" style="flex: 1; min-height: 60px; padding: 8px 4px 4px; border: 4px solid #17155C; background: {{{{ {k}.bg }}}}; color: {{{{ {k}.fg }}}}; {B}; font-size: 16px">{l}</button>'''
-page('Vehicle.dc.html','Sasakyan ko','#8FE0B0','Ano ang sakay mo?',f'''
+page('Vehicle.dc.html','Sakay ko','#8FE0B0','Ano ang sakay mo?',f'''
 <div style="display: flex; gap: 8px; margin: 0 18px">{vb('a','Commute')}{vb('b','Motor')}{vb('c','Kotse')}</div>
 <div style="position: relative; margin: 16px 18px 0; height: 142px; box-sizing: border-box; background: #fff; border: 6px solid #17155C; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center">
 <span aria-hidden="true" style="position: absolute; left: 14px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: #17155C"></span><span aria-hidden="true" style="position: absolute; right: 14px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: #17155C"></span>
 <span style="{B}; font-size: 52px">{{{{ plate }}}}</span><span style="margin-top: 4px; font-size: 16px; font-weight: 700">{{{{ sub }}}}</span>
 </div>
 <div style="min-height: 88px; display: flex; gap: 12px; margin: 14px 18px 0">
-<sc-if value="{{{{ isMotor }}}}" hint-placeholder-val="{{{{ true }}}}">{step('Makina, ayon sa OR/CR','ccs','cdn','cup')}</sc-if>
-<sc-if value="{{{{ hasPlate }}}}" hint-placeholder-val="{{{{ true }}}}">{step('Dulo ng plaka','end','edn','eup')}</sc-if>
-<sc-if value="{{{{ isCom }}}}" hint-placeholder-val="{{{{ false }}}}"><p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 700">Isasama sa oras ang lakad papunta sa sakayan, paghihintay at pamasahe.</p></sc-if>
+<sc-if value="{{{{ isMotor }}}}" hint-placeholder-val="{{{{ false }}}}">{step('Makina, ayon sa OR/CR','ccs','cdn','cup')}</sc-if>
+<sc-if value="{{{{ hasPlate }}}}" hint-placeholder-val="{{{{ false }}}}">{step('Dulo ng plaka','end','edn','eup')}</sc-if>
+<sc-if value="{{{{ isCom }}}}" hint-placeholder-val="{{{{ true }}}}"><p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 700">Isasama sa oras ang lakad papunta sa sakayan, paghihintay at pamasahe.</p></sc-if>
 </div>
 <div style="margin: 14px 18px 0; display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{{{ rules }}}}" as="r" hint-placeholder-count="3"><div style="padding: 11px 14px 8px; background: {{{{ r.bg }}}}; color: {{{{ r.fg }}}}; border: 3px solid #17155C"><span style="display: block; {B}; font-size: 18px">{{{{ r.t }}}}</span><span style="display: block; margin-top: 3px; font-size: 16px; line-height: 1.25; font-weight: 700">{{{{ r.d }}}}</span></div></sc-for>
 </div>
 <div style="flex: 1"></div>
-<a href="{{{{ go }}}}" style="margin: 0 18px 22px; {BTN}; min-height: 62px; background: #17155C; color: #fff; font-size: 20px">Ito ang gamit ko</a>''','''state = { v: 'b', i: 2, e: 4 };
+<p style="margin: 0 18px 8px; font-size: 17px; font-weight: 700">Kailan gagamitin?</p>
+<div style="display: flex; gap: 10px; padding: 0 18px 22px">
+<a href="Build.dc.html" style="flex: 1.2; {BTN}; padding: 14px 6px 10px; background: #17155C; color: #fff; font-size: 17px">Sa lakad na ito</a>
+<a href="Main.dc.html" style="flex: 1; {BTN}; padding: 14px 6px 10px; background: #fff; font-size: 17px">Palagi</a>
+</div>''','''state = { v: 'a', i: 2, e: 4 };
 renderVals() {
 const s = this.state, ccl = [110,125,155,250,399,400,500,650], cc = ccl[s.i], legal = cc >= 400;
 const day = { 1:'Lunes',2:'Lunes',3:'Martes',4:'Martes',5:'Miyerkoles',6:'Miyerkoles',7:'Huwebes',8:'Huwebes',9:'Biyernes',0:'Biyernes' }[s.e];
@@ -339,7 +388,7 @@ const W = { bg: '#fff', fg: '#17155C' }, Y = { bg: '#FFD400', fg: '#17155C' }, R
 const rules = s.v === 'a' ? [{ t: 'Huling biyahe', d: 'Uuwi ka bago magsara ang tren at bus.', ...Y }, { t: 'Tantiya muna', d: 'Tantiya ang oras at pamasahe. Nasa Google Maps ang aktuwal na sakay.', ...W }, { t: 'Walang coding', d: 'Hindi kailangan ng parking o toll.', ...W }]
 : s.v === 'b' ? [legal ? { t: 'Puwede sa expressway', d: 'Class 1 ang toll, kapareho ng kotse. Kasama sa budget.', ...W } : { t: 'Bawal sa expressway', d: 'Kulang sa 400 cc. Hindi ka dadaan doon, kahit mas mabilis.', ...R }, { t: 'Coding', d: 'Exempt sa MMDA. Sa Makati, tingnan muna: iba-iba ang sabi.', ...Y }, { t: 'Parking ng motor', d: 'Dagdag 5 minuto bawat hinto.', ...W }]
 : [{ t: 'Puwede sa expressway', d: 'Kasama ang toll sa budget. May RFID ka dapat.', ...W }, { t: 'Coding tuwing ' + day, d: '7 hanggang 10 AM at 5 hanggang 8 PM. Makati, buong araw.', ...R }, { t: 'Parking', d: 'Dagdag 10 minuto at bayad bawat hinto.', ...Y }];
-return { a: b('a'), b: b('b'), c: b('c'), rules, isMotor: s.v === 'b', hasPlate: s.v === 'c', isCom: s.v === 'a', go: s.v === 'a' ? 'TicketC.dc.html' : 'Build.dc.html', ccs: cc + ' cc', end: String(s.e),
+return { a: b('a'), b: b('b'), c: b('c'), rules, isMotor: s.v === 'b', hasPlate: s.v === 'c', isCom: s.v === 'a', ccs: cc + ' cc', end: String(s.e),
 plate: s.v === 'a' ? 'Commute' : s.v === 'b' ? cc + ' cc' : 'Dulo ' + s.e, sub: s.v === 'a' ? 'Jeep, bus, tren, lakad' : s.v === 'b' ? (legal ? 'Motor, puwede sa expressway' : 'Motor, hindi pang-expressway') : 'Kotse, coding tuwing ' + day,
 cdn: () => this.setState({ i: Math.max(0, s.i - 1) }), cup: () => this.setState({ i: Math.min(7, s.i + 1) }), edn: () => this.setState({ e: (s.e + 9) % 10 }), eup: () => this.setState({ e: (s.e + 1) % 10 }) };
 }''',back='Build.dc.html')
@@ -358,7 +407,7 @@ page('Papers.dc.html','Mga dala ko','#FFB3CB','Dala ko',f"""
 <div style="flex: 1"></div>
 <a href="Prompt.dc.html" style="margin: 0 18px 22px; {BTN}; min-height: 64px; background: #17155C; color: #fff; font-size: 18px">Sabihin sa AI</a>""","""state = { on: [true, true, false, true, true, true, false] };
 renderVals() {
-const d = [['Valid ID','Papel'],['Cash','₱1,500'],['Birth cert','Kukunin sa PSA'],['Appointment','DFA, 2:00 PM'],['OR/CR','Papel ng motor'],['Helmet','Gamit'],['Eco bag','Para sa grocery']];
+const d = [['Valid ID','Papel'],['Cash','₱1,500'],['Birth cert','Kukunin sa PSA'],['Appointment','DFA, 2:00 PM'],['Beep card','Para sa tren'],['Payong','Gamit'],['Eco bag','Para sa grocery']];
 return { items: d.map((x, i) => { const o = this.state.on[i]; return { n: x[0], d: i === 2 && o ? 'Hindi na dadaan sa PSA' : x[1], on: o, s: o ? 'Meron' : 'Wala pa', bg: o ? '#8FE0B0' : '#fff', dot: o ? '#17155C' : 'transparent', flip: () => this.setState({ on: this.state.on.map((v, j) => j === i ? !v : v) }) }; }) };
 }""")
 
@@ -375,9 +424,9 @@ page('Days.dc.html','Anong araw','#2B2A86','Anong araw?',f"""
 <div style="flex: 1"></div>
 <a href="{{{{ go }}}}" style="margin: 0 18px 22px; {BTN}; min-height: 62px; background: #FFD400; font-size: 19px">{{{{ cta }}}}</a>""","""state = { p: 6 };
 renderVals() {
-const D = [['Mar 29','Ngayon, kaya pa','4:15',1,'Kaya pa ngayon, pero 40 minuto lang ang palugit mo bago ang DFA.'],['Miy 30','Rizal Day','',0,'Sarado ang mga opisina ng gobyerno.'],['Huw 31','Tumawag muna','?',2,'Huling araw ng taon. Tawagan muna kung bukas sila.'],['Biy 1','Bagong Taon','',0,'Sarado ang mga opisina ng gobyerno.'],['Sab, Lin','Sarado ang opisina','',0,'Walang pasok ang PSA at DFA sa plano mo.'],['Lun 4','Mahaba ang pila','5:10',3,'Malamang mahaba ang pila. Lampas ka sa 4:30.'],['Mar 5','Pinakamabilis','3:55',4,'Pinakamaaga ang uwi. Ilipat mo muna ang DFA appointment sa araw na ito.']];
+const D = [['Mar 29','Ngayon, kaya pa','4:50',1,'Kaya pa ngayon, pero 30 minuto lang ang palugit mo bago ang DFA.'],['Miy 30','Rizal Day','',0,'Sarado ang mga opisina ng gobyerno.'],['Huw 31','Tumawag muna','?',2,'Huling araw ng taon. Tawagan muna kung bukas sila.'],['Biy 1','Bagong Taon','',0,'Sarado ang mga opisina ng gobyerno.'],['Sab, Lin','Sarado ang opisina','',0,'Walang pasok ang PSA at DFA sa plano mo.'],['Lun 4','Mahaba ang pila','5:25',1,'Malamang mahaba ang pila. 5 minuto na lang bago ang 5:30 mo.'],['Mar 5','Pinakamabilis','4:30',4,'Pinakamaaga ang uwi. Ilipat mo muna ang DFA appointment sa araw na ito.']];
 const s = this.state;
-return { why: D[s.p][4], cta: D[s.p][3] === 3 ? 'Bakit hindi kasya' : D[s.p][3] === 0 ? 'Pumili ng iba' : 'Gamitin ang araw na ito', go: D[s.p][3] === 3 ? 'NoFit.dc.html' : D[s.p][3] === 0 ? 'Days.dc.html' : 'Ticket.dc.html',
+return { why: D[s.p][4], cta: D[s.p][3] === 0 ? 'Pumili ng iba' : 'Gamitin ang araw na ito', go: D[s.p][3] === 0 ? 'Days.dc.html' : 'Ticket.dc.html',
 days: D.map((d, i) => { const off = d[3] === 0, on = i === s.p; return { n: d[0], w: d[1], t: d[2], on, bg: on ? '#FFD400' : off ? '#17155C' : '#fff', fg: off && !on ? '#fff' : '#17155C', bd: on ? '#fff' : '#17155C', pick: () => this.setState({ p: i }) }; }) };
 }""",headcol='#fff',back='Build.dc.html')
 
@@ -386,7 +435,7 @@ page('NoFit.dc.html','Hindi kasya lahat','#D91E18','Hindi kasya lahat',f"""
 <div style="margin: 0 18px; padding: 14px 16px 12px; background: #fff; border: 4px solid #17155C">
 <span style="display: block; font-size: 17px; font-weight: 700">Sa Grocery, lampas ka ng</span><span style="display: block; {B}; font-size: 54px; color: #D91E18">55 min</span>
 <div style="position: relative; height: 40px; margin-top: 8px; border: 3px solid #17155C; background: #C9CCDA"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: 90%; background: #8FE0B0"></div><div style="position: absolute; left: 90%; right: 0; top: 0; bottom: 0; background: #D91E18; border-left: 3px solid #17155C"></div></div>
-<div style="display: flex; justify-content: space-between; margin-top: 5px; font-size: 15px; font-weight: 900"><span>8:00 alis</span><span>4:30 gusto mo, 5:25 abot</span></div>
+<div style="display: flex; justify-content: space-between; margin-top: 5px; font-size: 15px; font-weight: 900"><span>8:00 alis</span><span>5:30 gusto mo, 6:25 abot</span></div>
 </div>
 <p style="margin: 20px 18px 10px; font-size: 18px; font-weight: 700; color: #fff">Tatlong paraan para kumasya</p>
 <div style="margin: 0 18px; display: flex; flex-direction: column; gap: 10px">
@@ -398,19 +447,19 @@ page('NoFit.dc.html','Hindi kasya lahat','#D91E18','Hindi kasya lahat',f"""
 <div style="flex: 1"></div>
 <a href="Ticket.dc.html" style="margin: 0 18px 22px; {BTN}; min-height: 62px; background: #17155C; color: #fff; font-size: 20px">Ayusin ang ruta</a>""","""state = { p: 0 };
 renderVals() {
-const O = [['Alisin ang Grocery','Uwi 4:15. May 40 minutong palugit bago ang DFA.'],['Uwi nang 5:30','Kasya lahat. Mas gagabihin ka ng isang oras.'],['Kumain nang 30 min','Uwi 4:15 pa rin, pero wala nang palugit sa DFA.']];
+const O = [['Alisin ang Grocery','Uwi 4:50. May 30 minutong palugit bago ang DFA.'],['Uwi nang 6:30','Kasya lahat. Mas gagabihin ka ng isang oras.'],['Maikling Grocery','30 minuto, sa tindahang malapit sa bahay. Uwi 5:25.']];
 return { opts: O.map((o, i) => ({ t: o[0], d: o[1], on: i === this.state.p, bg: i === this.state.p ? '#FFD400' : '#fff', pick: () => this.setState({ p: i }) })) };
-}""",headcol='#fff',back='Build.dc.html')
+}""",headcol='#fff',back='Ticket.dc.html')
 
 # 15 BEFORE
 def ck(k,t,d):
     return f"""<button onClick="{{{{ {k}.flip }}}}" aria-pressed="{{{{ {k}.on }}}}" style="display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 9px 14px 6px; background: {{{{ {k}.bg }}}}; border: 3px solid #17155C; text-align: left"><span aria-hidden="true" style="flex: none; width: 34px; height: 34px; box-sizing: border-box; border: 4px solid #17155C; border-radius: 50%; background: {{{{ {k}.dot }}}}"></span><span style="flex: 1"><span style="display: block; {B}; font-size: 19px">{t}</span><span style="display: block; margin-top: 2px; font-size: 16px; line-height: 1.2; font-weight: 700">{d}</span></span></button>"""
 page('Before.dc.html','Bago umalis','#FFD400','Bago umalis',f"""
-<div style="margin: 0 18px; display: flex; align-items: flex-end; justify-content: space-between"><div><span style="display: block; font-size: 18px; font-weight: 700">Umalis nang</span><span style="display: block; {B}; font-size: 76px; line-height: 0.95">8:00</span></div><span style="width: 132px; padding-bottom: 6px; font-size: 16px; line-height: 1.3; font-weight: 700; text-align: right">Pinakahuli na ang 8:40 para abot sa DFA</span></div>
+<div style="margin: 0 18px; display: flex; align-items: flex-end; justify-content: space-between"><div><span style="display: block; font-size: 18px; font-weight: 700">Umalis nang</span><span style="display: block; {B}; font-size: 76px; line-height: 0.95">8:00</span></div><span style="width: 132px; padding-bottom: 6px; font-size: 16px; line-height: 1.3; font-weight: 700; text-align: right">Pinakahuli na ang 8:30 para abot sa DFA</span></div>
 <div style="margin: 18px 18px 0; display: flex; flex-direction: column; gap: 9px">
 {ck('a','Valid ID','Hahanapin sa PSA at DFA')}
-{ck('b','₱1,500 na cash','Kasama ang gas at parking')}
-{ck('c','OR/CR at helmet','Para sa motor')}
+{ck('b','₱1,500 na cash','Kasama ang pamasahe')}
+{ck('c','Beep card','May load para sa tren')}
 {ck('d','Tawagan ang PSA','Luma na ang oras na naka-save')}
 </div>
 <a href="PlanB.dc.html" style="margin: 14px 18px 0; padding: 14px 16px 11px; background: #17155C; color: #fff; display: flex; align-items: center; justify-content: space-between"><span><span style="display: block; {B}; font-size: 22px; color: #FFD400">May Plan B ka</span><span style="display: block; margin-top: 3px; font-size: 16px; font-weight: 700">Kung mag-offline ang PSA</span></span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD400" stroke-width="3.5" aria-hidden="true"><path d="M8 4l8 8-8 8"></path></svg></a>
@@ -429,13 +478,13 @@ return { a: f('a'), b: f('b'), c: f('c'), d: f('d'), cta: left ? 'Alis, kulang '
 def leg(t,n):
     return f'<div style="border-top: 2px dashed #17155C; padding: 8px 0 5px"><span style="display: block; font-size: 15px; font-weight: 900">{t}</span><span style="display: block; {B}; font-size: 17px">{n}</span></div>'
 page('PlanB.dc.html','Plan B','#8FE0B0','Plan B',f"""
-<div style="margin: 0 18px; padding: 13px 16px 10px; background: #fff; border: 4px solid #17155C"><span style="display: block; font-size: 17px; font-weight: 700">Pinakamadaling pumalya</span><span style="display: block; {B}; font-size: 40px; color: #D91E18">PSA, 9:00</span><span style="display: block; margin-top: 4px; font-size: 17px; line-height: 1.3; font-weight: 700">Hindi ka makakapasok sa DFA kung wala ang birth certificate.</span></div>
+<div style="margin: 0 18px; padding: 13px 16px 10px; background: #fff; border: 4px solid #17155C"><span style="display: block; font-size: 17px; font-weight: 700">Pinakamadaling pumalya</span><span style="display: block; {B}; font-size: 40px; color: #D91E18">PSA, 8:50</span><span style="display: block; margin-top: 4px; font-size: 17px; line-height: 1.3; font-weight: 700">Hindi ka makakapasok sa DFA kung wala ang birth certificate.</span></div>
 <svg width="354" height="96" viewBox="0 0 354 96" aria-hidden="true" style="flex: none; margin: 0 18px; display: block"><path d="M177 0V34C177 60 88 44 88 96M177 34C177 60 266 44 266 96" fill="none" stroke="#17155C" stroke-width="34"></path><path d="M177 0V34C177 60 88 44 88 96M177 34C177 60 266 44 266 96" fill="none" stroke="#FFD400" stroke-width="4" stroke-dasharray="12 9"></path></svg>
 <div style="display: flex; gap: 12px; margin: 0 18px">
-<div style="flex: 1; padding: 12px 12px 6px; background: #fff; border: 4px solid #17155C"><span style="display: block; font-size: 15px; font-weight: 700">Kung bukas</span><span style="display: block; {B}; font-size: 24px; margin-bottom: 9px">Plan A</span>{leg('9:00','PSA')}{leg('11:00','Parcel')}{leg('11:30','Kain')}{leg('2:00','DFA')}</div>
-<div style="flex: 1; padding: 12px 12px 6px; background: #FFD400; border: 4px solid #17155C"><span style="display: block; font-size: 15px; font-weight: 700">Kung offline</span><span style="display: block; {B}; font-size: 24px; margin-bottom: 9px">Plan B</span>{leg('10:00','Parcel')}{leg('10:30','PSA, sangay 2')}{leg('12:10','Kain')}{leg('2:00','DFA')}</div>
+<div style="flex: 1; padding: 12px 12px 6px; background: #fff; border: 4px solid #17155C"><span style="display: block; font-size: 15px; font-weight: 700">Kung bukas</span><span style="display: block; {B}; font-size: 24px; margin-bottom: 9px">Plan A</span>{leg('8:50','PSA')}{leg('10:55','Parcel')}{leg('11:20','Kain')}{leg('1:30','DFA')}</div>
+<div style="flex: 1; padding: 12px 12px 6px; background: #FFD400; border: 4px solid #17155C"><span style="display: block; font-size: 15px; font-weight: 700">Kung offline</span><span style="display: block; {B}; font-size: 24px; margin-bottom: 9px">Plan B</span>{leg('9:30','PSA, sangay 2')}{leg('11:20','Parcel')}{leg('11:40','Kain')}{leg('1:35','DFA')}</div>
 </div>
-<div style="margin: 14px 18px 0; padding: 13px 16px 10px; background: #17155C; color: #fff"><span style="display: block; {B}; font-size: 19px; color: #FFD400">Magpasya bago mag-9:15</span><span style="display: block; margin-top: 4px; font-size: 17px; line-height: 1.35; font-weight: 700">Uwi pa rin ng 4:15, pero 10 minuto na lang ang palugit sa DFA.</span></div>
+<div style="margin: 14px 18px 0; padding: 13px 16px 10px; background: #17155C; color: #fff"><span style="display: block; {B}; font-size: 19px; color: #FFD400">Magpasya bago mag-9:15</span><span style="display: block; margin-top: 4px; font-size: 17px; line-height: 1.35; font-weight: 700">Uwi pa rin ng 4:50, pero 45 minuto na lang ang kain.</span></div>
 <div style="flex: 1"></div>
 <a href="Before.dc.html" style="margin: 0 18px 22px; {BTN}; min-height: 62px; background: #D91E18; color: #fff; font-size: 20px">Sige, itabi ito</a>""",back='Before.dc.html')
 
@@ -445,16 +494,16 @@ page('Share.dc.html','Ibahagi ang lakad','#D91E18','Ibahagi',f"""
 {perf('#D91E18','0')}
 <div style="background: #FFB3CB; padding: 12px 18px 14px"><span style="display: block; font-size: 16px; font-weight: 700">Lakad na puwedeng kopyahin</span><span style="display: block; {B}; font-size: 40px">Passport</span>
 <div style="margin-top: 10px; border-top: 2px dashed #17155C; padding-top: 10px; font-size: 18px; line-height: 1.5; font-weight: 900">ATM, PSA, Parcel, Kain, DFA</div>
-<div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 16px; font-weight: 700"><span>5 hinto, ₱1,405</span><span>{{{{ from }}}}</span></div></div>
+<div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 16px; font-weight: 700"><span>5 hinto, ₱1,395</span><span>{{{{ from }}}}</span></div></div>
 {perf('#D91E18','9px')}
 </div>
 <p style="margin: 28px 18px 10px; font-size: 18px; font-weight: 700; color: #fff">Ano ang isasama?</p>
 <div style="margin: 0 18px; display: flex; flex-direction: column; gap: 9px">
 {ck('a','Oras at bayad','Para may basehan sila')}
 {ck('b','Saan ka manggagaling','Mas ligtas kung hindi')}
-{ck('c','Uri ng sasakyan mo','Hindi kasama ang plaka')}
+{ck('c','Uri ng sakay mo','Hindi kasama ang plaka')}
 </div>
-<p style="margin: 14px 18px 0; font-size: 17px; line-height: 1.4; font-weight: 700; color: #fff">Ilalagay ng kaibigan mo ang sarili niyang simula at sasakyan. Aayusin ulit ng A* ang ruta para sa kanya.</p>
+<p style="margin: 14px 18px 0; font-size: 17px; line-height: 1.4; font-weight: 700; color: #fff">Ilalagay ng kaibigan mo ang sarili niyang simula at sakay. Aayusin ulit ng A* ang ruta para sa kanya.</p>
 <div style="flex: 1"></div>
 <div style="display: flex; gap: 10px; padding: 0 18px 22px">
 <button style="flex: 1; {BTN}; background: #fff; font-size: 17px">QR</button>
@@ -476,35 +525,13 @@ page('Settings.dc.html','Mga setting','#8FD3F4','Ayos ng app',f"""
 {st('vo','Boses sa biyahe','Babasahin ang susunod na hinto para hindi ka titingin sa phone.')}
 {st('en','English','Palitan ang wika ng app.')}
 </div>
-<div style="margin: 16px 18px 0; border-top: 4px solid #17155C; padding-top: 14px; font-size: 17px; line-height: 1.4; font-weight: 700">Nasa phone mo lang ang mga lakad, lokasyon at sasakyan mo. Walang login. Bukas pa rin ang plano kahit walang signal.</div>
+<div style="margin: 16px 18px 0; border-top: 4px solid #17155C; padding-top: 14px; font-size: 17px; line-height: 1.4; font-weight: 700">Nasa phone mo lang ang mga lakad, lokasyon at sakay mo. Walang login. Bukas pa rin ang plano kahit walang signal.</div>
 <div style="flex: 1"></div>
 <button style="margin: 0 18px 22px; {BTN}; min-height: 62px; background: #D91E18; color: #fff; font-size: 18px">Burahin lahat ng data</button>""","""state = { ai: true, d3: true, vo: true, en: false };
 renderVals() {
 const s = this.state, f = (k) => ({ on: s[k], tr: s[k] ? '#8FE0B0' : '#C9CCDA', side: s[k] ? 'flex-end' : 'flex-start', flip: () => this.setState({ [k]: !s[k] }) });
 return { ai: f('ai'), d3: f('d3'), vo: f('vo'), en: f('en') };
 }""")
-
-# 19 COMMUTER TICKET
-page('TicketC.dc.html','Ticket ng commuter','#D91E18','Ito ang ruta mo',f'''
-<div style="margin: 2px 16px 0">
-{perf('#D91E18','0')}
-<div style="background: #FFB3CB; padding: 10px 16px 10px">
-<div style="display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 10px"><div><span style="display: block; font-weight: 700">Cubao 8:00, commute</span><span style="display: block; {B}; font-size: 38px">Passport</span></div><div style="text-align: right"><span style="display: block; font-weight: 700">Uwi</span><span style="display: block; {B}; font-size: 26px">4:50</span></div></div>
-{row('8:10','ATM','Lakad lang, 10 minuto','+ cash')}
-{row('8:50','PSA','Tren, jeep. 1 oras 30 minuto, ₱155','+ birth cert')}
-{row('10:55','Parcel','Jeep, 15 minuto','+ parcel')}
-{row('11:20','Kain','Lakad lang. 1 oras, mga ₱180','busog')}
-{row('1:30','DFA','Tren, bus. 30 minutong palugit, ₱950','passport')}
-<div style="border-top: 3px solid #17155C; padding-top: 10px; display: flex; justify-content: space-between; font-size: 17px; font-weight: 900"><span>Pamasahe mga ₱110</span><span>Kabuuan ₱1,395</span></div>
-</div>
-{perf('#D91E18','9px')}
-</div>
-<div style="margin: 14px 16px 0; padding: 11px 14px 9px; background: #fff; border: 3px solid #17155C; font-weight: 700; line-height: 1.3; display: flex; align-items: center; gap: 12px"><span style="flex: 1">Kasama na ang paghihintay at paglakad sa oras.</span><a href="Vehicle.dc.html" style="flex: none; min-height: 44px; box-sizing: border-box; padding: 11px 10px 6px; background: #FFD400; border: 3px solid #17155C; font-weight: 900">Ibang sakay</a></div>
-<div style="flex: 1"></div>
-<div style="display: flex; gap: 10px; padding: 0 16px 22px">
-<a href="Map.dc.html" style="flex: 1; {BTN}; background: #fff; font-size: 18px">Mapa</a>
-<a href="Ride.dc.html" style="flex: 1.5; {BTN}; background: #FFD400; font-size: 18px">Mga sakay</a>
-</div>''',headcol='#fff',back='Vehicle.dc.html')
 
 # 20 RIDE
 def ride(kind,sign,off,t,fare,col,last=False):
@@ -530,10 +557,10 @@ page('Ride.dc.html','Mga sakay papunta sa PSA','#8FD3F4','Papunta sa PSA',f'''
 <div style="display: flex; gap: 10px; padding: 0 18px 22px">
 <a href="Go.dc.html" style="flex: 1; {BTN}; background: #fff; font-size: 17px">Nakasakay</a>
 <a href="https://www.google.com/maps/dir/?api=1&amp;destination=PSA+East+Avenue+Quezon+City&amp;travelmode=transit" target="_blank" rel="noopener" style="flex: 1.15; {BTN}; background: #D91E18; color: #fff; font-size: 17px">Google Maps</a>
-</div>''',back='TicketC.dc.html')
+</div>''',back='Go.dc.html')
 
 
-names=[('Main','1 Home'),('Prompt','2 Sabihin mo (AI)'),('Build','3 Buuin ang lakad'),('Stop','4 Isang hinto'),('Ticket','5 Ticket, ang plano'),('Solve','6 Bakit ito? (A*)'),('Map','7 Mapa 3D'),('Go','8 Nasa lakad'),('Problem','9 May problema'),('Replan','10 Bagong ruta'),('Papers','11 Dala ko'),('Vehicle','12 Sasakyan ko'),('Days','13 Anong araw?'),('NoFit','14 Hindi kasya lahat'),('Before','15 Bago umalis'),('PlanB','16 Plan B'),('Share','17 Ibahagi'),('Settings','18 Ayos ng app'),('TicketC','19 Ticket ng commuter'),('Ride','20 Mga sakay')]
+names=[(n,f'{i+1} {t}') for i,(n,t) in enumerate([('Main','Home'),('Prompt','Sabihin o i-type (AI)'),('Build','Buuin ang lakad'),('Stop','Isang hinto'),('Vehicle','Sakay ko'),('Days','Anong araw?'),('Ticket','Ticket, ang plano'),('Solve','Bakit ito? (A*)'),('NoFit','Hindi kasya lahat'),('Map','Mapa 3D'),('Baguio','Ticket: kotse'),('Bills','Ticket: motor'),('Before','Bago umalis'),('PlanB','Plan B'),('Share','Ibahagi'),('Go','Nasa lakad'),('Ride','Mga sakay'),('Problem','May problema'),('Replan','Bagong ruta'),('GoB','Nasa lakad, Plan B'),('Papers','Dala ko'),('Settings','Ayos ng app')])]
 c=json.load(open('project/canvas.json'));c['boards']={};c['order']=[]
 for i,(n,t) in enumerate(names):
     c['boards'][n+'.dc.html']={"x":(i%6)*470,"y":(i//6)*964,"w":390,"h":844,"title":t,"is_interactive":True};c['order'].append(n+'.dc.html')
