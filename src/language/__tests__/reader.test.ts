@@ -140,6 +140,8 @@ describe('looking around', () => {
     ['gala sa batangas beach at kainan', ['Batangas', ['dagat', 'kainan'], []]],
     ['Mamasyal sa San Jose, gusto ko ng falls', ['San Jose', ['kalikasan'], []]],
     ['Bakasyon sa Boracay tapos dentist', ['Boracay', [], ['dentist']]],
+    ['Gala sa Palawan', ['Palawan', [], []]],
+    ['Gala sa Intramuros', ['Intramuros', [], []]],
     ['Gala sa mall', [null, [], ['mall']]],
     ['Kain sa Jollibee', [null, [], ['meal']]],
     ['Gala bukas', [null, [], []]],

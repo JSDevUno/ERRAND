@@ -62,7 +62,8 @@ on every change to it or to `rules.json`:
 1. Gets places, towns, and borders from OpenStreetMap, using the categories in
    `rules.json` and OpenStreetMap's own list of what each category means.
 2. Orders them by yearly Wikipedia page views (QRank), then by how well the map
-   describes them, then by distance. A page shared by a whole brand does not count.
+   describes them, then by distance. A sight without a link is matched to its page by
+   name and position, using Wikidata. A page shared by a whole brand does not count.
 3. Leaves out private places, plaques, and anything close to an active volcano.
 4. Writes `index.json` with all area names, and one small file per area, to the
    branch `explore-data`. If too little is found, the old files stay.

@@ -12,6 +12,7 @@ import {
   simplify,
   type Tags,
   toPlaces,
+  withPages,
 } from '../list.ts';
 
 const RULES = json.explore;
@@ -74,7 +75,7 @@ describe('categories', () => {
   });
 
   it('stops when the rules name a category that does not exist', () => {
-    const interests = [{ id: 'x', presets: ['made/up'], ifKnown: [] }];
+    const interests = [{ id: 'x', isUsual: true, presets: ['made/up'], ifKnown: [] }];
     expect(() => filtersFor({ ...RULES, interests }, PRESETS)).toThrow('made/up');
   });
 
@@ -101,6 +102,20 @@ describe('places', () => {
         feature({ natural: 'peak', wikidata: 'Q2' }),
       ]),
     ).toHaveLength(1);
+  });
+
+  it('links a famous place to its page by name', () => {
+    const page = { id: 'Q4', name: 'Chocolate Hills', lat: 14.02, lng: 121 };
+    const features = [
+      feature({ tourism: 'attraction', name: 'Chocolate Hills' }),
+      feature({ tourism: 'attraction', name: 'Chocolate Hills' }, at(16, 121)),
+      feature({ amenity: 'restaurant', name: 'Chocolate Hills' }, at(14.02, 121)),
+      feature({ tourism: 'attraction', name: 'Chocolate Hills Park' }),
+    ];
+    const linked = withPages(features, [page], RULES, PRESETS);
+    expect(linked.map(({ tags }) => tags.wikidata ?? null)).toEqual(['Q4', null, null, null]);
+    const taken = [feature({ tourism: 'attraction', wikidata: 'Q4' }), ...features];
+    expect(withPages(taken, [page], RULES, PRESETS)).toEqual(taken);
   });
 
   it('lists nothing on top of an active volcano', () => {

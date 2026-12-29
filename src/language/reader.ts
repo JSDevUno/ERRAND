@@ -115,6 +115,8 @@ interface Vocabulary {
   /** Words for looking around, followed by the name of an area. */
   explore: RegExp;
   interests: { id: string; pattern: RegExp }[];
+  /** Kinds of stops people visit for fun. */
+  outings: ReadonlySet<string>;
 }
 
 /** Up to five words, ending before a word that starts something else. */
@@ -157,6 +159,7 @@ function vocabularyOf(rules: BaseRules): Vocabulary {
       id,
       pattern: new RegExp(word(anyOf(words)), 'g'),
     })),
+    outings: new Set(rules.explore.interests.map(({ kind }) => kind)),
   };
   vocabularies.set(rules, made);
   return made;
@@ -209,8 +212,10 @@ function readArea(text: string, vocabulary: Vocabulary) {
     .flatMap(({ pattern }) => allMatches(pattern, full).map((like) => like.index))
     .filter((index) => index > 0);
   const name = full.slice(0, Math.min(full.length, ...likes)).trim();
-  // "Gala sa mall" is an ordinary stop.
-  const isStop = findKinds(name, vocabulary).some(({ from, to }) => to - from === name.length);
+  // "Gala sa mall" is an ordinary stop. "Gala sa Palawan" is not about sending money.
+  const isStop = findKinds(name, vocabulary).some(
+    ({ kind, from, to }) => to - from === name.length && vocabulary.outings.has(kind),
+  );
   if (isStop) return null;
   const length = match[0].length - full.length + name.length;
   return { place: titleCase(name), text: blank(text, match.index, length) };

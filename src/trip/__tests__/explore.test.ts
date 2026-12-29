@@ -86,6 +86,12 @@ describe('choosing what to show', () => {
     expect(found).toEqual(['Plain', 'Famous']);
   });
 
+  it('lets several likes take turns', () => {
+    const food = ['A', 'B', 'C'].map((name) => sight({ name, interest: unusual.id }));
+    const found = sightsFor([...food, sight({ name: 'D' })], [unusual.id, usual.id], interests);
+    expect(found.map(({ name }) => name)).toEqual(['A', 'D', 'B', 'C']);
+  });
+
   it('offers only interests that have places', () => {
     const found = interestsIn({ places: [list[1]!], near: [list[0]!] }, interests);
     expect(found.map(({ id }) => id).sort()).toEqual([usual.id, unusual.id].sort());

@@ -117,7 +117,10 @@ export function interestsIn(list: AreaList, interests: readonly Interest[]): Int
   return interests.filter(({ id }) => found.has(id));
 }
 
-/** Places that fit what the user likes. With no choice, usual sights and anything well known. */
+/**
+ * Places that fit what the user likes. With no choice, usual sights and anything
+ * well known. Several likes take turns, so one does not push the others down.
+ */
 export function sightsFor(
   sights: readonly Sight[],
   liked: readonly string[],
@@ -125,11 +128,21 @@ export function sightsFor(
 ): Sight[] {
   const isUsual = new Set(interests.filter((other) => other.isUsual).map(({ id }) => id));
   const known = new Set(interests.map(({ id }) => id));
-  return sights.filter(({ interest, readers }) => {
+  const fitting = sights.filter(({ interest, readers }) => {
     // A newer list can have an interest these rules do not describe yet.
     if (!known.has(interest)) return false;
     return liked.length > 0 ? liked.includes(interest) : isUsual.has(interest) || readers > 0;
   });
+  if (liked.length < 2) return fitting;
+  const turns = new Map<string, number>();
+  return fitting
+    .map((sight) => {
+      const turn = turns.get(sight.interest) ?? 0;
+      turns.set(sight.interest, turn + 1);
+      return { sight, turn };
+    })
+    .sort((a, b) => a.turn - b.turn)
+    .map(({ sight }) => sight);
 }
 
 export const kmFrom = (from: LatLng, sight: Sight): number => distanceKm(from, sight.at);
