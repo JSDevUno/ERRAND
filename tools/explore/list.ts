@@ -30,13 +30,20 @@ export interface ExploreRules {
   most: number;
   biggestKm: number;
   knownFrom: number;
+  /** How far a page's position may be from the place with the same name. */
+  samePageKm: number;
   /** Nothing is listed this close to an active volcano. */
   volcanoKm: number;
   /** Categories that are never listed, even with another category. */
   never: readonly string[];
   notForVisitors: readonly string[];
   areaWords: readonly string[];
-  interests: readonly { id: string; presets: readonly string[]; ifKnown: readonly string[] }[];
+  interests: readonly {
+    id: string;
+    isUsual: boolean;
+    presets: readonly string[];
+    ifKnown: readonly string[];
+  }[];
 }
 
 export interface Place extends Point {
@@ -155,6 +162,48 @@ export function sharedPages(features: readonly Feature[]): Set<string> {
   return shared;
 }
 const SAME_PLACE_KM = 2;
+
+/** An encyclopedia page about something with a position. */
+export interface Page extends Point {
+  id: string;
+  name: string;
+}
+
+/**
+ * Many famous places are on the map without a link to their page. Each page is
+ * given to the nearest sight with exactly its name.
+ */
+export function withPages(
+  features: readonly Feature[],
+  pages: readonly Page[],
+  rules: ExploreRules,
+  presets: Presets,
+): Feature[] {
+  const sights = rules.interests
+    .filter((interest) => interest.isUsual)
+    .flatMap((interest) => interest.presets.map((preset) => tagsOf(preset, presets)));
+  const linked = new Set(features.flatMap(({ tags }) => tags.wikidata ?? []));
+  const byName = new Map<string, Feature[]>();
+  for (const feature of features) {
+    const { tags } = feature;
+    if (tags.wikidata || !sights.some((wanted) => fits(tags, wanted))) continue;
+    const name = plain(tags.name ?? '');
+    byName.set(name, [...(byName.get(name) ?? []), feature]);
+  }
+  const found = new Map<string, string>();
+  for (const page of pages) {
+    if (linked.has(page.id)) continue;
+    const [nearest] = (byName.get(plain(page.name)) ?? [])
+      .map((feature) => ({ feature, km: distanceKm(centreOf(feature.box), page) }))
+      .filter(({ km }) => km <= rules.samePageKm)
+      .sort((a, b) => a.km - b.km);
+    if (nearest) found.set(nearest.feature.id, page.id);
+  }
+  return features.map((feature) => {
+    const page = found.get(feature.id);
+    return page ? { ...feature, tags: { ...feature.tags, wikidata: page } } : feature;
+  });
+}
 
 const USEFUL = ['website', 'contact:website', 'opening_hours', 'phone', 'contact:phone', 'image'];
 

@@ -19,6 +19,7 @@ import {
   distanceKm,
   type ExploreRules,
   type Feature,
+  type Page,
   filtersFor,
   isInBox,
   isInside,
@@ -32,11 +33,13 @@ import {
   SPOT,
   type Tags,
   toPlaces,
+  withPages,
 } from './list.ts';
 
 const MAP = 'https://overpass-api.de/api/interpreter';
 const CATEGORIES =
   'https://cdn.jsdelivr.net/npm/@openstreetmap/id-tagging-schema@7/dist/presets.min.json';
+const PAGES = 'https://query.wikidata.org/sparql';
 const READERS = 'https://qrank.toolforge.org/download/qrank.csv.gz';
 const AGENT = { 'User-Agent': 'E-Lakad/1.1 (https://github.com/JSDevUno/ERRAND)' };
 /** South, west, north, east. */
@@ -125,6 +128,29 @@ async function getBorders(ids: readonly string[]): Promise<Map<string, Point[][]
     await pause(5);
   }
   return borders;
+}
+
+/** Every page of the English Wikipedia about something in the Philippines with a position. */
+async function getPages(): Promise<Page[]> {
+  const query = `SELECT ?item ?name ?at WHERE {
+    ?item wdt:P17 wd:Q928; wdt:P625 ?at.
+    ?page schema:about ?item; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?name.
+  }`;
+  const response = await fetch(`${PAGES}?format=json&query=${encodeURIComponent(query)}`, {
+    headers: AGENT,
+  });
+  if (!response.ok) throw new Error(`Wikidata answered ${response.status}`);
+  const { results } = (await response.json()) as {
+    results: { bindings: Record<'item' | 'name' | 'at', { value: string }>[] };
+  };
+  return results.bindings.flatMap(({ item, name, at }) => {
+    const [lng, lat] = /^Point\((\S+) (\S+)\)$/.exec(at.value)?.slice(1).map(Number) ?? [];
+    // "Luneta (park)" and "Burnham Park, Baguio" are titles. The name is the first part.
+    const short = name.value.replace(/ \(.*\)$/, '').replace(/, .*$/, '');
+    return lat === undefined || lng === undefined
+      ? []
+      : [{ id: item.value.split('/').pop() ?? '', name: short, lat, lng }];
+  });
 }
 
 /** Yearly page views of the wanted pages. */
@@ -240,8 +266,12 @@ const categories = await fetch(CATEGORIES, { headers: AGENT });
 if (!categories.ok) throw new Error(`Categories answered ${categories.status}`);
 const presets = (await categories.json()) as Presets;
 
-const features = await getFeatures(filtersFor(explore, presets));
-console.log(`${features.length} things on the map`);
+const onMap = await getFeatures(filtersFor(explore, presets));
+const known = await getPages();
+const features = withPages(onMap, known, explore, presets);
+console.log(`${features.length} things on the map, ${known.length} pages`);
+const added = features.filter((feature, index) => feature !== onMap[index]);
+console.log(`Linked by name: ${added.map(({ tags }) => tags.name).join(', ')}`);
 const parts = await getAreaParts();
 const pages = new Set(
   [...features, ...Object.values(parts).flat()].flatMap(({ tags }: Feature) => tags.wikidata ?? []),

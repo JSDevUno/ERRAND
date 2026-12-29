@@ -62,6 +62,7 @@
     "biggestKm": 12,
     "knownFrom": 500,
     "volcanoKm": 4,
+    "samePageKm": 10,
     "never": ["natural/volcano", "historic/memorial/plaque"],
     "notForVisitors": [
       "private",
@@ -2040,7 +2041,6 @@
         "museo",
         "mines view",
         "strawberry farm",
-        "intramuros",
         "beach",
         "zoo",
         "view deck",
