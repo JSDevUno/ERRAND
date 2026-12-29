@@ -49,3 +49,64 @@ appId: io.github.jsdevuno.lakad
 - tapOn: 'Mga halaga at patakaran'
 - assertVisible: 'Patakaran, bersyon.*'
 - takeScreenshot: 7-values
+
+# Every other screen must open on real Android too.
+- back
+- back
+- tapOn: 'Dala ko'
+- assertVisible: 'Valid ID'
+- back
+- tapOn: 'Sakay ko.*'
+- assertVisible: 'Ano ang sakay mo\?'
+- tapOn: 'Motor'
+- takeScreenshot: 8-ride
+- back
+- tapOn: 'Buksan ang Botika'
+- scrollUntilVisible:
+    element: 'Baguhin'
+- tapOn: 'Baguhin'
+- assertVisible: 'Buuin ang lakad'
+- scrollUntilVisible:
+    element: 'Grocery'
+- tapOn: 'Grocery'
+- assertVisible: 'Isang hinto'
+- takeScreenshot: 9-stop
+- back
+- tapOn: 'Ayusin ang ruta'
+- assertVisible: 'Ito ang ruta mo'
+- tapOn: 'Lakad na'
+- tapOn: 'Ibahagi'
+- tapOn: 'QR'
+- takeScreenshot: 10-share
+- back
+- assertVisible: 'Bago umalis'
+- tapOn: 'Handa na, alis|Alis, kulang.*'
+- tapOn: 'Umalis na'
+- extendedWaitUntil:
+    visible: 'Nasa lakad'
+    timeout: 20000
+- takeScreenshot: 11-go
+- tapOn:
+    text: 'Mga sakay'
+    optional: true
+- takeScreenshot: 12-rides
+- back
+- assertVisible: 'Nasa lakad'
+- tapOn: 'May problema'
+- assertVisible: 'Ano ang nangyari\?'
+- tapOn: 'Sarado o offline.*'
+- extendedWaitUntil:
+    visible: 'Bagong ruta'
+    timeout: 20000
+- takeScreenshot: 13-replan
+- back
+- back
+- tapOn: 'Nandito na'
+- tapOn: 'Tapos na'
+- tapOn: 'Nandito na'
+- tapOn: 'Tapos na'
+- tapOn: 'Nakauwi na'
+- assertVisible: 'Nakauwi ka na'
+- takeScreenshot: 14-done
+- tapOn: 'Balik sa simula'
+- assertVisible: 'Saan tayo\?'
