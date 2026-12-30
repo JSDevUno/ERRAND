@@ -126,7 +126,7 @@ export default function Speak() {
               />
             )}
           </Row>
-          {isAiReady ? null : (
+          {isAiReady && (!isRead || hasAnything) ? null : (
             <Row>
               <Button
                 label={text.speak.byHand}

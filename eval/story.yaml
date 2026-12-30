@@ -1,0 +1,79 @@
+appId: io.github.jsdevuno.lakad
+---
+- launchApp: { permissions: { all: deny } }
+- extendedWaitUntil: { visible: 'Saan tayo\?', timeout: 90000 }
+- extendedWaitUntil: { visible: 'Inihahanda ang AI, .*', timeout: 120000 }
+- extendedWaitUntil: { notVisible: 'AI ng E-Lakad', timeout: 1500000 }
+- takeScreenshot: s01-home
+- tapOn: 'Sabihin'
+- tapOn: 'Saan ka pupunta?'
+- inputText: 'Naka-motor ako. Kape muna, tapos botika, tapos grocery. Kung kaya, gupit'
+- hideKeyboard
+- takeScreenshot: s02-typed
+- tapOn: 'Intindihin'
+- extendedWaitUntil: { visible: '.*hinto ang nakuha', timeout: 300000 }
+- takeScreenshot: s03-understood
+- tapOn: 'Tama, tuloy'
+- extendedWaitUntil: { visible: 'Buuin ang lakad', timeout: 20000 }
+- tapOn: 'Pumili kung saan ka aalis'
+- tapOn: 'Cubao, Quezon City'
+- scrollUntilVisible: { element: 'Kape', centerElement: true }
+- waitForAnimationToEnd
+- tapOn: 'Kape'
+- tapOn: 'Kahit saan malapit'
+- extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
+- takeScreenshot: s04-cafes
+- tapOn: 'Pangalan ng Kape'
+- inputText: 'starbucks'
+- pressKey: Enter
+- extendedWaitUntil: { visible: 'Starbucks.*km', timeout: 60000 }
+- waitForAnimationToEnd
+- tapOn: { text: 'Starbucks.*km', index: 1 }
+- extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
+- tapOn: 'Ilagay sa lakad'
+- scrollUntilVisible: { element: 'Botika', centerElement: true }
+- waitForAnimationToEnd
+- tapOn: { text: 'Botika', index: 0 }
+- tapOn: 'Kahit saan malapit'
+- extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
+- tapOn: { text: 'Mercury Drug.*km', index: 1 }
+- extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
+- tapOn: 'Ilagay sa lakad'
+- waitForAnimationToEnd
+- takeScreenshot: s05-build
+- tapOn: 'Ayusin ang ruta'
+- extendedWaitUntil: { visible: 'Ito ang ruta mo', timeout: 30000 }
+- extendedWaitUntil: { visible: 'Online.*', timeout: 60000 }
+- waitForAnimationToEnd
+- takeScreenshot: s06-ticket
+- tapOn: 'Mapa'
+- waitForAnimationToEnd: { timeout: 20000 }
+- tapOn: '2D'
+- waitForAnimationToEnd: { timeout: 20000 }
+- takeScreenshot: s07-2d
+- tapOn: '3D'
+- waitForAnimationToEnd: { timeout: 20000 }
+- takeScreenshot: s08-3d
+- back
+- tapOn: 'Bakit?'
+- waitForAnimationToEnd
+- takeScreenshot: s09-why
+- back
+- tapOn: 'Lakad na'
+- waitForAnimationToEnd
+- takeScreenshot: s10-before
+- tapOn: 'Handa na, alis|Alis, kulang.*'
+- tapOn: { text: 'Umalis na', optional: true }
+- extendedWaitUntil: { visible: 'Nasa lakad', timeout: 20000 }
+- takeScreenshot: s11-going
+- repeat:
+    while: { visible: 'Nandito na' }
+    commands:
+      - tapOn: 'Nandito na'
+      - waitForAnimationToEnd
+      - tapOn: 'Tapos na'
+      - waitForAnimationToEnd
+- takeScreenshot: s12-home-bound
+- tapOn: 'Nakauwi na'
+- extendedWaitUntil: { visible: 'Nakauwi ka na', timeout: 20000 }
+- takeScreenshot: s13-done

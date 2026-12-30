@@ -3,7 +3,7 @@ on: { push: { branches: [emulator-check] } }
 permissions: { contents: read, actions: read }
 jobs:
   fast:
-    strategy: { fail-fast: false, matrix: { part: [full] } }
+    strategy: { fail-fast: false, matrix: { part: [story] } }
     name: ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -34,4 +34,4 @@ jobs:
           curl -fsSL https://get.maestro.mobile.dev | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, arch: x86_64, target: default, profile: pixel_6, cores: 4, ram-size: "${{ matrix.part == 'full' && '7168M' || '4096M' }}", disk-size: 12000M, script: 'sh eval/${{ matrix.part }}.sh' }
+        with: { api-level: 34, arch: x86_64, target: default, profile: pixel_6, cores: 4, ram-size: "${{ matrix.part == 'story' && '7168M' || '4096M' }}", disk-size: 12000M, script: 'sh eval/${{ matrix.part }}.sh' }
