@@ -1,23 +1,10 @@
-name: Temporary final checks
+name: Temporary AI on Android
 on: { push: { branches: [emulator-check] } }
-permissions: { contents: write, actions: read }
+permissions: { contents: read, actions: read }
 jobs:
-  places:
+  raw:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22 }
-      - run: node tools/explore/build.ts out
-      - run: |
-          cd out
-          git init -q -b explore-data && git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Places to visit, $(date -u +%F)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" explore-data
-  score:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -26,4 +13,30 @@ jobs:
       - run: |
           docker run -d --name llama -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf unsloth/Qwen3.5-4B-GGUF:Q4_K_M --no-mmproj -c 3072 -np 1 --host 0.0.0.0 --jinja
           for i in $(seq 400); do curl -fs http://127.0.0.1:8080/health >/dev/null && break; sleep 2; done
-          npx --yes tsx eval/eval.ts || docker logs llama | tail -30
+          npx --yes tsx eval/raw.ts || docker logs llama | tail -30
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+      - name: Wait for the APK
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for i in $(seq 80); do gh run download 52661534259 -R JSDevUno/ERRAND -n lakad-apk -D apk 2>/dev/null && break; sleep 20; done; find apk
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo rm -rf /usr/share/dotnet /opt/ghc
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"; free -g; df -h /
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          cores: 4
+          ram-size: 7168M
+          disk-size: 12000M
+          script: sh eval/phone.sh "$(find apk -name '*.apk' | head -n 1)"
