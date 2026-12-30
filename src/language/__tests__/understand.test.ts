@@ -84,6 +84,7 @@ describe('what the AI answers', () => {
     expect(kinds('grocery: school supplies', 'Bili ng school supplies')).toEqual(['grocery']);
     expect(kinds('laundry: Laba', 'Pick up laundry')).toEqual(['laundry']);
     expect(kinds('laundry: Laba', 'Pick up my phone')).toEqual([]);
+    expect(kinds('meal: labas\nnothing: uwi', 'Kain sa labas, uwi')).toEqual(['meal']);
   });
 
   it('takes one area to explore, and makes exact spots stops', () => {

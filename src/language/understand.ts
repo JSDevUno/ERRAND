@@ -17,7 +17,7 @@ const NOTHING = 'nothing';
 const PLACE = 'explore';
 const HAS = 'has';
 const RIDE = 'ride';
-const SPECIAL: ReadonlySet<string> = new Set([PLACE, HAS, RIDE]);
+const SPECIAL: ReadonlySet<string> = new Set([PLACE, HAS, RIDE, NOTHING]);
 
 /** One thing said. `words` is copied from the sentence, which proves it was said. */
 interface Line {
@@ -49,12 +49,13 @@ export function parseAnswer(text: string): Answer | null {
   return lines.length > 0 ? lines : null;
 }
 
-/** Words of a name, without case, accents, or the plural "s". */
+/** Words of a name, without case or accents. */
 const partsOf = (text: string): string[] =>
   normalise(text)
     .split(/[^a-z0-9]+/)
-    .map((part) => (part.length > 3 ? part.replace(/s$/, '') : part))
     .filter(Boolean);
+/** "Waterfalls" and "waterfall" are one thing. In Filipino, "labas" is not "laba". */
+const withoutPlural = (part: string): string => (part.length > 4 ? part.replace(/s$/, '') : part);
 const isSame = (a: string, b: string): boolean => partsOf(a).join(' ') === partsOf(b).join(' ');
 
 type Known = BaseRules['kinds'][number];
@@ -83,9 +84,9 @@ function interestsFor(wanted: readonly string[], { explore }: BaseRules): string
     .filter(({ name, presets, ifKnown }) =>
       wanted.some((like) => {
         if (isSame(name.en, like) || isSame(name.fil, like)) return true;
-        const parts = partsOf(like);
+        const parts = partsOf(like).map(withoutPlural);
         return [...presets, ...ifKnown].some((preset) => {
-          const known = partsOf(readable(preset));
+          const known = partsOf(readable(preset)).map(withoutPlural);
           return parts.length > 0 && parts.every((part) => known.includes(part));
         });
       }),
