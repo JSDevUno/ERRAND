@@ -6,7 +6,7 @@ import { z } from 'zod';
  */
 
 /** Goes up when an older app can no longer read the file. */
-export const FORMAT = 2;
+export const FORMAT = 3;
 
 const clock = z
   .string()
@@ -115,6 +115,11 @@ const kindSchema = z.object({
   name: bothNames,
   minutes: z.number().int().min(1).max(720),
   hours: weeklyHours,
+  /** Map categories, by their OpenStreetMap names. Without any, places are found by name. */
+  presets: z
+    .array(z.string().regex(/^[a-z_]+\/[a-z_]+$/))
+    .max(10)
+    .default([]),
   /** Null when not known. The app says so instead of showing zero. */
   cost: money.nullable().default(null),
   /** Closed on holidays. */
@@ -151,18 +156,6 @@ const interestSchema = z.object({
   presets: z.array(z.string().max(60)).max(40),
   /** Listed only when they have an encyclopedia page. */
   ifKnown: z.array(z.string().max(60)).max(40),
-});
-
-/** What a sentence means, as the AI says it. Parts that were not said stay empty. */
-export const answerSchema = z.object({
-  errands: z
-    .array(z.object({ words: z.string(), kind: z.string(), name: z.string().default('') }))
-    .default([]),
-  explore: z
-    .object({ place: z.string(), likes: z.array(z.string()).default([]) })
-    .default({ place: '', likes: [] }),
-  has: z.array(z.string()).default([]),
-  ride: z.string().default(''),
 });
 
 export const rulesSchema = z
@@ -214,7 +207,8 @@ export const rulesSchema = z
       .array(
         z.object({
           text: z.string().max(200),
-          answer: answerSchema,
+          /** Lines as the AI should write them. See src/language/understand.ts. */
+          answer: z.string().max(300),
         }),
       )
       .max(6)

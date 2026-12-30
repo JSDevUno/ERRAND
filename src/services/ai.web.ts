@@ -27,12 +27,17 @@ export const ai: Ai = {
   },
   async download() {
     setStatus({ state: 'downloading', progress: 40 });
-    setTimeout(() => status.state === 'downloading' && setStatus({ state: 'ready' }), 2000);
+    setTimeout(() => {
+      if (status.state !== 'downloading') return;
+      setStatus({ state: 'preparing', progress: 60 });
+      setTimeout(() => status.state === 'preparing' && setStatus({ state: 'ready' }), 2000);
+    }, 2000);
   },
   pause: () => setStatus({ state: 'missing' }),
   async remove() {
     if (standInAi) setStatus({ state: 'missing' });
   },
+  learn: () => undefined,
   prepare: () => undefined,
   async read(text, rules) {
     const answer = parseAnswer((await standInAi?.(text)) ?? '');

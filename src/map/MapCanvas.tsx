@@ -1,52 +1,25 @@
-import {
-  Camera,
-  type CameraRef,
-  GeoJSONSource,
-  Layer,
-  Map,
-  Marker,
-} from '@maplibre/maplibre-react-native';
-import { useEffect, useMemo, useRef } from 'react';
+import { Camera, GeoJSONSource, Layer, Map, Marker } from '@maplibre/maplibre-react-native';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Sign } from '@/ui/components';
 import { color } from '@/ui/theme';
-import { boundsOf, lineOf, type MapCanvasProps, mapStyle, pointTint, TILT, TURN } from './mapStyle';
+import { lineOf, type MapCanvasProps, mapStyle, pointTint, viewOf } from './mapStyle';
 
 export function MapCanvas({ points, is3D, onFail }: MapCanvasProps) {
-  const camera = useRef<CameraRef>(null);
-  const isLoaded = useRef(false);
   const line = useMemo(() => lineOf(points), [points]);
-
-  useEffect(() => {
-    if (!isLoaded.current) return;
-    void camera.current?.setStop({
-      pitch: is3D ? TILT : 0,
-      bearing: is3D ? TURN : 0,
-      duration: 500,
-      easing: 'ease',
-    });
-  }, [is3D]);
+  const view = useMemo(() => viewOf(points, is3D), [points, is3D]);
+  /** Where the map opens. Later changes move there from what is on screen. */
+  const [firstView] = useState(view);
 
   return (
     <Map
       style={StyleSheet.absoluteFill}
       mapStyle={mapStyle}
       compass={false}
-      onDidFinishLoadingMap={() => {
-        isLoaded.current = true;
-      }}
       onDidFailLoadingMap={onFail}
     >
-      <Camera
-        ref={camera}
-        initialViewState={{
-          bounds: boundsOf(points),
-          padding: { top: 130, bottom: 60, left: 50, right: 50 },
-          pitch: is3D ? TILT : 0,
-          bearing: is3D ? TURN : 0,
-        }}
-      />
+      <Camera initialViewState={firstView} {...view} duration={700} easing="ease" />
       <GeoJSONSource id="route" data={line}>
         <Layer
           id="route-line"

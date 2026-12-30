@@ -8,6 +8,7 @@ import type { Errands } from '@/language/errands';
 import { answerGrammar, parseAnswer, toErrands, understandPrompt } from '@/language/understand';
 import type { BaseRules } from '@/rules/schema';
 import { type Ai, type AiStatus, MODEL } from './ai.types';
+import { forgetInstructions, isKnown, recallInstructions } from './aiInstructions';
 
 /** The model runs on the phone. Text the user types never leaves it. */
 const model = new File(Paths.document, MODEL.file);
@@ -20,7 +21,10 @@ const listSchema = z.array(
 /** Connections drop often on mobile data. Giving up waits until this many bring nothing. */
 const TRIES = 6;
 /** Room for the instructions, the sentence, and the answer. */
-const CONTEXT_TOKENS = 3072;
+const CONTEXT_TOKENS = 2560;
+const MAX_ANSWER_TOKENS = 200;
+/** Stands where the sentence goes, to find what comes before and after it. */
+const SENTENCE = 'SENTENCE-GOES-HERE';
 
 const hasMemory = totalMemory === null || totalMemory >= MODEL.minMemoryBytes;
 let status: AiStatus = !hasMemory
@@ -114,20 +118,61 @@ async function getModel(): Promise<void> {
   }
 }
 
+/** What this model wants to see around a sentence. */
+interface Frame {
+  instructions: string;
+  opening: string;
+  closing: string;
+}
+
+/** The instructions the loaded model is holding now. */
+let frame: Frame | null = null;
+let stopReading: AbortController | null = null;
+
+async function openFrame(loaded: LlamaContext, instructions: string): Promise<Frame> {
+  if (frame?.instructions === instructions) return frame;
+  const { prompt } = await loaded.getFormattedChat(
+    [
+      { role: 'system', content: instructions },
+      { role: 'user', content: SENTENCE },
+    ],
+    null,
+    { jinja: true, enable_thinking: false },
+  );
+  const [opening = '', closing = ''] = prompt.split(SENTENCE);
+  stopReading = new AbortController();
+  await recallInstructions(loaded, instructions, opening, stopReading.signal, (progress) =>
+    setStatus({ state: 'preparing', progress }),
+  );
+  stopReading = null;
+  frame = { instructions, opening, closing };
+  setStatus({ state: 'ready' });
+  return frame;
+}
+
+const isUsable = (): boolean => status.state === 'ready' || status.state === 'preparing';
+
 /** Runs one job with the loaded model, after the jobs before it. */
-function run<T>(job: (loaded: LlamaContext) => Promise<T>): Promise<T | null> {
-  if (status.state !== 'ready') return Promise.resolve(null);
+function run<T>(
+  rules: BaseRules,
+  job: (loaded: LlamaContext, frame: Frame) => Promise<T>,
+): Promise<T | null> {
+  if (!isUsable()) return Promise.resolve(null);
   const result = queue.then(async () => {
+    // The AI may have been removed while this waited.
+    if (!isUsable()) return null;
     try {
       context ??= initLlama({
         model: new File(Paths.document, MODEL.file).uri,
         n_ctx: CONTEXT_TOKENS,
         n_gpu_layers: 0,
       });
-      return await job(await context);
+      const loaded = await context;
+      return await job(loaded, await openFrame(loaded, understandPrompt(rules)));
     } catch (error) {
       console.error('The AI could not run', error);
       context = null;
+      frame = null;
       setStatus({ state: 'failed', reason: 'start' });
       return null;
     }
@@ -136,24 +181,18 @@ function run<T>(job: (loaded: LlamaContext) => Promise<T>): Promise<T | null> {
   return result;
 }
 
-const ask = (text: string, rules: BaseRules, tokens: number) =>
-  run(async (loaded) => {
-    const result = await loaded.completion({
-      messages: [
-        { role: 'system', content: understandPrompt(rules) },
-        { role: 'user', content: text },
-      ],
-      jinja: true,
-      enable_thinking: false,
-      temperature: 0,
-      n_predict: tokens,
-      grammar: answerGrammar(rules),
-    });
-    // `content` starts with an empty thinking block. `text` is the answer alone.
-    return result.text;
-  });
+const prepare = (rules: BaseRules): void => {
+  if (status.state !== 'ready' || frame?.instructions === understandPrompt(rules)) return;
+  void run(rules, () => Promise.resolve());
+};
 
-let preparedFor: BaseRules | null = null;
+/** One line, without the signs that mean something to the model. */
+const clean = (text: string): string =>
+  text
+    .replace(/<\|[^>]*\|>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 600);
 
 export const ai: Ai = {
   status: () => status,
@@ -165,25 +204,33 @@ export const ai: Ai = {
   pause: () => abort?.abort(),
   async remove() {
     abort?.abort();
+    stopReading?.abort();
     await queue;
     const running = context;
     context = null;
-    preparedFor = null;
+    frame = null;
+    if (hasMemory) setStatus({ state: 'missing' });
     await running?.then((loaded) => loaded.release()).catch(() => undefined);
     for (const file of [new File(Paths.document, MODEL.file), partial]) {
       if (file.exists) file.delete();
     }
-    if (hasMemory) setStatus({ state: 'missing' });
+    forgetInstructions();
   },
-  prepare(rules) {
-    if (preparedFor === rules || status.state !== 'ready') return;
-    preparedFor = rules;
-    // The instructions are the longest part. Once read, they stay in memory.
-    void ask('.', rules, 1);
+  learn(rules) {
+    if (status.state === 'ready' && !isKnown(understandPrompt(rules))) prepare(rules);
   },
+  prepare,
   async read(text, rules): Promise<Errands | null> {
-    const sentence = text.trim().slice(0, 600);
-    const answer = parseAnswer((await ask(sentence, rules, 500)) ?? '');
+    const sentence = clean(text);
+    const answer = await run(rules, async (loaded, { opening, closing }) => {
+      const result = await loaded.completion({
+        prompt: opening + sentence + closing,
+        temperature: 0,
+        n_predict: MAX_ANSWER_TOKENS,
+        grammar: answerGrammar(rules),
+      });
+      return parseAnswer(result.text);
+    });
     return answer && toErrands(answer, sentence, rules);
   },
 };

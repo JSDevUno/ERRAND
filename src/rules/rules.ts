@@ -94,6 +94,7 @@ export function combineRules(base: BaseRules, mine: MyValues): Rules {
             isFree: false,
             isMeal: false,
             services: [],
+            presets: [],
             checkedOn: null,
           },
         ],

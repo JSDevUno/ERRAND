@@ -5,7 +5,13 @@ import { type ComponentRef, useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { color } from '@/ui/theme';
-import { boundsOf, lineOf, type MapCanvasProps, mapStyle, pointTint, TILT, TURN } from './mapStyle';
+import { lineOf, type MapCanvasProps, type MapView, mapStyle, pointTint, viewOf } from './mapStyle';
+
+function move(map: WebMap, { pitch, bearing, ...where }: MapView, duration: number): void {
+  if ('bounds' in where) {
+    map.fitBounds(where.bounds, { padding: where.padding, pitch, bearing, duration });
+  } else map.easeTo({ ...where, pitch, bearing, duration });
+}
 
 /** Browser version, used for development and automated tests. */
 export function MapCanvas({ points, is3D, onFail }: MapCanvasProps) {
@@ -18,11 +24,8 @@ export function MapCanvas({ points, is3D, onFail }: MapCanvasProps) {
       created = new WebMap({
         container: holder.current as unknown as HTMLElement,
         style: mapStyle,
-        bounds: boundsOf(points),
-        fitBoundsOptions: { padding: 70 },
-        pitch: is3D ? TILT : 0,
-        bearing: is3D ? TURN : 0,
       });
+      move(created, viewOf(points, is3D), 0);
     } catch {
       onFail();
       return;
@@ -56,12 +59,14 @@ export function MapCanvas({ points, is3D, onFail }: MapCanvasProps) {
       map.current = null;
       created.remove();
     };
-    // The map is built once per set of points; the tilt is changed below.
+    // The map is built once per set of points; the view is changed below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [points]);
 
   useEffect(() => {
-    map.current?.easeTo({ pitch: is3D ? TILT : 0, bearing: is3D ? TURN : 0 });
+    if (map.current) move(map.current, viewOf(points, is3D), 700);
+    // New points build a new map, which already opens at its view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [is3D]);
 
   return <View ref={holder} style={StyleSheet.absoluteFill} />;

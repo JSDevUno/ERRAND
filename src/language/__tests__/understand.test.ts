@@ -1,7 +1,13 @@
 import { bundledRules as RULES } from '@/rules/rules';
 import { readSentence } from '@testing/readSentence';
 import { addPrerequisites } from '../errands';
-import { answerGrammar, parseAnswer, toErrands, understandPrompt, writeAnswer } from '../understand';
+import {
+  answerGrammar,
+  parseAnswer,
+  toErrands,
+  understandPrompt,
+  writeAnswer,
+} from '../understand';
 
 const NOTHING = { errands: [], explore: { place: '', likes: [] }, has: [], ride: '' };
 const stop = (words: string, kind: string, name = '') => ({ words, kind, name });

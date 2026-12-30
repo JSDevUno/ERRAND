@@ -1,6 +1,7 @@
 import { normalise } from '@/language/reader';
 import { writeAnswer } from '@/language/understand';
 import vocabulary from './words.json';
+import { writeAnswer } from './writeAnswer';
 
 /**
  * Stands in for the AI in tests, where a 2.7 GB model cannot run. It answers in the
@@ -65,11 +66,12 @@ export function standInAnswer(sentence: string): string {
       text.slice(match.index + match[0].length);
   };
   const ride = RIDES.find(([, pattern]) => pattern.test(text));
-  if (ride) take(ride[1].exec(text));
+  const rideMatch = ride ? ride[1].exec(text) : null;
+  take(rideMatch);
   const has = Object.entries(vocabulary.items).flatMap(([name, words]) => {
     const match = new RegExp(`(?<!\\w)may (?:${anyOf(words)})`).exec(text);
     take(match);
-    return match ? [name] : [];
+    return match ? [{ words: match[0], item: name }] : [];
   });
 
   const area = new RegExp(
@@ -98,6 +100,6 @@ export function standInAnswer(sentence: string): string {
     ],
     explore: { place: asSaid(place), likes: likes.map(({ id }) => id) },
     has,
-    ride: ride?.[0] ?? '',
+    ride: ride && rideMatch ? { words: rideMatch[0], name: ride[0] } : null,
   });
 }

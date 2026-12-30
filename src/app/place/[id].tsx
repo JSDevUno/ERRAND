@@ -1,14 +1,16 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { TextInput } from 'react-native';
 
 import type { OpenHours } from '@/engine';
 import { currentPlace } from '@/services/location';
-import { type FoundPlace, searchPlaces } from '@/services/placeSearch';
+import { kindOf } from '@/rules/rules';
+import { canSearchKind, type KindPlace } from '@/services/kindSearch';
+import { detailsOf, type FoundPlace, searchPlaces } from '@/services/placeSearch';
 import { atThisMoment, goBack, useText, useTrip } from '@/state/hooks';
 import { tripDefaults, useApp } from '@/state/store';
 import type { Place, TripStop } from '@/trip/model';
-import { areasIn, branchesNear, usedPlaces } from '@/trip/places';
+import { areasIn, branchesNear, lookAround, usedPlaces } from '@/trip/places';
 import { createStop, settle } from '@/trip/trip';
 import {
   Body,
@@ -21,9 +23,13 @@ import {
   Sign,
   styles as shared,
 } from '@/ui/components';
+import { KindSearch } from '@/ui/KindSearch';
 import { color } from '@/ui/theme';
 
 type Search = { state: 'idle' | 'busy' | 'failed' } | { state: 'found'; places: FoundPlace[] };
+
+/** Longest wait for the opening hours of a chosen place. */
+const DETAILS_MS = 4000;
 
 export default function PlacePicker() {
   const text = useText();
@@ -37,11 +43,15 @@ export default function PlacePicker() {
   const [words, setWords] = useState('');
   const [search, setSearch] = useState<Search>({ state: 'idle' });
   const [isLocating, setLocating] = useState(false);
+  /** Only one place can be chosen, however often the list is pressed. */
+  const isChosen = useRef(false);
   const [problem, setProblem] = useState<string | null>(null);
   if (!open) return <Missing />;
 
   const { trip } = open;
   const stop = trip.stops.find((other) => other.id === target);
+  const kind = stop && kindOf(rules, stop.kind);
+  const isKindOnMap = kind !== undefined && canSearchKind(kind);
   const areas = areasIn(rules);
   const used = usedPlaces(trips);
   const from = (trip.start ?? areas[0])?.at;
@@ -94,6 +104,18 @@ export default function PlacePicker() {
     }
   };
 
+  const chooseFound = async (found: KindPlace) => {
+    if (isChosen.current) return;
+    isChosen.current = true;
+    // Without an answer, the usual hours stay and are marked as not sure.
+    const details = await Promise.race([
+      detailsOf(found.mapId).catch(() => undefined),
+      new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), DETAILS_MS)),
+    ]);
+    const name = [found.name, found.where].filter(Boolean).join(', ').slice(0, 120);
+    choose({ name, at: found.at }, details);
+  };
+
   const pickHere = async () => {
     if (isLocating) return;
     setProblem(null);
@@ -106,26 +128,34 @@ export default function PlacePicker() {
 
   return (
     <Screen title={text.place.title} tint={color.sky}>
-      <Row>
-        <TextInput
-          accessibilityLabel={text.place.search}
-          placeholder={text.place.search}
-          placeholderTextColor="#5F5D8C"
-          value={words}
-          onChangeText={setWords}
-          onSubmitEditing={() => void find()}
-          returnKeyType="search"
-          maxLength={100}
-          style={[shared.input, { flex: 1.2 }]}
+      {stop && isKindOnMap ? (
+        <KindSearch
+          kind={kind}
+          around={lookAround(trip, stop.id, home)}
+          onChoose={(found) => void chooseFound(found)}
         />
-        <Button
-          label={search.state === 'busy' ? text.place.searching : text.place.go}
-          isDisabled={search.state === 'busy' || words.trim().length < 3}
-          onPress={() => void find()}
-          size={13}
-          tint={color.yellow}
-        />
-      </Row>
+      ) : (
+        <Row>
+          <TextInput
+            accessibilityLabel={text.place.search}
+            placeholder={text.place.search}
+            placeholderTextColor="#5F5D8C"
+            value={words}
+            onChangeText={setWords}
+            onSubmitEditing={() => void find()}
+            returnKeyType="search"
+            maxLength={100}
+            style={[shared.input, { flex: 1.2 }]}
+          />
+          <Button
+            label={search.state === 'busy' ? text.place.searching : text.place.go}
+            isDisabled={search.state === 'busy' || words.trim().length < 3}
+            onPress={() => void find()}
+            size={13}
+            tint={color.yellow}
+          />
+        </Row>
+      )}
       {search.state === 'failed' ? <Notice>{text.place.offline}</Notice> : null}
       {search.state === 'found' ? (
         <>

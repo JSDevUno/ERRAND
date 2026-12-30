@@ -19,7 +19,9 @@ export function AiCard({ onLater }: { onLater?: () => void }) {
         ? words.failed[status.reason]
         : status.state === 'downloading'
           ? words.progress(status.progress)
-          : words.offer(MODEL.sizeLabel);
+          : status.state === 'preparing'
+            ? words.preparing(status.progress)
+            : words.offer(MODEL.sizeLabel);
   return (
     <Card tint={color.sky}>
       <Sign size={19}>{words.title}</Sign>

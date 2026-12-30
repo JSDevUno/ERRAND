@@ -31,7 +31,7 @@ const ask = async (text: string) => {
   out.push(j.timings?.predicted_n ?? 0);
   const answer = parseAnswer(j.choices?.[0]?.message.content ?? '');
   if (!answer) console.log('EV bad answer', text, JSON.stringify(j).slice(0, 200));
-  return toErrands(answer ?? { errands: [], explore: { place: '', likes: [] }, has: [], ride: '' }, text, rules);
+  return toErrands(answer ?? [], text, rules);
 };
 (async () => {
   console.log('EV prompt letters', understandPrompt(rules).length);

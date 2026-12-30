@@ -90,8 +90,10 @@ export const mapStyle = {
   ],
 } as unknown as StyleSpecification;
 
-export const TILT = 58;
-export const TURN = -24;
+const TILT = 60;
+/** Close enough to see single buildings, which the map only has from zoom 13. */
+const STREET_ZOOM = 16;
+const EDGE = { top: 130, bottom: 60, left: 50, right: 50 };
 
 export interface MapPoint {
   id: string;
@@ -119,6 +121,40 @@ export function boundsOf(points: readonly MapPoint[]): [number, number, number, 
     Math.max(...lngs) + pad,
     Math.max(...lats) + pad,
   ];
+}
+
+export type MapView = {
+  pitch: number;
+  bearing: number;
+} & (
+  | { center: [number, number]; zoom: number }
+  | { bounds: [number, number, number, number]; padding: typeof EDGE }
+);
+
+/**
+ * 2D is the whole route from above, with north on top. 3D stands at the user,
+ * among the buildings, looking toward the next stop.
+ */
+export function viewOf(points: readonly MapPoint[], is3D: boolean): MapView {
+  const here = points.find((point) => point.kind === 'user') ?? points[0];
+  if (!is3D || !here) {
+    return { bounds: boundsOf(points), padding: EDGE, pitch: 0, bearing: 0 };
+  }
+  const next = points.find((point) => point.kind === 'next');
+  return {
+    center: [here.at.lng, here.at.lat],
+    zoom: STREET_ZOOM,
+    pitch: TILT,
+    bearing: next ? directionTo(here.at, next.at) : 0,
+  };
+}
+
+/** Compass direction in degrees, 0 for north and 90 for east. */
+export function directionTo(from: LatLng, to: LatLng): number {
+  const rad = Math.PI / 180;
+  const east = (to.lng - from.lng) * Math.cos(from.lat * rad);
+  const degrees = Math.atan2(east, to.lat - from.lat) / rad;
+  return (degrees + 360) % 360;
 }
 
 /** Empty when every stop is "anywhere nearby": a line needs two places. */

@@ -8,7 +8,7 @@ import { parseOpeningHours } from './openingHours';
  * OpenStreetMap search. Its rules: one request per second, only when the user
  * asks, and say which app is calling. Never call this while typing.
  */
-const SERVER = 'https://nominatim.openstreetmap.org/search';
+const SERVER = 'https://nominatim.openstreetmap.org';
 const MIN_GAP_MS = 1100;
 /** Half the width of the area searched first, in degrees. About 55 km. */
 const NEAR_DEGREES = 0.5;
@@ -52,16 +52,17 @@ export async function searchPlaces(
   );
 }
 
-async function request(
-  text: string,
-  near: LatLng | null,
-  fetcher: typeof fetch,
-): Promise<FoundPlace[]> {
+const request = (text: string, near: LatLng | null, fetcher: typeof fetch) =>
+  ask(
+    `${SERVER}/search?format=jsonv2&limit=6&extratags=1&countrycodes=ph&q=${encodeURIComponent(text)}${near ? areaAround(near) : ''}`,
+    fetcher,
+  );
+
+async function ask(url: string, fetcher: typeof fetch): Promise<FoundPlace[]> {
   const wait = lastCall + MIN_GAP_MS - Date.now();
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   lastCall = Date.now();
 
-  const url = `${SERVER}?format=jsonv2&limit=6&extratags=1&countrycodes=ph&q=${encodeURIComponent(text)}${near ? areaAround(near) : ''}`;
   const response = await fetcher(url, {
     headers: { 'User-Agent': 'E-Lakad/1.1 (https://github.com/JSDevUno/ERRAND)' },
   });
@@ -72,6 +73,15 @@ async function request(
     hours: parseOpeningHours(item.extratags?.opening_hours ?? ''),
     phone: cleanPhone(item.extratags?.phone ?? item.extratags?.['contact:phone']),
   }));
+}
+
+/** Hours and phone of one place on the map. Both null when the map has none. */
+export async function detailsOf(
+  mapId: string,
+  fetcher: typeof fetch = fetch,
+): Promise<Pick<FoundPlace, 'hours' | 'phone'>> {
+  const [found] = await ask(`${SERVER}/lookup?format=jsonv2&extratags=1&osm_ids=${mapId}`, fetcher);
+  return { hours: found?.hours ?? null, phone: found?.phone ?? null };
 }
 
 const areaAround = ({ lat, lng }: LatLng): string =>

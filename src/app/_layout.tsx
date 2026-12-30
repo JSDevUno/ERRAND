@@ -8,7 +8,8 @@ import { useEffect } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useOnline, useText } from '@/state/hooks';
+import { ai } from '@/services/ai';
+import { useAiStatus, useOnline, useText } from '@/state/hooks';
 import { useApp } from '@/state/store';
 import { Body, Button, Row, Sign } from '@/ui/components';
 import { color } from '@/ui/theme';
@@ -45,6 +46,12 @@ export default function Layout() {
   useEffect(() => {
     if (status === 'ready' && isOnline) void updateRules();
   }, [status, isOnline, updateRules]);
+  const rules = useApp((state) => state.rules);
+  const isAiReady = useAiStatus().state === 'ready';
+  // The first reading takes minutes, so it starts long before it is needed.
+  useEffect(() => {
+    if (status === 'ready' && isAiReady) ai.learn(rules);
+  }, [status, isAiReady, rules]);
   useEffect(() => {
     if (isReady) void SplashScreen.hideAsync();
   }, [isReady]);

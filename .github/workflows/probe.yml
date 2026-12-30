@@ -1,32 +1,23 @@
-name: Temporary place search check
+name: Temporary AI speed and score
 on: { push: { branches: [emulator-check] } }
 permissions: { contents: read }
 jobs:
-  photon:
-    runs-on: ubuntu-latest
+  score:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { size: 4B, on: ubuntu-latest }
+    name: score ${{ matrix.size }} ${{ matrix.on }}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
       - run: |
-          UA='E-Lakad/1.1 (https://github.com/JSDevUno/ERRAND)'
-          P=https://photon.komoot.io
-          show() { python3 -c "
-          import json,sys
-          try: d=json.load(sys.stdin)
-          except Exception as e: print('PP bad',e); sys.exit()
-          print('PP',len(d.get('features',[])), str(d)[:0], d.get('message',''))
-          for f in d.get('features',[])[:7]: print('PP  ',{k:v for k,v in f['properties'].items() if k in('name','osm_key','osm_value','street','city','district','county','osm_type','osm_id','type','extra')}, f['geometry']['coordinates'])
-          "; }
-          t() { echo "PP == $*"; curl -s -G -A "$UA" -w 'PP %{http_code} %{time_total}s\n' -o r.json "$@"; show < r.json; sleep 1.2; }
-          t "$P/reverse" -d lat=16.4119 -d lon=120.5933 -d osm_tag=amenity:cafe -d radius=5 -d limit=30
-          t "$P/reverse" -d lat=16.4119 -d lon=120.5933 -d osm_tag=amenity:cafe -d osm_tag=shop:coffee -d radius=3 -d limit=50
-          t "$P/api" -d q=starbucks -d osm_tag=amenity:cafe -d lat=16.4119 -d lon=120.5933 -d limit=10
-          t "$P/api" -d q=star -d osm_tag=amenity:cafe -d lat=14.62 -d lon=121.05 -d limit=10 -d bbox=116,4,127,21.5
-          t "$P/api" -d q=SSS -d lat=14.62 -d lon=121.05 -d limit=10 -d bbox=116,4,127,21.5
-          t "$P/reverse" -d lat=14.62 -d lon=121.05 -d osm_tag=amenity:pharmacy -d radius=3 -d limit=30
-          t "$P/reverse" -d lat=14.1053 -d lon=120.9560 -d osm_tag=shop:supermarket -d osm_tag=shop:convenience -d radius=10 -d limit=30
-          t "$P/reverse" -d lat=14.62 -d lon=121.05 -d osm_tag=amenity:pharmacy -d radius=3 -d limit=30 -d distance_sort=true
-          curl -sI -A "$UA" "$P/reverse?lat=14.62&lon=121.05" | sed 's/^/PP /' | head -12
-          N=https://nominatim.openstreetmap.org
-          curl -s -A "$UA" "$N/lookup?osm_ids=$(python3 -c "
-          import json;f=json.load(open('r.json'))['features'];print(','.join(x['properties']['osm_type']+str(x['properties']['osm_id']) for x in f[:20]))")&format=jsonv2&extratags=1" | python3 -c "
-          import json,sys
-          for x in json.load(sys.stdin)[:20]: print('PP hours', x['name'], {k:v for k,v in (x.get('extratags') or {}).items() if k in ('opening_hours','phone')})"
+          docker run -d --name llama -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf unsloth/Qwen3.5-${{ matrix.size }}-GGUF:Q4_K_M --no-mmproj -c 3072 -np 1 --host 0.0.0.0 --jinja
+          for i in $(seq 400); do curl -fs http://127.0.0.1:8080/health >/dev/null && break; sleep 2; done
+          npx --yes tsx eval/eval.ts || docker logs llama | tail -30
+          docker logs llama 2>&1 | grep -a "prompt eval time" | head -1 | sed 's/^/EV /'

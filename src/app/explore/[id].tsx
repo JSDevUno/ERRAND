@@ -11,6 +11,7 @@ import { emptyTrip, savedFiles, todayDate, tripDefaults, useApp } from '@/state/
 import {
   type Area,
   findAreas,
+  named,
   interestsIn,
   kmFrom,
   type Sight,
@@ -70,6 +71,7 @@ function Explore() {
   const [search, setSearch] = useState<Search>({ state: 'idle' });
   const [liked, setLiked] = useState<readonly string[]>(likes.split(',').filter(Boolean));
   const [picked, setPicked] = useState<readonly Sight[]>([]);
+  const [filter, setFilter] = useState('');
   const [shownCount, setShownCount] = useState(PAGE);
   /** Only the newest search may change the screen. */
   const latest = useRef(0);
@@ -83,6 +85,7 @@ function Explore() {
   const openArea = async (area: Area, index: AreaIndex): Promise<Search> => {
     const list = await loadList(area, index, savedFiles);
     setShownCount(PAGE);
+    setFilter('');
     return { state: 'found', area, list };
   };
   const find = (name: string) =>
@@ -130,13 +133,13 @@ function Explore() {
     });
     router.dismissTo(`/build/${trip.id}`);
   };
-  const askGoogle = (name: string) => (
+  const askGoogle = (name: string, question = words.googleQuery(name)) => (
     <Row>
       <Button
         label={words.google(name)}
         size={15}
         tint={color.yellow}
-        onPress={() => void Linking.openURL(placeUrl(words.googleQuery(name), null))}
+        onPress={() => void Linking.openURL(placeUrl(question, null))}
       />
     </Row>
   );
@@ -211,8 +214,13 @@ function Explore() {
 
   function found(area: Area, list: LoadedList) {
     const { interests, few } = rules.explore;
-    const own = sightsFor(list.places, liked, interests);
-    const near = own.length < few ? sightsFor(list.near, liked, interests) : [];
+    const isFiltered = filter.trim() !== '';
+    // A name can be of any kind of place, not only the usual ones.
+    const wanted = isFiltered && liked.length === 0 ? interests.map(({ id }) => id) : liked;
+    const own = named(sightsFor(list.places, wanted, interests), filter);
+    const near =
+      isFiltered || own.length < few ? named(sightsFor(list.near, wanted, interests), filter) : [];
+    const isEmpty = isFiltered && own.length + near.length === 0;
     const card = (sight: Sight) => {
       const isPicked = picked.some((other) => sightKey(other) === sightKey(sight));
       const interest = interests.find((other) => other.id === sight.interest);
@@ -276,8 +284,21 @@ function Explore() {
             );
           })}
         </Row>
+        <TextInput
+          accessibilityLabel={words.filter(area.name)}
+          placeholder={words.filter(area.name)}
+          placeholderTextColor="#5F5D8C"
+          value={filter}
+          onChangeText={(value) => {
+            setShownCount(PAGE);
+            setFilter(value);
+          }}
+          maxLength={60}
+          style={shared.input}
+        />
         {picked.length >= room ? <Notice>{text.fix.tooMany(MAX_STOPS)}</Notice> : null}
-        {own.length < few ? <Notice>{words.few(own.length)}</Notice> : null}
+        {isEmpty ? <Notice>{words.noMatch(filter.trim())}</Notice> : null}
+        {!isFiltered && own.length < few ? <Notice>{words.few(own.length)}</Notice> : null}
         {own.slice(0, shownCount).map(card)}
         {own.length > shownCount ? (
           <Row>
@@ -289,7 +310,11 @@ function Explore() {
         ) : null}
         {near.length > 0 ? <Sign size={20}>{words.near(area.name)}</Sign> : null}
         {near.slice(0, PAGE).map(card)}
-        {own.length < few ? askGoogle(area.name) : null}
+        {isEmpty
+          ? askGoogle(`${filter.trim()}, ${area.name}`, `${filter.trim()}, ${area.name}`)
+          : !isFiltered && own.length < few
+            ? askGoogle(area.name)
+            : null}
       </>
     );
   }

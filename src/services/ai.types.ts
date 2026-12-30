@@ -6,6 +6,8 @@ export type AiStatus =
   | { state: 'unsupported'; reason: 'device' | 'memory' }
   | { state: 'missing' }
   | { state: 'downloading'; progress: number }
+  /** Reading its instructions for the first time. */
+  | { state: 'preparing'; progress: number }
   | { state: 'ready' }
   | { state: 'failed'; reason: 'network' | 'space' | 'damaged' | 'start' };
 
@@ -17,6 +19,8 @@ export interface Ai {
   /** Stops the download and keeps what has arrived. */
   pause(): void;
   remove(): Promise<void>;
+  /** Reads the instructions if this phone never did. Otherwise the model stays unloaded. */
+  learn(rules: BaseRules): void;
   /** Loads the model ahead of time, so the first answer comes sooner. */
   prepare(rules: BaseRules): void;
   /** What the sentence means. Null when the AI could not answer. Never throws. */

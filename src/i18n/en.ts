@@ -59,6 +59,7 @@ export const en: Text = {
     remove: 'Remove',
     ready: 'Ready. It runs only on your phone.',
     progress: (n) => `Downloading, ${n}%. Keep the app open. If it stops, it will continue later.`,
+    preparing: (n) => `Getting the AI ready, ${n}%. This happens only once. Keep the app open.`,
     unsupported: {
       device: 'This does not work on this device.',
       memory: 'This phone has too little memory for the AI. You can still tap to add stops.',
@@ -80,7 +81,7 @@ export const en: Text = {
     count: (n) => (n === 0 ? 'No stops found yet' : `${n} stop${n === 1 ? '' : 's'} found`),
     read: 'Read it',
     reading: 'The AI is reading',
-    slow: 'The first time takes longer. After that it takes seconds.',
+    slow: 'This takes a few seconds.',
     failed: 'The AI did not understand this. Try changing the sentence.',
     byHand: 'Tap to add stops instead',
     nothing: 'No place to go was found. Try adding more words.',
@@ -144,6 +145,8 @@ export const en: Text = {
     picked: 'Included',
     reviews: 'Reviews',
     more: (n) => `Show more (${n})`,
+    filter: (name) => `Search by name in ${name}`,
+    noMatch: (words) => `No “${words}” in this list.`,
     few: (n) =>
       n === 0
         ? 'Nothing is listed here. Try Google Maps.'
@@ -193,6 +196,15 @@ export const en: Text = {
     list: 'Ready places, approximate spots',
     results: 'Results',
     credit: 'Search by OpenStreetMap',
+  },
+  kindSearch: {
+    search: (kind) => `Name to look for: ${kind}`,
+    near: (place) => `Near: ${place}`,
+    change: 'Tap to search in another place',
+    where: 'Which town or city?',
+    go: 'Here',
+    count: (n) => `${n} found, closest first`,
+    km: (km) => `${km} km`,
   },
   ride: {
     title: 'How do you travel?',

@@ -58,6 +58,7 @@ export default function Home() {
   const changeSettings = useApp((state) => state.changeSettings);
   const isAiOffered =
     aiStatus.state === 'downloading' ||
+    aiStatus.state === 'preparing' ||
     (!hasSeenAiOffer && (aiStatus.state === 'missing' || aiStatus.state === 'failed'));
   const hasSaveProblem = useApp((state) => state.hasSaveProblem);
   const sorted = trips.filter((trip) => trip.stops.length > 0).sort(compareTrips);
