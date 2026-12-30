@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 
 import { recover } from '@/engine';
-import { readErrands } from '@/language/reader';
+import { readSentence } from '@testing/readSentence';
 import { bundledRules, combineRules, NO_VALUES } from '@/rules/rules';
 import { type Trip, tripSchema } from '../model';
 import { areasIn, branchesNear } from '../places';
@@ -51,7 +51,7 @@ it('survives any order of taps', () => {
           today: '2027-01-05',
           now,
         });
-        const made = createTrip(readErrands(sentence, RULES), {
+        const made = createTrip(readSentence(sentence, RULES), {
           rules: RULES,
           language: 'fil',
           today: '2027-01-05',

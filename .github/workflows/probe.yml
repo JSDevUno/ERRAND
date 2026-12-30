@@ -1,21 +1,11 @@
-name: Temporary AI comparison
+name: Temporary model check
 on: { push: { branches: [emulator-check] } }
 permissions: { contents: read }
 jobs:
-  llm:
+  file:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        model: ['unsloth/Qwen3.5-4B-GGUF:Q4_K_M', 'unsloth/gemma-4-E2B-it-GGUF:Q4_K_M']
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
       - run: |
-          docker run -d --name llama -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf ${{ matrix.model }} --no-mmproj -c 8192 -np 1 --host 0.0.0.0 --jinja
-          for i in $(seq 400); do curl -fs http://127.0.0.1:8080/health >/dev/null && break; sleep 2; done
-          docker exec llama sh -c 'ls -lLR /root/.cache 2>/dev/null | grep -i gguf' | awk '{print "LL file", $5, $NF}' || true
-          npx --yes tsx eval/eval.ts || docker logs llama | tail -30
+          curl -fsS https://huggingface.co/api/models/unsloth/Qwen3.5-4B-GGUF/tree/main | jq -c '.[]|select(.path=="Qwen3.5-4B-Q4_K_M.gguf")|["SHA",.path,.size,.lfs.oid]'
+          curl -sSL -o piece -H 'Range: bytes=100-1099' -w 'SHA range %{http_code} %{size_download}\n' https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf
+          curl -fsS https://huggingface.co/api/models/unsloth/Qwen3.5-4B-GGUF | jq -c '["SHA",.cardData.license,.cardData.base_model]'

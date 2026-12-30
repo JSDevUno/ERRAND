@@ -87,9 +87,9 @@ function Explore() {
   };
   const find = (name: string) =>
     run(async () => {
-      const { refreshDays, areaWords } = rules.explore;
+      const { refreshDays } = rules.explore;
       const index = await loadIndex(savedFiles, { today: todayDate(), refreshDays });
-      const { areas, similar } = findAreas(name, index.areas, areaWords);
+      const { areas, similar } = findAreas(name, index.areas);
       const [first, ...others] = areas;
       if (!first) return { state: 'none', words: name, index, similar };
       if (others.length > 0) return { state: 'choose', words: name, index, areas };

@@ -5,6 +5,9 @@ import { z } from 'zod';
  * checked, sizes are limited.
  */
 
+/** Goes up when an older app can no longer read the file. */
+export const FORMAT = 2;
+
 const clock = z
   .string()
   .regex(/^([01]\d|2[0-4]):[0-5]\d$/)
@@ -148,7 +151,7 @@ const interestSchema = z.object({
 
 export const rulesSchema = z
   .object({
-    format: z.literal(2),
+    format: z.literal(FORMAT),
     /** Goes up by one with every change. Phones keep the highest. */
     revision: z.number().int().min(1),
     updated: date,

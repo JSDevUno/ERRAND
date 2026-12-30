@@ -22,7 +22,8 @@ export const settingsSchema = z.object({
   isVoiceOn: z.boolean().default(true),
   /** Real driving times. Sends stop locations to a routing server, so it can be turned off. */
   usesRoadTimes: z.boolean().default(true),
-  isAiOn: z.boolean().default(true),
+  /** The user has answered the first offer to download the AI. */
+  hasSeenAiOffer: z.boolean().default(false),
   /** Null uses the time in the rules. */
   lastRideHome: z.number().int().min(0).max(1440).nullable().default(null),
   myTravel: myTravelSchema.default(NO_VALUES.travel),

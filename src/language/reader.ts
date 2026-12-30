@@ -44,6 +44,8 @@ const WEEKDAYS: readonly string[] = [
 const TIME =
   String.raw`(?:(?:alas?|ala)[ -]?(?<word>${Object.keys(NUMBER_WORDS).join('|')})|(?<hour>\d{1,2})(?::(?<minute>\d{2}))?)` +
   String.raw`(?: ?(?<period>am|pm|a\.m\.|p\.m\.|n[ga]n? (?:umaga|tanghali|hapon|gabi|madaling araw)|sa (?:umaga|hapon|gabi)))?(?!\d|,\d|\w)`;
+const AFTER_TIME =
+  /^\s*(?:$|[^\w\s]|(?:tapos|at|and|then|sa|para|bago|kung|saka|kasama|with|for)(?!\w))/;
 const OPTIONAL = String.raw`kung (?:kaya|may (?:oras|time)|pwede|puwede|aabot)(?: pa)?|if (?:may|there'?s|i have) (?:oras|time)|if possible|optional`;
 
 const word = (pattern: string): string => String.raw`(?<![\w-])(?:${pattern})(?!\w)`;
@@ -137,7 +139,9 @@ export function readDetails(input: string): Details {
       match.groups?.word ||
       match.groups?.period ||
       match.groups?.minute ||
-      /(?:ng|nang|at|@|mga) $/.test(text.slice(0, match.index));
+      // "Ng 2" is a time. "Ng 2 kilong bigas" is not.
+      (/(?:ng|nang|at|@|mga) $/.test(text.slice(0, match.index)) &&
+        AFTER_TIME.test(text.slice(match.index + match[0].length)));
     const at = isExplicit && match.groups ? toMinute(match.groups) : null;
     if (at !== null) times.push({ at, from: match.index });
   }

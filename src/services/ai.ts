@@ -1,8 +1,12 @@
-import { File, Paths } from 'expo-file-system';
+import { totalMemory } from 'expo-device';
+import { fetch as download } from 'expo/fetch';
+import { File, FileMode, Paths } from 'expo-file-system';
 import { initLlama, type LlamaContext } from 'llama.rn';
 import { z } from 'zod';
 
-import { acceptErrands, errandsJsonSchema, readPrompt } from '@/language/aiPrompt';
+import type { Errands } from '@/language/errands';
+import { answerJsonSchema, parseAnswer, toErrands, understandPrompt } from '@/language/understand';
+import type { BaseRules } from '@/rules/schema';
 import { type Ai, type AiStatus, MODEL } from './ai.types';
 
 /** The model runs on the phone. Text the user types never leaves it. */
@@ -13,8 +17,16 @@ const listUrl = `https://huggingface.co/api/models/${MODEL.repo}/tree/main`;
 const listSchema = z.array(
   z.object({ path: z.string(), size: z.number(), lfs: z.object({ oid: z.string() }).optional() }),
 );
+/** Downloaded piece by piece, so a lost connection costs one piece, not everything. */
+const PIECE_BYTES = 16 * 1024 * 1024;
+const TRIES = 5;
+/** Room for the instructions, the sentence, and the answer. */
+const CONTEXT_TOKENS = 3072;
 
-let status: AiStatus = { state: model.exists ? 'ready' : 'missing' };
+const hasMemory = totalMemory === null || totalMemory >= MODEL.minMemoryBytes;
+let status: AiStatus = !hasMemory
+  ? { state: 'unsupported', reason: 'memory' }
+  : { state: model.exists ? 'ready' : 'missing' };
 let context: Promise<LlamaContext> | null = null;
 let abort: AbortController | null = null;
 /** One request at a time: the phone cannot run two. */
@@ -26,79 +38,114 @@ function setStatus(next: AiStatus): void {
   listeners.forEach((listener) => listener());
 }
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /** Size of the pinned file, or null when the server no longer has that exact file. */
 async function pinnedSize(signal: AbortSignal): Promise<number | null> {
-  const response = await fetch(listUrl, { signal });
+  const response = await download(listUrl, { signal });
   if (!response.ok) throw new Error(`Model list failed: ${response.status}`);
   const entry = listSchema.parse(await response.json()).find((item) => item.path === MODEL.file);
   return entry?.lfs?.oid === MODEL.sha256 ? entry.size : null;
 }
 
-async function download(): Promise<void> {
-  if (status.state === 'downloading' || status.state === 'ready') return;
+async function getPiece(from: number, size: number, signal: AbortSignal): Promise<Uint8Array> {
+  const to = Math.min(from + PIECE_BYTES, size) - 1;
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const response = await download(fileUrl, {
+        headers: { Range: `bytes=${from}-${to}` },
+        signal,
+      });
+      // Anything but 206 would be the whole file, or an error page.
+      if (response.status !== 206) throw new Error(`Download answered ${response.status}`);
+      const bytes = await response.bytes();
+      if (bytes.length !== to - from + 1) throw new Error('A piece arrived incomplete');
+      return bytes;
+    } catch (error) {
+      if (signal.aborted || attempt === TRIES) throw error;
+      await wait(1000 * 2 ** attempt);
+    }
+  }
+}
+
+async function getModel(): Promise<void> {
+  if (status.state !== 'missing' && status.state !== 'failed') return;
   setStatus({ state: 'downloading', progress: 0 });
   abort = new AbortController();
   const { signal } = abort;
   try {
     const size = await pinnedSize(signal);
     if (size === null) return setStatus({ state: 'failed', reason: 'damaged' });
-    if (Paths.availableDiskSpace < size * 1.1) {
+    if (partial.exists && partial.size > size) partial.delete();
+    if (!partial.exists) partial.create();
+    if (Paths.availableDiskSpace < (size - partial.size) * 1.1) {
       return setStatus({ state: 'failed', reason: 'space' });
     }
-    if (partial.exists) partial.delete();
-    let shown = 0;
-    await File.createDownloadTask(fileUrl, partial, {
-      signal,
-      onProgress: ({ bytesWritten }) => {
-        const progress = Math.floor((bytesWritten / size) * 100);
-        if (progress > shown) {
-          shown = progress;
-          setStatus({ state: 'downloading', progress });
-        }
-      },
-    }).downloadAsync();
-    if (partial.size !== size) {
-      partial.delete();
-      return setStatus({ state: 'failed', reason: 'damaged' });
+    const handle = partial.open(FileMode.ReadWrite);
+    try {
+      let have = partial.size;
+      handle.offset = have;
+      while (have < size) {
+        setStatus({ state: 'downloading', progress: Math.floor((have / size) * 100) });
+        const piece = await getPiece(have, size, signal);
+        await handle.writeBytes(piece);
+        have += piece.length;
+      }
+    } finally {
+      handle.close();
     }
-    partial.move(model);
+    partial.move(new File(Paths.document, MODEL.file));
     setStatus({ state: 'ready' });
-  } catch {
-    if (partial.exists) partial.delete();
+  } catch (error) {
+    if (!signal.aborted) console.error('Model download stopped', error);
     setStatus(signal.aborted ? { state: 'missing' } : { state: 'failed', reason: 'network' });
   } finally {
     abort = null;
   }
 }
 
-async function ask(system: string, user: string, schema: object): Promise<string | null> {
-  if (status.state !== 'ready') return null;
-  const job = queue.then(async () => {
+/** Runs one job with the loaded model, after the jobs before it. */
+function run<T>(job: (loaded: LlamaContext) => Promise<T>): Promise<T | null> {
+  if (status.state !== 'ready') return Promise.resolve(null);
+  const result = queue.then(async () => {
     try {
-      context ??= initLlama({ model: model.uri, n_ctx: 2048, n_gpu_layers: 0 });
-      const result = await (
-        await context
-      ).completion({
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: user },
-        ],
-        jinja: true,
-        enable_thinking: false,
-        temperature: 0,
-        n_predict: 400,
-        response_format: { type: 'json_schema', json_schema: { strict: true, schema } },
+      context ??= initLlama({
+        model: new File(Paths.document, MODEL.file).uri,
+        n_ctx: CONTEXT_TOKENS,
+        n_gpu_layers: 0,
       });
-      return result.content || result.text;
-    } catch {
+      return await job(await context);
+    } catch (error) {
+      console.error('The AI could not run', error);
       context = null;
       setStatus({ state: 'failed', reason: 'start' });
       return null;
     }
   });
-  queue = job;
-  return job;
+  queue = result;
+  return result;
 }
+
+const ask = (text: string, rules: BaseRules, tokens: number) =>
+  run(async (loaded) => {
+    const result = await loaded.completion({
+      messages: [
+        { role: 'system', content: understandPrompt(rules) },
+        { role: 'user', content: text },
+      ],
+      jinja: true,
+      enable_thinking: false,
+      temperature: 0,
+      n_predict: tokens,
+      response_format: {
+        type: 'json_schema',
+        json_schema: { strict: true, schema: answerJsonSchema(rules) },
+      },
+    });
+    return result.content || result.text;
+  });
+
+let preparedFor: BaseRules | null = null;
 
 export const ai: Ai = {
   status: () => status,
@@ -106,21 +153,29 @@ export const ai: Ai = {
     listeners.add(listener);
     return () => listeners.delete(listener);
   },
-  download,
-  cancelDownload: () => abort?.abort(),
+  download: getModel,
+  pause: () => abort?.abort(),
   async remove() {
     abort?.abort();
     await queue;
     const running = context;
     context = null;
+    preparedFor = null;
     await running?.then((loaded) => loaded.release()).catch(() => undefined);
-    if (model.exists) model.delete();
-    setStatus({ state: 'missing' });
+    for (const file of [new File(Paths.document, MODEL.file), partial]) {
+      if (file.exists) file.delete();
+    }
+    if (hasMemory) setStatus({ state: 'missing' });
   },
-  async read(text, fallback, rules) {
-    const answer = await ask(readPrompt(rules), text.slice(0, 600), errandsJsonSchema(rules));
-    if (answer === null) return { errands: fallback, usedAi: false };
-    const errands = acceptErrands(answer, text, fallback, rules);
-    return { errands, usedAi: errands !== fallback };
+  prepare(rules) {
+    if (preparedFor === rules || status.state !== 'ready') return;
+    preparedFor = rules;
+    // The instructions are the longest part. Once read, they stay in memory.
+    void ask('.', rules, 1);
+  },
+  async read(text, rules): Promise<Errands | null> {
+    const sentence = text.trim().slice(0, 600);
+    const answer = parseAnswer((await ask(sentence, rules, 500)) ?? '');
+    return answer && toErrands(answer, sentence, rules);
   },
 };

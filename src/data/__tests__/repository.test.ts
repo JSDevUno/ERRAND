@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 
-import { readErrands } from '@/language/reader';
+import { readSentence } from '@testing/readSentence';
 import { bundledRules, combineRules, NO_VALUES } from '@/rules/rules';
 import { areasIn } from '@/trip/places';
 import { createTrip } from '@/trip/trip';
@@ -22,7 +22,7 @@ function memoryDatabase(): Database & { raw: DatabaseSync } {
 const RULES = combineRules(bundledRules, NO_VALUES);
 let nextId = 0;
 const sampleTrip = (): Trip =>
-  createTrip(readErrands('DFA ng 2 PM, tapos kain', RULES), {
+  createTrip(readSentence('DFA ng 2 PM, tapos kain', RULES), {
     rules: RULES,
     language: 'fil',
     today: '2027-01-05',

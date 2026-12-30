@@ -1,16 +1,16 @@
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { formatMinute } from '@/engine';
-import { addPrerequisites, type Errands } from '@/language/errands';
-import { readErrands } from '@/language/reader';
+import { addPrerequisites, type Errands, NO_ERRANDS } from '@/language/errands';
 import { kindOf } from '@/rules/rules';
 import { ai } from '@/services/ai';
 import { useAiStatus, useItemName, useText } from '@/state/hooks';
 import { tripDefaults, useApp } from '@/state/store';
 import { createTrip } from '@/trip/trip';
+import { AiCard } from '@/ui/AiCard';
 import { Body, Button, Card, Notice, Row, Screen, Sign } from '@/ui/components';
 import { color, font } from '@/ui/theme';
 
@@ -18,7 +18,6 @@ export default function Speak() {
   const text = useText();
   const itemName = useItemName();
   const language = useApp((state) => state.settings.language);
-  const isAiOn = useApp((state) => state.settings.isAiOn);
   const saveTrip = useApp((state) => state.saveTrip);
   const items = useApp((state) => state.items);
   const rules = useApp((state) => state.rules);
@@ -30,17 +29,19 @@ export default function Speak() {
   /** Text written before speaking. What is heard is added after it. */
   const typed = useRef('');
   const [isReading, setReading] = useState(false);
-  /** The AI's reading, kept only while the words stay the same. */
-  const [aiReading, setAiReading] = useState<{ words: string; errands: Errands } | null>(null);
+  /** What the AI understood, kept only while the words stay the same. */
+  const [reading, setAnswer] = useState<{ words: string; errands: Errands | null } | null>(null);
 
-  const quick = useMemo(() => readErrands(words, rules), [words, rules]);
-  const errands = aiReading?.words === words ? aiReading.errands : quick;
+  const isRead = reading?.words === words && words.trim() !== '';
+  const errands = (isRead ? reading.errands : null) ?? NO_ERRANDS;
   const held = [...items.filter((item) => item.isHeld).map((item) => item.id), ...errands.has];
   const list = addPrerequisites(errands.errands, held, rules);
-  /** With nothing else to go on, the words may be the name of a place to explore. */
-  const name = words.trim().slice(0, 60);
-  const isName = list.length === 0 && !errands.explore && name.length >= 3;
-  const canUseAi = isAiOn && aiStatus.state === 'ready' && aiReading?.words !== words;
+  const hasAnything = list.length > 0 || errands.explore !== null;
+  const isAiReady = aiStatus.state === 'ready';
+
+  useEffect(() => {
+    if (isAiReady) ai.prepare(rules);
+  }, [isAiReady, rules]);
 
   useSpeechRecognitionEvent('start', () => setListening(true));
   useSpeechRecognitionEvent('end', () => setListening(false));
@@ -75,18 +76,14 @@ export default function Speak() {
     }
   };
 
-  const readWithAi = async () => {
+  const read = async () => {
     setReading(true);
-    const result = await ai.read(words, quick, rules);
-    setAiReading({ words, errands: result.errands });
+    setAnswer({ words, errands: await ai.read(words, rules) });
     setReading(false);
   };
 
-  /** The AI adds its stops after the ones the rules read. */
-  const isFromAi = (index: number): boolean =>
-    index >= quick.errands.length && index < errands.errands.length;
   const remove = (index: number) =>
-    setAiReading({
+    setAnswer({
       words,
       errands: { ...errands, errands: errands.errands.filter((_, other) => other !== index) },
     });
@@ -95,10 +92,9 @@ export default function Speak() {
     const trip = createTrip(errands, tripDefaults());
     saveTrip(trip);
     router.replace(`/build/${trip.id}`);
+    if (!errands.explore) return;
     // Places to visit are chosen first. Going back then leads to the trip.
-    const area = errands.explore ?? (list.length === 0 ? { place: name, interests: [] } : null);
-    if (!area) return;
-    const { place: q, interests } = area;
+    const { place: q, interests } = errands.explore;
     router.push({
       pathname: '/explore/[id]',
       params: { id: trip.id, q, likes: interests.join(',') },
@@ -112,26 +108,33 @@ export default function Speak() {
       isDark
       footer={
         <>
-          {canUseAi && words.trim() ? (
+          <Row>
+            {isRead && hasAnything ? (
+              <Button
+                label={text.speak.next}
+                onPress={next}
+                tint={color.red}
+                labelTint={color.white}
+              />
+            ) : (
+              <Button
+                label={isReading ? text.speak.reading : text.speak.read}
+                isDisabled={!isAiReady || isReading || words.trim().length < 2}
+                onPress={() => void read()}
+                tint={color.red}
+                labelTint={color.white}
+              />
+            )}
+          </Row>
+          {isAiReady ? null : (
             <Row>
               <Button
-                label={isReading ? text.speak.reading : text.speak.useAi}
-                isDisabled={isReading}
-                onPress={() => void readWithAi()}
-                tint={color.sky}
+                label={text.speak.byHand}
+                size={15}
+                onPress={() => router.replace('/build/new')}
               />
             </Row>
-          ) : null}
-          <Row>
-            <Button
-              label={isName ? text.explore.look(name) : text.speak.next}
-              size={isName ? 15 : 17}
-              isDisabled={(list.length === 0 && !errands.explore && !isName) || isReading}
-              onPress={next}
-              tint={color.red}
-              labelTint={color.white}
-            />
-          </Row>
+          )}
         </>
       }
     >
@@ -168,8 +171,17 @@ export default function Speak() {
       {micProblem ? (
         <Notice>{micProblem === 'silent' ? text.speak.nothingHeard : text.speak.noMic}</Notice>
       ) : null}
+      <AiCard />
       <Body tint={color.white} style={styles.count} accessibilityLiveRegion="polite">
-        {words.trim() ? text.speak.count(list.length) : text.speak.hint}
+        {isReading
+          ? text.speak.slow
+          : !isRead
+            ? text.speak.hint
+            : reading.errands === null
+              ? text.speak.failed
+              : hasAnything
+                ? text.speak.count(list.length)
+                : text.speak.nothing}
       </Body>
       {errands.explore ? (
         <Card tint={color.green} style={styles.errand}>
@@ -195,17 +207,15 @@ export default function Speak() {
           </Sign>
           <View style={styles.note}>
             <Body size={15}>
-              {isFromAi(index)
-                ? text.speak.byAi
-                : errand.neededBy
-                  ? text.speak.neededFor(itemName(errand.neededBy))
-                  : errand.at !== null
-                    ? text.speak.at(formatMinute(errand.at, true))
-                    : errand.must
-                      ? text.speak.said
-                      : text.speak.optional}
+              {errand.neededBy
+                ? text.speak.neededFor(itemName(errand.neededBy))
+                : errand.at !== null
+                  ? text.speak.at(formatMinute(errand.at, true))
+                  : errand.must
+                    ? text.speak.said
+                    : text.speak.optional}
             </Body>
-            {isFromAi(index) ? (
+            {errand.neededBy === null ? (
               <Row>
                 <Button label={text.speak.remove} size={13} onPress={() => remove(index)} />
               </Row>

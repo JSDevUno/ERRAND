@@ -117,10 +117,13 @@ export function toErrands(answer: Answer, text: string, rules: BaseRules): Erran
   const sentence = compact(text);
   const found = answer.errands.flatMap(({ words, kind, name }): (Errand & { from: number })[] => {
     const from = placeOf(words, sentence);
-    const isMeal = rules.kinds.find((other) => other.id === kind)?.isMeal;
-    if (from === null || !rules.kinds.some((other) => other.id === kind)) return [];
-    const meal = isMeal && rules.meals.find((other) => Object.values(other.name).includes(name));
-    const isSaid = name.trim() !== '' && placeOf(name, sentence) !== null;
+    const known = rules.kinds.find((other) => other.id === kind);
+    if (from === null || !known) return [];
+    const meal =
+      known.isMeal && rules.meals.find((other) => Object.values(other.name).includes(name));
+    // Offices and shops where any branch will do are called by what they are.
+    const canHaveName = !known.isOffice && !known.isNearby;
+    const isSaid = canHaveName && name.trim() !== '' && placeOf(name, sentence) !== null;
     const title = meal
       ? meal.name.fil
       : isSaid
@@ -140,13 +143,7 @@ export function toErrands(answer: Answer, text: string, rules: BaseRules): Erran
     ];
   });
   const errands = mergeRepeats(found);
-  for (const time of details.times) {
-    const nearest = [...errands]
-      .filter((errand) => errand.at === null)
-      .sort((a, b) => Math.abs(a.from - time.from) - Math.abs(b.from - time.from))
-      .find((errand) => inSamePart(errand.from, time.from, clean));
-    if (nearest) nearest.at = time.at;
-  }
+  giveTimes(errands, details.times, clean);
 
   const place = answer.explore.place.trim();
   const isPlaceSaid = place !== '' && placeOf(place, sentence) !== null;
@@ -170,9 +167,27 @@ export function toErrands(answer: Answer, text: string, rules: BaseRules): Erran
   };
 }
 
-/** A time belongs to an errand only when no sentence ends between them. */
-const inSamePart = (a: number, b: number, sentence: string): boolean =>
-  !/[.;\n]/.test(sentence.slice(Math.min(a, b), Math.max(a, b)));
+/**
+ * Gives each time to the errand it was said with. The closest pairs go first, so
+ * "meeting ng 10, lunch ng 12" cannot mix them up. A sentence end keeps them apart.
+ */
+function giveTimes(
+  errands: (Errand & { from: number })[],
+  times: readonly { at: number; from: number }[],
+  sentence: string,
+): void {
+  const pairs = times.flatMap((time) =>
+    errands.map((errand) => ({ time, errand, gap: Math.abs(errand.from - time.from) })),
+  );
+  const isTogether = (a: number, b: number): boolean =>
+    !/[.;\n]/.test(sentence.slice(Math.min(a, b), Math.max(a, b)));
+  const used = new Set<object>();
+  for (const { time, errand } of pairs.sort((a, b) => a.gap - b.gap)) {
+    if (errand.at !== null || used.has(time) || !isTogether(errand.from, time.from)) continue;
+    errand.at = time.at;
+    used.add(time);
+  }
+}
 
 /** "Kukuha ng passport sa DFA" names one errand twice. Two names mean two places. */
 function mergeRepeats<T extends Errand>(errands: readonly T[]): T[] {

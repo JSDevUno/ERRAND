@@ -3,7 +3,6 @@ import { type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ai } from '@/services/ai';
-import { MODEL } from '@/services/ai.types';
 import { useAiStatus, useText } from '@/state/hooks';
 import { useApp } from '@/state/store';
 import {
@@ -16,6 +15,7 @@ import {
   styles as shared,
   useConfirm,
 } from '@/ui/components';
+import { AiCard } from '@/ui/AiCard';
 import { color } from '@/ui/theme';
 
 export default function SettingsScreen() {
@@ -26,15 +26,6 @@ export default function SettingsScreen() {
   const deleteEverything = useApp((state) => state.deleteEverything);
   const status = useAiStatus();
   const confirm = useConfirm(words.deleteAsk, words.deleteYes, () => void deleteEverything());
-
-  const aiNote =
-    status.state === 'unsupported'
-      ? words.aiUnsupported
-      : status.state === 'failed'
-        ? words.aiFailed[status.reason]
-        : status.state === 'downloading'
-          ? words.aiProgress(status.progress)
-          : words.aiNote(MODEL.sizeLabel);
 
   return (
     <Screen
@@ -51,33 +42,17 @@ export default function SettingsScreen() {
         </Row>
       }
     >
-      <Toggle
-        title={words.ai}
-        note={aiNote}
-        badge={status.state === 'ready' ? words.aiReady : words.recommended}
-        isOn={settings.isAiOn && status.state === 'ready'}
-        isDisabled={status.state !== 'ready'}
-        onPress={() => change({ isAiOn: !settings.isAiOn })}
-      >
-        {status.state === 'missing' || status.state === 'failed' ? (
-          <Row>
-            <Button
-              label={`${words.aiGet}, ${MODEL.sizeLabel}`}
-              size={15}
-              tint={color.yellow}
-              onPress={() => void ai.download()}
-            />
+      {status.state === 'ready' ? (
+        <Card tint={color.sky}>
+          <Sign size={19}>{text.ai.title}</Sign>
+          <Body size={15}>{text.ai.ready}</Body>
+          <Row style={{ marginTop: 8 }}>
+            <Button label={text.ai.remove} size={15} onPress={() => void ai.remove()} />
           </Row>
-        ) : status.state === 'downloading' ? (
-          <Row>
-            <Button label={words.aiStop} size={15} onPress={ai.cancelDownload} />
-          </Row>
-        ) : status.state === 'ready' ? (
-          <Row>
-            <Button label={words.aiRemove} size={15} onPress={() => void ai.remove()} />
-          </Row>
-        ) : null}
-      </Toggle>
+        </Card>
+      ) : (
+        <AiCard />
+      )}
       <Toggle
         title={words.map}
         note={words.mapNote}
