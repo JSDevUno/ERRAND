@@ -13,15 +13,15 @@ jobs:
       - run: python live/meaning.py
   llm:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        model: ['unsloth/Qwen3-1.7B-GGUF:Q4_K_M', 'unsloth/Qwen3.5-0.8B-GGUF:Q4_K_M', 'unsloth/Qwen3.5-2B-GGUF:Q4_K_M', 'unsloth/Qwen3.5-4B-GGUF:Q4_K_M', 'unsloth/gemma-4-E2B-it-GGUF:Q4_K_M', 'LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q4_K_M']
+        model: ['aisingapore/Gemma-SEA-LION-v4.5-E2B-IT-GGUF:Q4_K_M', 'unsloth/Qwen3.5-4B-GGUF:Q4_K_M', 'unsloth/gemma-4-E2B-it-GGUF:Q4_K_M', 'unsloth/Qwen3.5-9B-GGUF:Q4_K_M']
     steps:
       - uses: actions/checkout@v7
       - run: |
-          docker run -d --name llama -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf ${{ matrix.model }} --no-mmproj -c 4096 --host 0.0.0.0 --jinja
+          docker run -d --name llama -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf ${{ matrix.model }} --no-mmproj -c 8192 -np 1 --host 0.0.0.0 --jinja
           for i in $(seq 400); do curl -fs http://127.0.0.1:8080/health >/dev/null && break; sleep 2; done
           docker exec llama sh -c 'find / -name "*.gguf" -size +50M 2>/dev/null | xargs ls -lL' || true
-          python3 live/llm.py ${{ matrix.model }} || docker logs llama | tail -30
+          python3 live/words.py ${{ matrix.model }}; python3 live/llm.py ${{ matrix.model }} || docker logs llama | tail -30

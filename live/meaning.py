@@ -30,8 +30,8 @@ labels = want
 text = lambda k: D[k]['name'] + ((': ' + ', '.join(D[k].get('terms', [])[:8])) if D[k].get('terms') else '')
 covered = sum(bool(senses(w)) for w, _ in WORDS + NEW)
 print('MM covered by dictionary', covered, 'of', len(WORDS + NEW), 'labels', len(labels))
-kinds = [(k['id'], k['name']['en'] + ', ' + k['name']['fil'] + (': ' + ', '.join(s['name']['en'] for s in k['services']) if k['services'] else '')) for k in rules['kinds'] if k['id'] != 'other']
-MODELS = [('google/embeddinggemma-2', 'task: classification | query: ', 'task: classification | query: '), ('google/embeddinggemma-2', '', ''), ('intfloat/multilingual-e5-small', 'query: ', 'query: '), ('alphaedge-ai/multilingual-e5-small-fil-16384', 'query: ', 'query: '), ('ibm-granite/granite-embedding-97m-multilingual-r2', '', ''), ('sentence-transformers/LaBSE', '', ''), ('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2', '', '')]
+kinds = [(k['id'], k['name']['en'] + ', ' + k['name']['fil'] + (': ' + ', '.join(s['name']['en'] for s in k['services']) if k.get('services') else '')) for k in rules['kinds'] if k['id'] != 'other']
+MODELS = [('google/embeddinggemma-2', 'task: classification | query: ', 'task: classification | query: '), ('intfloat/multilingual-e5-small', 'query: ', 'query: '), ('alphaedge-ai/multilingual-e5-small-fil-16384', 'query: ', 'query: '), ('ibm-granite/granite-embedding-97m-multilingual-r2', '', ''), ('sentence-transformers/LaBSE', '', ''), ('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2', '', '')]
 for name, q, d in MODELS:
     try: m = SentenceTransformer(name, device='cpu', trust_remote_code=True)
     except Exception as x: print('MM cannot load', name, str(x)[:200]); continue
@@ -56,3 +56,38 @@ for name, q, d in MODELS:
         t = time.time(); [enc([w], q) for w in ('ilog', 'dagat', 'kainan', 'bundok')]; ms = (time.time() - t) / 4 * 1000
         print(f"MM {name} [{q[:8]}] dict={use} explore known {r['known']} new {r['new']} | errand words {sum(kok)}/{len(kok)} | low score {r['knownlow']} nothing-words median {np.median(no):.3f} max {max(no):.3f} | {ms:.0f}ms")
         print('MM    wrong', r.get('newwrong'), (r.get('knownwrong') or [])[:20])
+
+    # Whole sentences: the best phrase of each part of the sentence, by meaning alone.
+    STOP = re.compile(r"\b(?:\d[\d:,.]*|am|pm|alas|tres|nuwebe|umaga|hapon|gabi|tanghali|bukas|ngayon|ako|ko|ng|sa|ang|at|na|muna|kami|namin|para|ni|kay|si|yung|mga|din|kung|kaya|may|oras|the|to|a|i|up|my|then|go|need|kailangan|pupunta|punta|dadaan|kukuha|bibili|lang)\b", re.I)
+    def phrases(c):
+        w = [x for x in re.findall(r"[\w&'-]+", c.lower())]
+        out = []
+        for n in (3, 2, 1):
+            for i in range(len(w) - n + 1):
+                g = w[i:i + n]
+                if not STOP.fullmatch(g[0]) and not STOP.fullmatch(g[-1]): out.append((i, n, ' '.join(g)))
+        return out
+    memo = {}
+    def score(ph):
+        if ph not in memo:
+            xs = [ph] + senses(ph) + ([y for w in ph.split() for y in senses(w)[:2]] if ' ' in ph else [])
+            v = (enc(xs, q) @ K.T).max(0); i = int(v.argmax()); memo[ph] = (kinds[i][0], float(v[i]))
+        return memo[ph]
+    def read(text, t):
+        got = []
+        for c in re.split(r"[.,;]| tapos | then | and | at | bago | pagkatapos ", text):
+            cand = sorted(((*score(p), i, n) for i, n, p in phrases(c)), key=lambda x: -x[1])
+            if cand and cand[0][1] >= t: got.append(cand[0][0])
+        return list(dict.fromkeys(got))
+    def fits(got, want):
+        left, extra = list(want), 0
+        for g in got:
+            i = next((i for i, w in enumerate(left) if g in w.split('|') or w == 'other'), None)
+            if i is None: extra += 1
+            else: left.pop(i)
+        return len(left), extra
+    for part, data in (('easy', EASY), ('hard', HARD)):
+        rows = []
+        for t in np.arange(.3, .98, .04):
+            r = [fits(read(s, t), w) for s, w in data]; rows.append((sum(a + b for a, b in r), round(float(t), 2), sum(a for a, _ in r), sum(b for _, b in r), sum(a + b == 0 for a, b in r)))
+        b = min(rows); print(f'MM    {part}: best at {b[1]}: missed {b[2]} extra {b[3]} right {b[4]}/{len(data)}')
