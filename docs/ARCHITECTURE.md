@@ -42,7 +42,8 @@ The parts that decide things have no phone code, so they are tested alone.
 | Needs internet | Source | Without it |
 |---|---|---|
 | Driving times | Valhalla by FOSSGIS | Estimate, labelled |
-| Places, hours, phone | OpenStreetMap Nominatim | Usual hours, labelled |
+| Places of one kind near a point, such as cafés | OpenStreetMap by Photon, then Nominatim | A notice, and a list of towns |
+| Hours and phone of the chosen place | OpenStreetMap by Nominatim | Usual hours, labelled |
 | Places to visit | Weekly lists, see below | The list saved on the phone, with its date |
 | Map | OpenFreeMap | A notice; the plan still works |
 | Actual jeep, bus, train, live traffic | Google Maps, by link | Estimate, labelled |
@@ -80,16 +81,21 @@ which area the user wants to explore, what they like there, what they already ha
 and how they travel.
 
 - There are no word lists. The model knows Filipino and English, and gets the choices
-  the app can act on from `rules.json`. A grammar limits its answer to one exact shape,
-  written without spaces, because every letter costs time on a phone.
+  the app can act on from `rules.json`. It answers in one short line for each thing
+  said, such as `coffee: Kape`, because every letter costs time on a phone.
+- It is not forced to use the known choices. Forcing pushed it into a wrong one that
+  starts with the same letters. An unknown kind becomes a plain stop with its own name.
 - Anything it says that is not in the sentence is dropped.
+- Its instructions are read once, right after the download, in parts, and saved
+  (`aiInstructions.ts`, about 90 MB). Reading them takes minutes on a phone. Loading
+  them takes a moment. New rules or a new AI engine make it read them again.
 - Clock times, days, amounts, and "kung kaya" are read by grammar in `reader.ts`,
   because a wrong time breaks a plan.
 - A\* makes the plan, never the AI.
 
-On 30 sentences written after everything else was finished, it read 22 completely
-right. The word lists it replaced read 8. On all 147 test sentences it is 119 against
-88. Other models tried, all worse: Gemma 4 E2B, SEA-LION 4.5 E2B, Granite 4.2 3B,
+On 147 test sentences it reads 124 completely right. The word lists it replaced read
+88. A first sentence after opening the app took 10 to 16 seconds on a slow emulator that
+needed over 5 minutes before the instructions were saved. Other models tried, all worse: Gemma 4 E2B, SEA-LION 4.5 E2B, Granite 4.2 3B,
 Qwen3.5 2B, Qwen3 1.7B, LFM3 1.7B.
 
 The app offers the download on the first day. It continues where it stopped after a

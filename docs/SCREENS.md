@@ -30,6 +30,10 @@ Home -> Say or type -> Build -> Ticket -> Before leaving -> On the trip -> Home
 - **Back returns to the previous screen.**
 - **A changed answer changes the plan.** Changing the ride, day, items or stops
   runs A\* again.
+- **A category opens real places.** Adding "Kape" lists cafés around the last stop, or
+  the start, with a search by name and by town. "Kahit saan malapit" is always first.
+- **2D and 3D are two different views.** 2D is the whole route from above. 3D stands at
+  the user, among the buildings, facing the next stop.
 - **The AI is offered on the first day, never forced.** Without it, stops are added by
   tapping, and Explore still finds places by name.
 - **A finished trip can be repeated.** A running trip can be stopped, and it

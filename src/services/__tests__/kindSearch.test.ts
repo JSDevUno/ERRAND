@@ -60,6 +60,23 @@ describe('places of one kind', () => {
     expect(asked[0]!.searchParams.get('q')).toBe('SSS');
   });
 
+  it('leaves out names that only look like the office', async () => {
+    const { fetcher } = server([
+      place(1, "D'Farm", 16.412),
+      place(2, 'D Familycare Dialysis Center', 16.413),
+      place(3, 'Department of Foreign Affairs - North East', 16.43),
+      place(4, 'DFA NCR-Northeast', 16.42),
+    ]);
+    const found = await searchKind(kindOf(RULES, 'dfa'), BAGUIO, '', fetcher);
+    expect(found.map(({ mapId }) => mapId)).toEqual(['N4', 'N3']);
+  });
+
+  it('puts the right name before a closer one that only looks alike', async () => {
+    const { fetcher } = server([place(1, 'Star Cup', 16.412), place(2, 'Starbucks', 16.42)]);
+    const found = await searchKind(coffee, BAGUIO, 'starbucks', fetcher);
+    expect(found.map(({ name }) => name)).toEqual(['Starbucks', 'Star Cup']);
+  });
+
   it('is not offered for kinds that are not on a map', () => {
     expect(canSearchKind(coffee)).toBe(true);
     expect(canSearchKind(kindOf(RULES, 'dfa'))).toBe(true);

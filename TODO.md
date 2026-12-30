@@ -46,9 +46,11 @@ if the step "Build the APK" is green.
 - [x] Design of 22 screens
 - [x] A\* planner: hours, budget, items, vehicle rules, coding, holidays, commuting,
       Plan B, best day, and ways to make a trip fit
-- [x] A\* compared with every possible order on 3,000 random trips
-- [x] One AI on the phone understands sentences. No word lists. 22 of 30 new sentences right,
-      against 8 for the word lists it replaced
+- [x] A\* compared with every possible order on 3,000 random trips in every check, and on
+      120,000 harder ones once, with road times, holidays, and long distances
+- [x] One AI on the phone understands sentences. No word lists. 124 of 147 sentences right,
+      against 88 for the word lists it replaced
+- [x] Real places by category, near the trip or in any town
 - [x] Saved trips, items, settings, and learned times (SQLite)
 - [x] All app screens, in Filipino and English
 - [x] Finish, repeat, stop halfway, and continue after closing the app
@@ -63,7 +65,7 @@ if the step "Build the APK" is green.
 - [x] Late trips, trips past midnight, undo, two trips at once, failed saving
 - [x] Offices: asks the purpose and the appointment, shows the checklist and official link
 - [x] Explore: any area in the Philippines, with places to visit from OpenStreetMap
-- [x] 338 unit tests, 33 browser journeys, every screen at 6 sizes in 2 languages, and random users that tap anything
+- [x] 360 unit tests, 44 browser tests, every screen at 6 sizes in 2 languages, and random users that tap anything
 - [x] Android APK built by GitHub, with a short test on an emulator
 
 ## Written, but not tested for real

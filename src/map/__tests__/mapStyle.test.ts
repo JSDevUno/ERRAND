@@ -41,6 +41,13 @@ describe('map views', () => {
     expect(view.bearing).toBeCloseTo(90, 0);
   });
 
+  it('faces the first stop with a known place when the next one is anywhere nearby', () => {
+    const [user, , later] = points;
+    expect(viewOf([user!, later!], true).bearing).toBeCloseTo(0);
+    const south = { ...later!, at: at(14.5, 121) };
+    expect(viewOf([user!, south], true).bearing).toBeCloseTo(180);
+  });
+
   it('knows compass directions', () => {
     const here = at(14.6, 121);
     expect(directionTo(here, at(15, 121))).toBeCloseTo(0);

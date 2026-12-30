@@ -24,7 +24,7 @@ broken file keeps its old copy.
 | `explore` | What people can like, which map categories count, and what is left out |
 | `vehicle` | Expressway limit, engine choices, number coding |
 | `holidays` | Fixed dates, yearly dates, dates counted from Easter |
-| `examples` | Sample sentences that show the AI how to answer, in its exact shape |
+| `examples` | Sample sentences that show the AI how to answer, in the lines it uses: `kind: words = more` |
 | `items` | IDs and papers, and which stop gives each one |
 | `meals` | Mealtimes |
 | `kinds` | Kinds of stops: names, usual minutes, hours, what they need and give. Offices also have `services`: purpose, checklist, booking link, official source, and the day it was checked |
@@ -32,12 +32,16 @@ broken file keeps its old copy.
 
 - Times are 24-hour, like `"08:30"`.
 - There are no lists of words. The AI on the phone understands sentences by itself.
+- In `kinds`, `presets` are OpenStreetMap categories. The app uses them to list real
+  places near the user. Offices without one are found by their name.
 - In `explore`, `presets` and `ifKnown` are category names from OpenStreetMap's
   [tag list](https://github.com/openstreetmap/id-tagging-schema). `ifKnown` ones are listed
   only when they have a Wikipedia page. A change there makes GitHub build new lists.
 - Office details older than `recheckAfterDays` are shown as old.
 - `cost` may be left out when it is not known. The app then says so.
 - The kind `other` must stay.
+- `format` changes only when an older app could not read the file. Older apps then keep
+  the copy they have.
 
 ## Which value wins
 
