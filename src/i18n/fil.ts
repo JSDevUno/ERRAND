@@ -61,6 +61,8 @@ export const fil = {
     ready: 'Handa na. Sa phone mo lang ito tumatakbo.',
     progress: (n: number) =>
       `Dina-download, ${n}%. Iwanang bukas ang app. Kapag naputol, itutuloy lang ito.`,
+    preparing: (n: number) =>
+      `Inihahanda ang AI, ${n}%. Isang beses lang ito. Iwanang bukas ang app.`,
     unsupported: {
       device: 'Hindi ito gumagana sa device na ito.',
       memory:
@@ -83,7 +85,7 @@ export const fil = {
     count: (n: number) => (n === 0 ? 'Wala pang nakuhang hinto' : `${n} hinto ang nakuha`),
     read: 'Intindihin',
     reading: 'Iniintindi ng AI',
-    slow: 'Mas matagal ang unang beses. Ilang segundo na lang sa susunod.',
+    slow: 'Ilang segundo lang ito.',
     failed: 'Hindi ito naintindihan ng AI. Subukang baguhin ang pangungusap.',
     byHand: 'Pindutin na lang ang mga hinto',
     nothing: 'Walang nakuhang pupuntahan. Subukang dagdagan ang pangungusap.',
@@ -147,6 +149,8 @@ export const fil = {
     picked: 'Kasama na',
     reviews: 'Reviews',
     more: (n: number) => `Ipakita pa (${n})`,
+    filter: (name: string) => `Hanapin ang pangalan sa ${name}`,
+    noMatch: (words: string) => `Walang “${words}” sa listahang ito.`,
     few: (n: number) =>
       n === 0
         ? 'Walang nakalista rito. Subukan ang Google Maps.'
@@ -196,6 +200,17 @@ export const fil = {
     list: 'Mga handang lugar, tantiya ang puwesto',
     results: 'Mga nahanap',
     credit: 'Paghahanap mula sa OpenStreetMap',
+  },
+  kindSearch: {
+    search: (kind: string) => `Pangalan ng ${kind}`,
+    near: (place: string) => `Malapit sa: ${place}`,
+    change: 'Pindutin para maghanap sa ibang lugar',
+    where: 'Saang bayan o lungsod?',
+    go: 'Dito',
+    nearMe: 'Malapit sa akin',
+    denied: 'Hindi pinayagan ang lokasyon. I-type na lang ang bayan o lungsod.',
+    count: (n: number) => `${n} nahanap, una ang pinakamalapit`,
+    km: (km: string) => `${km} km`,
   },
   ride: {
     title: 'Ano ang sakay mo?',

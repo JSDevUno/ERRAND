@@ -1,6 +1,6 @@
 {
-  "format": 2,
-  "revision": 5,
+  "format": 3,
+  "revision": 6,
   "updated": "2026-12-30",
   "planning": {
     "departAt": "08:00",
@@ -368,79 +368,51 @@
   "examples": [
     {
       "text": "Gala kami sa Baguio bukas, gusto ko ng ilog at ihawan",
-      "answer": {
-        "about": "explore",
-        "explore": {
-          "place": "Baguio",
-          "likes": ["Nature", "Food"]
-        },
-        "has": [],
-        "ride": "not said"
-      }
+      "answer": "explore: Baguio = Nature, Food"
     },
     {
       "text": "Naka-motor ako. Kape tapos kuha ng passport ng 2 PM, may valid ID na ako",
-      "answer": {
-        "about": "errands",
-        "errands": [
-          {
-            "words": "Kape",
-            "kind": "coffee",
-            "name": ""
-          },
-          {
-            "words": "passport",
-            "kind": "dfa",
-            "name": ""
-          }
-        ],
-        "has": ["Valid ID"],
-        "ride": "motor"
-      }
+      "answer": "coffee: Kape\ndfa: passport\nhas: may valid ID = Valid ID\nride: Naka-motor = motor"
     },
     {
       "text": "Meeting ng 9, dadaan kay Liza tapos sa Robinsons",
-      "answer": {
-        "about": "errands",
-        "errands": [
-          {
-            "words": "Meeting",
-            "kind": "work",
-            "name": ""
-          },
-          {
-            "words": "kay Liza",
-            "kind": "friend",
-            "name": "Liza"
-          },
-          {
-            "words": "Robinsons",
-            "kind": "mall",
-            "name": "Robinsons"
-          }
-        ],
-        "has": [],
-        "ride": "not said"
-      }
+      "answer": "work: Meeting\nfriend: kay Liza = Liza\nmall: Robinsons = Robinsons"
     },
     {
       "text": "Magpa-print muna bago mag-surfing sa Zambales",
-      "answer": {
-        "about": "both",
-        "errands": [
-          {
-            "words": "Magpa-print",
-            "kind": "other",
-            "name": ""
-          }
-        ],
-        "explore": {
-          "place": "Zambales",
-          "likes": ["Beaches"]
-        },
-        "has": [],
-        "ride": "not said"
-      }
+      "answer": "other: Magpa-print\nexplore: Zambales = Beaches"
+    },
+    {
+      "text": "Papa-check up si mama, tapos bili ng Betadine",
+      "answer": "hospital: check up\npharmacy: Betadine"
+    },
+    {
+      "text": "Western Union, sunod bibili ng shampoo at sabon",
+      "answer": "remittance: Western Union\ngrocery: shampoo at sabon"
+    },
+    {
+      "text": "Hatid ang pamangkin sa kinder ng 7, diretso na sa duty",
+      "answer": "school: kinder\nwork: duty"
+    },
+    {
+      "text": "Kuha ng student permit, bayad ng Meralco, tapos vulcanize",
+      "answer": "lto: student permit\nbills: Meralco\nrepair: vulcanize"
+    },
+    {
+      "text": "Punta kaming Siquijor sa Sabado",
+      "answer": "explore: Siquijor"
+    },
+    {
+      "text": "Hike kami sa Bukidnon tapos tulog sa hostel",
+      "answer": "hotel: hostel\nexplore: Bukidnon = Hiking"
+    },
+    {
+      "text": "Halo-halo muna tapos zumba sa Burnham Park",
+      "answer": "meal: Halo-halo\npark: Burnham Park = Burnham Park"
+    },
+    {
+      "text": "Lakwatsa sa Cebu, snorkeling at sinaunang simbahan",
+      "answer": "explore: Cebu = Beaches, Churches, History and art"
     }
   ],
   "items": [
@@ -819,6 +791,7 @@
         "fil": "Pulis",
         "en": "Police"
       },
+      "presets": ["amenity/police"],
       "minutes": 60,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -919,6 +892,7 @@
         "fil": "City Hall",
         "en": "City Hall"
       },
+      "presets": ["amenity/townhall"],
       "minutes": 60,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1276,6 +1250,7 @@
         "fil": "Post Office",
         "en": "Post Office"
       },
+      "presets": ["amenity/post_office"],
       "minutes": 30,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1354,6 +1329,7 @@
         "fil": "Bangko",
         "en": "Bank"
       },
+      "presets": ["amenity/bank"],
       "minutes": 45,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1371,6 +1347,7 @@
         "fil": "ATM",
         "en": "ATM"
       },
+      "presets": ["amenity/atm"],
       "minutes": 10,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1389,6 +1366,7 @@
         "fil": "Bills",
         "en": "Bills"
       },
+      "presets": ["amenity/payment_centre"],
       "minutes": 25,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1406,6 +1384,7 @@
         "fil": "Padala",
         "en": "Remittance"
       },
+      "presets": ["amenity/money_transfer", "shop/money_lender", "shop/pawnbroker"],
       "minutes": 20,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1423,6 +1402,7 @@
         "fil": "Parcel",
         "en": "Parcel"
       },
+      "presets": ["amenity/courier", "office/courier"],
       "minutes": 15,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1441,6 +1421,7 @@
         "fil": "Kain",
         "en": "Meal"
       },
+      "presets": ["amenity/restaurant", "amenity/fast_food", "amenity/food_court"],
       "minutes": 60,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1459,6 +1440,7 @@
         "fil": "Kape",
         "en": "Coffee"
       },
+      "presets": ["amenity/cafe"],
       "minutes": 45,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1476,6 +1458,7 @@
         "fil": "Grocery",
         "en": "Grocery"
       },
+      "presets": ["shop/supermarket", "shop/convenience"],
       "minutes": 60,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1493,6 +1476,7 @@
         "fil": "Palengke",
         "en": "Market"
       },
+      "presets": ["amenity/marketplace"],
       "minutes": 45,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1510,6 +1494,7 @@
         "fil": "Botika",
         "en": "Pharmacy"
       },
+      "presets": ["amenity/pharmacy"],
       "minutes": 15,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1527,6 +1512,7 @@
         "fil": "Ospital",
         "en": "Hospital"
       },
+      "presets": ["amenity/hospital", "amenity/clinic"],
       "minutes": 120,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1543,6 +1529,7 @@
         "fil": "Dentista",
         "en": "Dentist"
       },
+      "presets": ["amenity/dentist"],
       "minutes": 60,
       "hours": {
         "days": [1, 2, 3, 4, 5, 6],
@@ -1559,6 +1546,7 @@
         "fil": "Eskwela",
         "en": "School"
       },
+      "presets": ["amenity/school", "amenity/college", "amenity/university"],
       "minutes": 30,
       "hours": {
         "days": [1, 2, 3, 4, 5, 6],
@@ -1593,6 +1581,7 @@
         "fil": "Simbahan",
         "en": "Church"
       },
+      "presets": ["amenity/place_of_worship"],
       "minutes": 60,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1610,6 +1599,7 @@
         "fil": "Mall",
         "en": "Mall"
       },
+      "presets": ["shop/mall", "shop/department_store"],
       "minutes": 90,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1626,6 +1616,7 @@
         "fil": "Gasolina",
         "en": "Gas"
       },
+      "presets": ["amenity/fuel"],
       "minutes": 10,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1643,6 +1634,12 @@
         "fil": "Pagawa",
         "en": "Repair"
       },
+      "presets": [
+        "shop/car_repair",
+        "shop/motorcycle_repair",
+        "shop/mobile_phone_repair",
+        "shop/electronics_repair"
+      ],
       "minutes": 60,
       "hours": {
         "days": [1, 2, 3, 4, 5, 6],
@@ -1659,6 +1656,7 @@
         "fil": "Gupit",
         "en": "Haircut"
       },
+      "presets": ["shop/hairdresser"],
       "minutes": 40,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1676,6 +1674,7 @@
         "fil": "Laba",
         "en": "Laundry"
       },
+      "presets": ["shop/laundry", "shop/dry_cleaning"],
       "minutes": 15,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1693,6 +1692,7 @@
         "fil": "Gym",
         "en": "Gym"
       },
+      "presets": ["leisure/fitness_centre"],
       "minutes": 75,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1709,6 +1709,7 @@
         "fil": "Parke",
         "en": "Park"
       },
+      "presets": ["leisure/park"],
       "minutes": 60,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1726,6 +1727,7 @@
         "fil": "Pasyal",
         "en": "Sights"
       },
+      "presets": ["tourism/attraction", "tourism/museum", "tourism/viewpoint"],
       "minutes": 60,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1742,6 +1744,7 @@
         "fil": "Hotel",
         "en": "Hotel"
       },
+      "presets": ["tourism/hotel", "tourism/guest_house", "tourism/hostel"],
       "minutes": 20,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],

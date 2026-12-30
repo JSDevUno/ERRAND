@@ -9,7 +9,7 @@ const HOST = 'https://tiles.openfreemap.org';
 const height = ['coalesce', ['get', 'render_height'], 6] as const;
 
 /** Jeepney colours. Building colour depends on height, so a block looks painted. */
-export const mapStyle = {
+const baseStyle = {
   version: 8,
   sources: { map: { type: 'vector', url: `${HOST}/planet` } },
   glyphs: `${HOST}/fonts/{fontstack}/{range}.pbf`,
@@ -90,8 +90,10 @@ export const mapStyle = {
   ],
 } as unknown as StyleSpecification;
 
-export const TILT = 58;
-export const TURN = -24;
+const TILT = 60;
+/** Close enough to see single buildings, which the map only has from zoom 13. */
+const STREET_ZOOM = 16;
+const EDGE = { top: 130, bottom: 60, left: 50, right: 50 };
 
 export interface MapPoint {
   id: string;
@@ -121,19 +123,66 @@ export function boundsOf(points: readonly MapPoint[]): [number, number, number, 
   ];
 }
 
-/** Empty when every stop is "anywhere nearby": a line needs two places. */
-export const lineOf = (
-  points: readonly MapPoint[],
-): GeoJSON.FeatureCollection<GeoJSON.LineString> => ({
-  type: 'FeatureCollection',
-  features:
-    points.length < 2
-      ? []
-      : [
-          {
-            type: 'Feature',
-            properties: {},
-            geometry: { type: 'LineString', coordinates: points.map(({ at }) => [at.lng, at.lat]) },
-          },
-        ],
-});
+export type MapView = {
+  pitch: number;
+  bearing: number;
+} & (
+  | { center: [number, number]; zoom: number }
+  | { bounds: [number, number, number, number]; padding: typeof EDGE }
+);
+
+/**
+ * 2D is the whole route from above, with north on top. 3D stands at the user,
+ * among the buildings, looking toward the next stop.
+ */
+export function viewOf(points: readonly MapPoint[], is3D: boolean): MapView {
+  const here = points.find((point) => point.kind === 'user') ?? points[0];
+  if (!is3D || !here) {
+    return { bounds: boundsOf(points), padding: EDGE, pitch: 0, bearing: 0 };
+  }
+  const next = points.find((point) => point.kind === 'next');
+  return {
+    center: [here.at.lng, here.at.lat],
+    zoom: STREET_ZOOM,
+    pitch: TILT,
+    bearing: next ? directionTo(here.at, next.at) : 0,
+  };
+}
+
+/** Compass direction in degrees, 0 for north and 90 for east. */
+export function directionTo(from: LatLng, to: LatLng): number {
+  const rad = Math.PI / 180;
+  const east = (to.lng - from.lng) * Math.cos(from.lat * rad);
+  const degrees = Math.atan2(east, to.lat - from.lat) / rad;
+  return (degrees + 360) % 360;
+}
+
+/** The map with the route on it. No line when every stop is "anywhere nearby". */
+export function mapStyleFor(points: readonly MapPoint[]): StyleSpecification {
+  const coordinates = points.map(({ at }) => [at.lng, at.lat]);
+  const line = { type: 'LineString' as const, coordinates };
+  return {
+    ...baseStyle,
+    sources: {
+      ...baseStyle.sources,
+      route: {
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: points.length < 2 ? [] : [{ type: 'Feature', properties: {}, geometry: line }],
+        },
+      },
+    },
+    layers: [
+      ...baseStyle.layers,
+      // Last, so buildings never hide it.
+      {
+        id: 'route',
+        type: 'line',
+        source: 'route',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': color.red, 'line-width': 6 },
+      },
+    ],
+  };
+}

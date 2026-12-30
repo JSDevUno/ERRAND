@@ -139,6 +139,18 @@ export function sightsFor(
     .map(({ sight }) => sight);
 }
 
+/** Places with these words in their name. All of them when there are no words. */
+export function named(sights: readonly Sight[], words: string): Sight[] {
+  const wanted = normalise(words)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map(compact);
+  return sights.filter(({ name }) => {
+    const whole = compact(name);
+    return wanted.every((word) => whole.includes(word));
+  });
+}
+
 export const kmFrom = (from: LatLng, sight: Sight): number => distanceKm(from, sight.at);
 
 export const sightKey = ({ name, at }: Sight): string => `${name}|${at.lat}|${at.lng}`;

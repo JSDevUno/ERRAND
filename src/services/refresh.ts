@@ -23,10 +23,11 @@ export async function refreshStops(
   for (const stop of trip.stops.filter(canRefresh).slice(0, MAX_LOOKUPS)) {
     const place = stop.place;
     if (!place) continue;
-    const found = (await search(place.name, place.at)).find(
-      (item) => distanceKm(item.at, place.at) <= SAME_PLACE_KM,
+    // The closest one, because branches of one shop can be a street apart.
+    const [found] = (await search(place.name, place.at)).sort(
+      (a, b) => distanceKm(a.at, place.at) - distanceKm(b.at, place.at),
     );
-    if (!found) continue;
+    if (!found || distanceKm(found.at, place.at) > SAME_PLACE_KM) continue;
     hasChanged = true;
     stops[trip.stops.indexOf(stop)] = {
       ...stop,

@@ -20,8 +20,9 @@ export const test = base.extend<{ problems: string[] }>({
       });
       await page.exposeFunction('standInAi', standInAnswer);
       await page.clock.install({ time: START });
-      await page.route(/openfreemap|valhalla|nominatim|githubusercontent|jsdelivr/, (route) =>
-        route.abort(),
+      await page.route(
+        /openfreemap|valhalla|nominatim|photon|githubusercontent|jsdelivr/,
+        (route) => route.abort(),
       );
       await use(problems);
       expect(problems).toEqual([]);
@@ -181,5 +182,43 @@ export async function serveLists(page: Page): Promise<string[]> {
       json: { format: 1, ...(name === 'index' ? index : LISTS[name]) },
     });
   });
+  return asked;
+}
+
+/** Real places by category, in the shape the map search sends them. Returns what was asked. */
+export async function servePlaces(page: Page): Promise<URL[]> {
+  const asked: URL[] = [];
+  const feature = (id: number, name: string, lat: number, lng: number, city: string) => ({
+    geometry: { coordinates: [lng, lat] },
+    properties: { osm_type: 'N', osm_id: id, name, street: 'Main Road', city, countrycode: 'PH' },
+  });
+  await page.route(/photon/, async (route) => {
+    const url = new URL(route.request().url());
+    asked.push(url);
+    const query = url.searchParams.get('q')?.toLowerCase() ?? '';
+    const isTagaytay = Number(url.searchParams.get('lat')) < 14.3;
+    const cafes = isTagaytay
+      ? [feature(1, 'Bag of Beans', 14.11, 120.95, 'Tagaytay')]
+      : [
+          feature(3, 'Far Coffee', 14.65, 121.06, 'Quezon City'),
+          feature(2, 'Near Coffee', 14.62, 121.052, 'Quezon City'),
+        ];
+    const features = url.searchParams.has('layer')
+      ? [feature(9, 'Tagaytay', 14.1, 120.94, 'Cavite')]
+      : cafes.filter(({ properties }) => properties.name.toLowerCase().includes(query));
+    await route.fulfill({ json: { features } });
+  });
+  await page.route(/nominatim.*lookup/, (route) =>
+    route.fulfill({
+      json: [
+        {
+          display_name: 'Near Coffee',
+          lat: '14.62',
+          lon: '121.052',
+          extratags: { opening_hours: 'Mo-Su 09:00-20:00' },
+        },
+      ],
+    }),
+  );
   return asked;
 }

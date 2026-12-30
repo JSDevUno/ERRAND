@@ -124,21 +124,28 @@ function Replan({ open, stopId }: { open: OpenTrip; stopId: string }) {
             <Sign size={60}>{formatMinute(option.plan.homeAt)}</Sign>
             <Body>{describe(option)}</Body>
           </View>
-          {option.plan.visits.map((visit) => (
-            <Card
-              key={visit.stopId}
-              tint={visit.stopId === stopId ? color.yellow : color.white}
-              style={styles.visit}
-            >
-              <Sign size={18} style={styles.time}>
-                {formatMinute(visit.arriveAt)}
-              </Sign>
-              <View style={shared.fill}>
-                <Sign size={18}>{open.stop(visit.stopId).name}</Sign>
-                <Body size={15}>{text.minutes(open.stop(visit.stopId).duration)}</Body>
-              </View>
-            </Card>
-          ))}
+          {option.plan.visits.map((visit) => {
+            const wait = visit.startAt - visit.arriveAt;
+            const facts = [
+              text.minutes(open.stop(visit.stopId).duration),
+              wait >= 10 && text.ticket.wait(text.minutes(wait)),
+            ].filter(Boolean);
+            return (
+              <Card
+                key={visit.stopId}
+                tint={visit.stopId === stopId ? color.yellow : color.white}
+                style={styles.visit}
+              >
+                <Sign size={18} style={styles.time}>
+                  {formatMinute(visit.arriveAt)}
+                </Sign>
+                <View style={shared.fill}>
+                  <Sign size={18}>{open.stop(visit.stopId).name}</Sign>
+                  <Body size={15}>{facts.join(', ')}</Body>
+                </View>
+              </Card>
+            );
+          })}
           {option.plan.skipped.map((id) => (
             <Body key={id}>{text.ticket.skipped(open.stop(id).name)}</Body>
           ))}

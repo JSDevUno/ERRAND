@@ -24,6 +24,11 @@ appId: io.github.jsdevuno.lakad
 # A tap on a list that still moves only stops it.
 - waitForAnimationToEnd
 - tapOn: 'Botika'
+# Real pharmacies nearby are offered first. "Anywhere nearby" keeps this trip simple.
+- extendedWaitUntil:
+    visible: 'Saang bayan o lungsod\?'
+    timeout: 20000
+- tapOn: 'Kahit saan malapit'
 - tapOn: 'Ilagay sa lakad'
 - scrollUntilVisible:
     element: 'Magdagdag'
@@ -34,6 +39,7 @@ appId: io.github.jsdevuno.lakad
 # A tap on a list that still moves only stops it.
 - waitForAnimationToEnd
 - tapOn: 'Grocery'
+- tapOn: 'Kahit saan malapit'
 - tapOn: 'Ilagay sa lakad'
 - scrollUntilVisible:
     element: 'Pumili kung saan ka aalis'
@@ -49,6 +55,11 @@ appId: io.github.jsdevuno.lakad
 - waitForAnimationToEnd:
     timeout: 15000
 - takeScreenshot: 4-map
+- tapOn: '2D'
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: 4-map-2d
+- tapOn: '3D'
 - back
 - tapOn: 'Bakit?'
 - assertVisible: 'Balik sa ticket'

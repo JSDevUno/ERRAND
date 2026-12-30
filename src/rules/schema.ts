@@ -6,7 +6,7 @@ import { z } from 'zod';
  */
 
 /** Goes up when an older app can no longer read the file. */
-export const FORMAT = 2;
+export const FORMAT = 3;
 
 const clock = z
   .string()
@@ -115,6 +115,11 @@ const kindSchema = z.object({
   name: bothNames,
   minutes: z.number().int().min(1).max(720),
   hours: weeklyHours,
+  /** Map categories, by their OpenStreetMap names. Without any, places are found by name. */
+  presets: z
+    .array(z.string().regex(/^[a-z_]+\/[a-z_]+$/))
+    .max(10)
+    .default([]),
   /** Null when not known. The app says so instead of showing zero. */
   cost: money.nullable().default(null),
   /** Closed on holidays. */
@@ -202,11 +207,11 @@ export const rulesSchema = z
       .array(
         z.object({
           text: z.string().max(200),
-          /** The answer in the shape the AI must use. */
-          answer: z.record(z.string(), z.unknown()),
+          /** Lines as the AI should write them. See src/language/understand.ts. */
+          answer: z.string().max(300),
         }),
       )
-      .max(6)
+      .max(20)
       .default([]),
     items: z.array(itemSchema).min(1).max(100),
     meals: z

@@ -46,3 +46,9 @@ export function usedPlaces(trips: readonly Trip[]): Branch[] {
   }
   return [...found.values()];
 }
+
+/** Where to look for a stop: around the last other place in the trip, or the start. */
+export function lookAround(trip: Trip, stopId: string, home: Place | null): Place | null {
+  const placed = trip.stops.filter((stop) => stop.id !== stopId && stop.place && !stop.isNearby);
+  return placed.at(-1)?.place ?? trip.start ?? home;
+}

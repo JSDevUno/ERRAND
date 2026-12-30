@@ -142,7 +142,7 @@ function Build() {
         const facts = [
           stop.isNearby ? text.common.nearby : (stop.place?.name ?? text.build.noPlace),
           stop.needs.length > 0 && text.build.needs(stop.needs.map(itemName).join(', ')),
-        ].filter(Boolean);
+        ].filter((fact) => fact && fact !== stop.name);
         return (
           <View key={stop.id} style={styles.stop}>
             <Card

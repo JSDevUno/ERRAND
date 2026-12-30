@@ -128,6 +128,8 @@ test('adds and edits a stop by hand', async ({ page }) => {
   await press(page, 'Quiapo, Manila');
   await press(page, 'Magdagdag muna ng hinto');
   await press(page, 'Simbahan');
+  // Real places come first. Going back leads to the stop.
+  await press(page, 'Bumalik');
   await see(page, 'Isang hinto');
   await page.screenshot({ path: 'test-results/stop.png' });
   await page.getByLabel('Magkano, ₱').fill('125.50');

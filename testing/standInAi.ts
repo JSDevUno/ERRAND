@@ -1,9 +1,10 @@
 import { normalise } from '@/language/reader';
 import vocabulary from './words.json';
+import { writeAnswer } from './writeAnswer';
 
 /**
  * Stands in for the AI in tests, where a 2.7 GB model cannot run. It answers in the
- * same JSON shape for the sentences the tests use. The app never contains this file.
+ * same lines for the sentences the tests use. The app never contains this file.
  */
 
 const word = (pattern: string): string => String.raw`(?<![\w-])(?:${pattern})(?!\w)`;
@@ -64,11 +65,12 @@ export function standInAnswer(sentence: string): string {
       text.slice(match.index + match[0].length);
   };
   const ride = RIDES.find(([, pattern]) => pattern.test(text));
-  if (ride) take(ride[1].exec(text));
+  const rideMatch = ride ? ride[1].exec(text) : null;
+  take(rideMatch);
   const has = Object.entries(vocabulary.items).flatMap(([name, words]) => {
     const match = new RegExp(`(?<!\\w)may (?:${anyOf(words)})`).exec(text);
     take(match);
-    return match ? [name] : [];
+    return match ? [{ words: match[0], item: name }] : [];
   });
 
   const area = new RegExp(
@@ -82,7 +84,7 @@ export function standInAnswer(sentence: string): string {
   const visit = /(?:pupunta|punta|dadaan)(?: ako)? sa (?<name>[a-z]\w*)/.exec(text);
   const isOther = stops.length === 0 && visit?.groups?.name;
 
-  return JSON.stringify({
+  return writeAnswer({
     errands: [
       ...stops.map(({ id, words }) => ({
         words,
@@ -97,6 +99,6 @@ export function standInAnswer(sentence: string): string {
     ],
     explore: { place: asSaid(place), likes: likes.map(({ id }) => id) },
     has,
-    ride: ride?.[0] ?? 'not said',
+    ride: ride && rideMatch ? { words: rideMatch[0], name: ride[0] } : null,
   });
 }

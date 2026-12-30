@@ -1,5 +1,6 @@
 import { addDays, type IsoDate, type Ride, weekday } from '@/engine';
 import type { Text } from '@/i18n';
+import type { TripStop } from '@/trip/model';
 
 export const peso = (amount: number): string =>
   `₱${Math.round(amount)
@@ -19,4 +20,11 @@ export function rideName(ride: Ride, text: Text): string {
   if (ride.type === 'commute') return text.ride.commute;
   if (ride.type === 'motor') return `${text.ride.motor} ${ride.cc}`;
   return ride.plateEnd === null ? text.ride.car : `${text.ride.car} ${ride.plateEnd}`;
+}
+
+/** Name of the chosen place, without its street. Empty when the stop already says it. */
+export function shopOf({ name, place, isNearby }: TripStop): string {
+  if (isNearby || !place) return '';
+  const [shop = ''] = place.name.split(', ');
+  return name.toLowerCase().includes(shop.toLowerCase()) ? '' : shop;
 }

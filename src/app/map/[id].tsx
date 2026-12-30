@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatMinute } from '@/engine';
 import { MapCanvas } from '@/map/MapCanvas';
@@ -17,6 +18,7 @@ export default function MapScreen() {
   const text = useText();
   const open = useTrip();
   const isOnline = useOnline();
+  const insets = useSafeAreaInsets();
   const is3D = useApp((state) => state.settings.is3D);
   const changeSettings = useApp((state) => state.changeSettings);
   const [hasFailed, setFailed] = useState(false);
@@ -61,7 +63,7 @@ export default function MapScreen() {
           <Notice>{text.map.offline}</Notice>
         </View>
       ) : null}
-      <View style={styles.panel}>
+      <View style={[styles.panel, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
         <View style={styles.next}>
           <View style={styles.name}>
             <Body size={16}>{text.map.next}</Body>
@@ -98,7 +100,6 @@ const styles = StyleSheet.create({
   panel: {
     gap: 8,
     padding: 18,
-    paddingBottom: 26,
     backgroundColor: color.yellow,
     borderTopWidth: 5,
     borderColor: color.ink,
