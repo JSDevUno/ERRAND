@@ -45,6 +45,12 @@ test('says so when the sentence has nowhere to go', async ({ page }) => {
   await page.goto('/speak');
   await say(page, 'asdf qwerty');
   await see(page, /^Walang nakuhang pupuntahan/);
+  // Changing the words hides the way out again, because the AI gets a new chance.
+  await page.getByLabel('Saan ka pupunta?').fill('asdf qwerty zxcv');
+  await expect(button(page, 'Pindutin na lang ang mga hinto')).toHaveCount(0);
+  await press(page, 'Intindihin');
+  await press(page, 'Pindutin na lang ang mga hinto');
+  await see(page, 'Buuin ang lakad');
 });
 
 test('says so when the phone cannot run the AI', async ({ page }) => {
