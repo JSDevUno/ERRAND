@@ -1,6 +1,6 @@
 {
   "format": 3,
-  "revision": 6,
+  "revision": 7,
   "updated": "2026-12-30",
   "planning": {
     "departAt": "08:00",
@@ -1599,7 +1599,7 @@
         "fil": "Mall",
         "en": "Mall"
       },
-      "presets": ["shop/mall", "shop/department_store"],
+      "presets": ["shop/mall"],
       "minutes": 90,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],

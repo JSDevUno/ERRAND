@@ -75,6 +75,11 @@ appId: io.github.jsdevuno.lakad
 - tapOn: { text: 'Pasig, .*', index: 0, optional: true }
 - extendedWaitUntil: { visible: 'Malapit sa: Pasig.*', timeout: 60000 }
 - extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
+- tapOn: 'Pangalan ng Grocery'
+- inputText: 'Puregold'
+- pressKey: Enter
+- extendedWaitUntil: { visible: '.*Puregold.*km', timeout: 60000 }
+- takeScreenshot: s04-grocery-named
 - waitForAnimationToEnd
 - tapOn: { text: '.*[0-9] km', index: 0 }
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
@@ -97,7 +102,12 @@ appId: io.github.jsdevuno.lakad
 - tapOn: { text: 'Mandaluyong, .*', index: 0, optional: true }
 - extendedWaitUntil: { visible: 'Malapit sa: Mandaluyong.*', timeout: 60000 }
 - extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
-- takeScreenshot: s04c-mall
+- takeScreenshot: s04c-mall-list
+- tapOn: 'Pangalan ng Mall'
+- inputText: 'Megamall'
+- pressKey: Enter
+- extendedWaitUntil: { visible: '.*Megamall.*km', timeout: 60000 }
+- takeScreenshot: s04-mall-named
 - waitForAnimationToEnd
 - tapOn: { text: '.*[0-9] km', index: 0 }
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }

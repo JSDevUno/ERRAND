@@ -2,7 +2,7 @@
 P=io.github.jsdevuno.lakad
 adb shell settings put global hide_error_dialogs 1
 adb root; sleep 3; adb wait-for-device
-adb shell setprop persist.sys.timezone Etc/GMT+3; adb shell date
+adb shell setprop persist.sys.timezone Etc/GMT+4; adb shell date
 adb install app.apk; adb shell am start -n $P/.MainActivity >/dev/null; sleep 12; adb shell am force-stop $P
 U=$(adb shell stat -c %u /data/data/$P/files); F=/data/data/$P/files
 adb push model.gguf /data/local/tmp/m.gguf | tail -1
