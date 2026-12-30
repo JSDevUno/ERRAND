@@ -68,11 +68,11 @@ appId: io.github.jsdevuno.lakad
 - tapOn: { text: 'I have it', index: 0 }
 - waitForAnimationToEnd
 - takeScreenshot: t21-fix2
-- tapOn: { text: 'I have it', index: 0, optional: true }
-- waitForAnimationToEnd
-- takeScreenshot: t22-fix3
-- back
-- waitForAnimationToEnd
+- tapOn: { text: 'Choose another day', index: 0 }
+- waitForAnimationToEnd: { timeout: 12000 }
+- takeScreenshot: t22-days
+- tapOn: 'Use this day'
+- waitForAnimationToEnd: { timeout: 12000 }
 - takeScreenshot: t23-ticket
 - tapOn: 'Map'
 - waitForAnimationToEnd: { timeout: 20000 }
@@ -88,3 +88,6 @@ appId: io.github.jsdevuno.lakad
 - tapOn: { text: 'Ready, go|Go, .*', optional: true }
 - waitForAnimationToEnd
 - takeScreenshot: t27-go
+- tapOn: { text: 'Leave now', optional: true }
+- waitForAnimationToEnd: { timeout: 9000 }
+- takeScreenshot: t28-going
