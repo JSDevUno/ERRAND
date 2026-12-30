@@ -100,3 +100,33 @@ describe('areas and details', () => {
     expect(await detailsOf('N1', answer([]))).toEqual({ hours: null, phone: null });
   });
 });
+
+// Last, because it moves the clock ahead for the server that allows one request a second.
+describe('a server that never answers', () => {
+  it('asks the second server when the first never answers', async () => {
+    jest.useFakeTimers();
+    const asked: string[] = [];
+    const fetcher = ((url: string, { signal }: RequestInit) => {
+      asked.push(new URL(url).host);
+      if (url.includes('photon')) {
+        return new Promise((_, fail) =>
+          signal?.addEventListener('abort', () => fail(new Error('stopped'))),
+        );
+      }
+      const shop = { osm_type: 'node', lat: '16.42', lon: '120.59', extratags: {} };
+      const list = [
+        { ...shop, osm_id: 7, display_name: 'Far Café, Leonard Wood Road, Baguio', lat: '16.45' },
+        { ...shop, osm_id: 8, display_name: 'Near Café, Session Road, Baguio, Benguet' },
+      ];
+      return Promise.resolve({ ok: true, json: async () => list });
+    }) as unknown as typeof fetch;
+    const search = searchKind(coffee, BAGUIO, '', fetcher);
+    await jest.advanceTimersByTimeAsync(8000);
+    jest.useRealTimers();
+    expect(await search).toMatchObject([
+      { mapId: 'N8', name: 'Near Café', where: 'Session Road, Baguio' },
+      { mapId: 'N7', name: 'Far Café' },
+    ]);
+    expect(asked).toEqual(['photon.komoot.io', 'nominatim.openstreetmap.org']);
+  });
+});

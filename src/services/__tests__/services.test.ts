@@ -111,11 +111,17 @@ describe('road times', () => {
 describe('refreshing places online', () => {
   const place = trip.stops[0]!.place!;
   const week = Array(7).fill({ open: 540, close: 960 });
-  const found = { name: 'x', at: { ...place.at }, hours: week, phone: '0281234567' };
+  const found = { mapId: 'N1', name: 'x', at: { ...place.at }, hours: week, phone: '0281234567' };
 
   it('uses real hours and phone for the same place', async () => {
     const stops = await refreshStops(trip, async () => [found]);
     expect(stops?.[0]).toMatchObject({ hours: week, hoursFrom: 'map', phone: '0281234567' });
+  });
+  it('does not take the hours of another branch nearby', async () => {
+    const other = { ...found, at: { lat: place.at.lat + 0.005, lng: place.at.lng } };
+    const same = { ...found, hours: null, phone: null };
+    const stops = await refreshStops(trip, async () => [other, same]);
+    expect(stops?.[0]).toMatchObject({ hoursFrom: 'usual', phone: null });
   });
   it('ignores a place with the same name far away', async () => {
     const far = { ...found, at: { lat: 7, lng: 125 } };
@@ -157,6 +163,8 @@ describe('place search', () => {
       reply([
         {
           display_name: 'SM Megamall, EDSA, Mandaluyong, 1550',
+          osm_type: 'way',
+          osm_id: 5,
           lat: '14.58',
           lon: '121.05',
           extratags: { opening_hours: 'Mo-Su 10:00-22:00', phone: '+63 2 8633 1234' },
@@ -165,6 +173,7 @@ describe('place search', () => {
     );
     expect(found).toEqual([
       {
+        mapId: 'W5',
         name: 'SM Megamall, EDSA, Mandaluyong',
         at: { lat: 14.58, lng: 121.05 },
         hours: Array(7).fill({ open: 600, close: 1320 }),

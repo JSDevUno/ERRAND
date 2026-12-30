@@ -15,9 +15,10 @@ appId: io.github.jsdevuno.lakad
 - tapOn: 'Pangalan ng Kape'
 - inputText: 'starbucks'
 - pressKey: Enter
-- extendedWaitUntil: { visible: 'Starbucks.*', timeout: 30000 }
+- extendedWaitUntil: { visible: 'Starbucks.*km', timeout: 30000 }
 - takeScreenshot: m2-starbucks
-- tapOn: { text: 'Starbucks.*', index: 0 }
+- hideKeyboard
+- tapOn: { text: 'Starbucks.*km', index: 0 }
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - takeScreenshot: m3-stop
 - tapOn: 'Ilagay sa lakad'

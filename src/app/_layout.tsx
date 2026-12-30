@@ -15,15 +15,6 @@ import { Body, Button, Row, Sign } from '@/ui/components';
 import { color } from '@/ui/theme';
 
 void SplashScreen.preventAutoHideAsync();
-const probe = async (name: string, url: string, init?: RequestInit) => {
-  const t = Date.now();
-  const c = new AbortController();
-  setTimeout(() => c.abort(), 9000);
-  try { const r = await fetch(url, { signal: c.signal, ...init }); const x = await r.text(); console.error('DIAG', name, r.status, x.length, Date.now() - t); } catch (e) { console.error('DIAG', name, String(e), Date.now() - t); }
-};
-const P = 'https://photon.komoot.io/reverse?lat=14.62&lon=121.05&radius=10&limit=50&osm_tag=amenity%3Acafe';
-const ua = { headers: { 'User-Agent': 'E-Lakad/1.1 (https://github.com/JSDevUno/ERRAND)' } };
-void (async () => { await probe('nominatim', 'https://nominatim.openstreetmap.org/search?format=jsonv2&q=cafe&limit=3&countrycodes=ph', ua); await probe('jsdelivr', 'https://cdn.jsdelivr.net/gh/JSDevUno/ERRAND@explore-data/index.json'); await probe('valhalla', 'https://valhalla1.openstreetmap.de/status'); await probe('photon plain', P); await probe('photon ua', P, ua); await probe('photon close', P, { headers: { ...ua.headers, Connection: 'close' } }); await probe('photon identity', P, { headers: { ...ua.headers, 'Accept-Encoding': 'identity' } }); await probe('nominatim', 'https://nominatim.openstreetmap.org/search?format=jsonv2&q=cafe&limit=3&countrycodes=ph', ua); await probe('jsdelivr', 'https://cdn.jsdelivr.net/gh/JSDevUno/ERRAND@explore-data/index.json'); })();
 
 const CLOCK_MS = 15_000;
 
