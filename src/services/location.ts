@@ -14,9 +14,15 @@ async function freshPosition(): Promise<Location.LocationObject | null> {
     timer = setTimeout(() => resolve(null), WAIT_MS);
   });
   // High also uses the GPS chip. Lower settings fail on phones that only have GPS turned on.
-  const reading = Location.getCurrentPositionAsync({
-    accuracy: Location.Accuracy.High,
-  }).catch((e: unknown) => { console.error("DIAG loc " + String(e)); return null; });
+  const read = (mayShowUserSettingsDialog: boolean) =>
+    Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.High,
+      mayShowUserSettingsDialog,
+    });
+  // Phones without Google services cannot show the dialog, but still have GPS.
+  const reading = read(true)
+    .catch(() => read(false))
+    .catch((e: unknown) => { console.error("DIAG loc " + String(e)); return null; });
   try {
     return await Promise.race([reading, limit]);
   } finally {
