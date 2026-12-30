@@ -149,6 +149,7 @@ const ask = (text: string, rules: BaseRules, tokens: number) =>
       n_predict: tokens,
       grammar: answerGrammar(rules),
     });
+    console.warn('DIAG ' + JSON.stringify({ ...result, completion_probabilities: undefined, audio_tokens: undefined }).slice(0, 1500));
     return result.content || result.text;
   });
 
@@ -181,6 +182,7 @@ export const ai: Ai = {
     void ask('.', rules, 1);
   },
   async read(text, rules): Promise<Errands | null> {
+    console.warn('DIAG start');
     const sentence = text.trim().slice(0, 600);
     const answer = parseAnswer((await ask(sentence, rules, 500)) ?? '');
     return answer && toErrands(answer, sentence, rules);

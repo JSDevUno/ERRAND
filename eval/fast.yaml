@@ -1,0 +1,20 @@
+appId: io.github.jsdevuno.lakad
+---
+- launchApp:
+    permissions: { all: deny }
+- extendedWaitUntil: { visible: 'Saan tayo\?', timeout: 60000 }
+- tapOn: 'Sabihin'
+- tapOn: 'Saan ka pupunta?'
+- inputText: 'Bukas, botika ng 10 AM tapos grocery'
+- hideKeyboard
+- tapOn: 'Intindihin'
+- extendedWaitUntil: { visible: '2 hinto ang nakuha', timeout: 600000 }
+- assertVisible: '10:00 AM, eksakto'
+- tapOn: 'Burahin'
+- tapOn: 'Saan ka pupunta?'
+- inputText: 'Lakwatsa sa Tagaytay, gusto ko ng kainan'
+- hideKeyboard
+- tapOn: 'Intindihin'
+- extendedWaitUntil: { visible: 'Gala sa Tagaytay', timeout: 400000 }
+- tapOn: 'Tama, tuloy'
+- extendedWaitUntil: { visible: '.*Mula sa OpenStreetMap.*', timeout: 60000 }

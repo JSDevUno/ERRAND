@@ -1,14 +1,29 @@
-name: Temporary walkthrough
+name: Temporary quick AI test
 on: { push: { branches: [emulator-check] } }
 permissions: { contents: read, actions: read }
 jobs:
-  walk:
+  fast:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
       - env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh run download 52671286415 -R JSDevUno/ERRAND -n lakad-apk -D apk
+        run: |
+          gh run download 52671286415 -R JSDevUno/ERRAND -n lakad-apk -D apk; A=$(find apk -name '*.apk' | head -1)
+          mkdir -p out/assets
+          npx expo export:embed --platform android --dev false --minify true --reset-cache --entry-file node_modules/expo-router/entry.js --bundle-output out/js.bundle --assets-dest out/res
+          H=$(find node_modules -path '*linux64-bin/hermesc' | head -1); echo "$H"
+          $H -emit-binary -O -out out/assets/index.android.bundle out/js.bundle 2>/dev/null
+          cp "$A" un.apk; (cd out && zip -0 ../un.apk assets/index.android.bundle)
+          B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          zip -d un.apk 'META-INF/*.SF' 'META-INF/*.RSA' >/dev/null || true
+          $B/zipalign -p -f 4 un.apk al.apk
+          keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias a -keyalg RSA -validity 1000 -dname CN=t
+          $B/apksigner sign --ks k.jks --ks-pass pass:android --out app.apk al.apk && ls -la app.apk
+          curl -fsSL -o model.gguf https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf; ls -la model.gguf
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -16,4 +31,4 @@ jobs:
           curl -fsSL https://get.maestro.mobile.dev | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, arch: x86_64, target: default, profile: pixel_6, cores: 4, ram-size: 4096M, script: 'sh e2e/android/run.sh "$(find apk -name ''*.apk'' | head -n 1)"' }
+        with: { api-level: 34, arch: x86_64, target: default, profile: pixel_6, cores: 4, ram-size: 7168M, disk-size: 12000M, script: sh eval/fast.sh }
