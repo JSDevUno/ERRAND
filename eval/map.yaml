@@ -17,7 +17,6 @@ appId: io.github.jsdevuno.lakad
 - pressKey: Enter
 - extendedWaitUntil: { visible: 'Starbucks.*km', timeout: 30000 }
 - takeScreenshot: m2-starbucks
-- hideKeyboard
 - tapOn: { text: 'Starbucks.*km', index: 0 }
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - takeScreenshot: m3-stop
