@@ -20,6 +20,9 @@ appId: io.github.jsdevuno.lakad
 - tapOn: 'Magdagdag'
 - scrollUntilVisible:
     element: 'Botika'
+    centerElement: true
+# A tap on a list that still moves only stops it.
+- waitForAnimationToEnd
 - tapOn: 'Botika'
 - tapOn: 'Ilagay sa lakad'
 - scrollUntilVisible:
@@ -27,6 +30,9 @@ appId: io.github.jsdevuno.lakad
 - tapOn: 'Magdagdag'
 - scrollUntilVisible:
     element: 'Grocery'
+    centerElement: true
+# A tap on a list that still moves only stops it.
+- waitForAnimationToEnd
 - tapOn: 'Grocery'
 - tapOn: 'Ilagay sa lakad'
 - scrollUntilVisible:
@@ -100,7 +106,10 @@ appId: io.github.jsdevuno.lakad
 - back
 - assertVisible: 'Bago umalis'
 - tapOn: 'Handa na, alis|Alis, kulang.*'
-- tapOn: 'Umalis na'
+# Asked only when the trip is for another day.
+- tapOn:
+    text: 'Umalis na'
+    optional: true
 - extendedWaitUntil:
     visible: 'Nasa lakad'
     timeout: 20000
