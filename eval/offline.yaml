@@ -1,0 +1,33 @@
+appId: io.github.jsdevuno.lakad
+---
+- launchApp: { clearState: true, permissions: { all: deny } }
+- extendedWaitUntil: { visible: 'Saan tayo\?', timeout: 60000 }
+- takeScreenshot: o1-home
+- tapOn: 'Gumala.*'
+- tapOn: 'Saan mo gustong gumala\?'
+- inputText: 'Baguio'
+- pressKey: Enter
+- extendedWaitUntil: { visible: 'Kailangan ng internet.*', timeout: 40000 }
+- takeScreenshot: o2-explore
+- back
+- back
+- launchApp
+- extendedWaitUntil: { visible: 'Saan tayo\?', timeout: 60000 }
+- tapOn: { text: 'Buuin', index: 0 }
+- tapOn: 'Pumili kung saan ka aalis'
+- tapOn: 'Cubao, Quezon City'
+- scrollUntilVisible: { element: 'Magdagdag' }
+- tapOn: 'Magdagdag'
+- scrollUntilVisible: { element: 'Kape', centerElement: true }
+- waitForAnimationToEnd
+- tapOn: 'Kape'
+- extendedWaitUntil: { visible: 'Hindi makahanap ngayon.*', timeout: 40000 }
+- takeScreenshot: o3-kape
+- tapOn: 'Kahit saan malapit'
+- tapOn: 'Ilagay sa lakad'
+- tapOn: 'Ayusin ang ruta'
+- extendedWaitUntil: { visible: 'Ito ang ruta mo', timeout: 30000 }
+- takeScreenshot: o4-ticket
+- tapOn: 'Mapa'
+- waitForAnimationToEnd: { timeout: 9000 }
+- takeScreenshot: o5-map

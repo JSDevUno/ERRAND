@@ -19,7 +19,7 @@ import {
   TicketEdge,
 } from '@/ui/components';
 import { unbookedStops } from '@/trip/trip';
-import { longDay, peso, rideName } from '@/ui/format';
+import { longDay, peso, rideName, shopOf } from '@/ui/format';
 import { color } from '@/ui/theme';
 
 export default function TicketRoute() {
@@ -151,6 +151,7 @@ function Punched({ open, plan }: { open: OpenTrip; plan: Plan }) {
           const stop = open.stop(visit.stopId);
           const wait = visit.startAt - visit.arriveAt;
           const facts = [
+            shopOf(stop),
             text.minutes(stop.duration),
             stop.cost > 0 && peso(stop.cost),
             stop.appointment === null

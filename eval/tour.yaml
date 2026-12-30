@@ -21,28 +21,63 @@ appId: io.github.jsdevuno.lakad
 - tapOn: 'Car.*'
 - scroll
 - takeScreenshot: t05-car-more
-- tapOn: { text: 'Save|Always', optional: true }
-- back
+- tapOn: 'Save'
+- waitForAnimationToEnd
 - takeScreenshot: t06-home-en
 - tapOn: { text: 'My items', index: 0 }
 - takeScreenshot: t07-items
 - back
 - tapOn: { text: 'Build', index: 0 }
 - takeScreenshot: t08-build-empty
-- scrollUntilVisible: { element: 'Add a stop|Add' }
-- tapOn: 'Add a stop|Add'
+- scrollUntilVisible: { element: 'Add stop' }
+- tapOn: 'Add stop'
 - takeScreenshot: t09-kinds
 - tapOn: 'DFA'
 - waitForAnimationToEnd: { timeout: 9000 }
 - takeScreenshot: t10-dfa-search
 - tapOn: 'Near me'
-- extendedWaitUntil: { visible: '[0-9]+ found, closest first.*', timeout: 40000 }
+- extendedWaitUntil: { visible: '[0-9]+ found, closest first.*', timeout: 60000 }
 - takeScreenshot: t11-dfa-near
 - tapOn: { text: '.*[0-9] km', index: 0 }
 - extendedWaitUntil: { visible: 'One stop', timeout: 20000 }
 - takeScreenshot: t12-dfa-stop
 - scroll
 - takeScreenshot: t13-dfa-stop-more
-- tapOn: 'Put in the trip|Done|Put it in the trip|Add to the trip'
+- tapOn: 'Put in trip'
 - waitForAnimationToEnd
 - takeScreenshot: t14-build
+- scrollUntilVisible: { element: 'Choose where you start', direction: UP }
+- tapOn: 'Choose where you start'
+- waitForAnimationToEnd
+- takeScreenshot: t15-start
+- tapOn: 'I am here now'
+- extendedWaitUntil: { visible: 'Build the trip', timeout: 40000 }
+- takeScreenshot: t16-build2
+- tapOn: 'Find the route'
+- waitForAnimationToEnd: { timeout: 9000 }
+- takeScreenshot: t17-ask
+- tapOn: { text: 'New passport.*', optional: true }
+- tapOn: { text: 'Not yet', optional: true }
+- takeScreenshot: t18-ask2
+- tapOn: 'Find the route'
+- waitForAnimationToEnd: { timeout: 9000 }
+- takeScreenshot: t19-fix-or-ticket
+- tapOn: { text: 'Fix the route|I have it|See how to fix it', optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: t20-after
+- tapOn: { text: 'Choose another day|Which day\?', optional: true }
+- waitForAnimationToEnd: { timeout: 9000 }
+- takeScreenshot: t21-days
+- tapOn: { text: 'Use this day', optional: true }
+- waitForAnimationToEnd: { timeout: 9000 }
+- takeScreenshot: t22-ticket
+- tapOn: { text: 'Map', optional: true }
+- waitForAnimationToEnd: { timeout: 20000 }
+- takeScreenshot: t23-map-car
+- back
+- tapOn: { text: "Let's go", optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: t24-before
+- tapOn: { text: 'You have a Plan B|No Plan B', optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: t25-planb
