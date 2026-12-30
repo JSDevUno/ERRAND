@@ -149,7 +149,8 @@ const ask = (text: string, rules: BaseRules, tokens: number) =>
       n_predict: tokens,
       grammar: answerGrammar(rules),
     });
-    return result.content || result.text;
+    // `content` starts with an empty thinking block. `text` is the answer alone.
+    return result.text;
   });
 
 let preparedFor: BaseRules | null = null;
