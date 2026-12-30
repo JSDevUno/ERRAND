@@ -147,6 +147,10 @@ const interestSchema = z.object({
   minutes: z.number().int().min(1).max(720).optional(),
   /** Shown without being asked for. Others show only when well known. */
   isUsual: z.boolean(),
+  /** Map categories, by their OpenStreetMap names. The AI is told them too. */
+  presets: z.array(z.string().max(60)).max(40),
+  /** Listed only when they have an encyclopedia page. */
+  ifKnown: z.array(z.string().max(60)).max(40),
 });
 
 export const rulesSchema = z

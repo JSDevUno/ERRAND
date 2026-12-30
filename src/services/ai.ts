@@ -5,7 +5,7 @@ import { initLlama, type LlamaContext } from 'llama.rn';
 import { z } from 'zod';
 
 import type { Errands } from '@/language/errands';
-import { answerJsonSchema, parseAnswer, toErrands, understandPrompt } from '@/language/understand';
+import { answerGrammar, parseAnswer, toErrands, understandPrompt } from '@/language/understand';
 import type { BaseRules } from '@/rules/schema';
 import { type Ai, type AiStatus, MODEL } from './ai.types';
 
@@ -137,10 +137,7 @@ const ask = (text: string, rules: BaseRules, tokens: number) =>
       enable_thinking: false,
       temperature: 0,
       n_predict: tokens,
-      response_format: {
-        type: 'json_schema',
-        json_schema: { strict: true, schema: answerJsonSchema(rules) },
-      },
+      grammar: answerGrammar(rules),
     });
     return result.content || result.text;
   });

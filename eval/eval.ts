@@ -1,7 +1,7 @@
 import type { Errands } from '@/language/errands';
-import { answerJsonSchema, parseAnswer, toErrands, understandPrompt } from '@/language/understand';
+import { answerGrammar, parseAnswer, toErrands, understandPrompt } from '@/language/understand';
 import { bundledRules as rules } from '@/rules/rules';
-import { type Case, EASY, HARD, NEW, TRIPS } from './cases';
+import { type Case, EASY, FRESH, HARD, NEW, TRIPS } from './cases';
 import { readErrands } from './old/reader';
 import oldJson from './old/rules.json';
 const oldRules = { ...oldJson, kinds: oldJson.kinds.map((k) => ({ services: [], ...k })) };
@@ -25,7 +25,7 @@ const judge = (e: Errands, [, stops, place, likes = []]: Case) => {
 };
 const show = (e: Errands) => e.errands.map((x) => x.kind + (x.title ? `(${x.title})` : '') + (x.at === null ? '' : `@${Math.floor(x.at / 60)}:${x.at % 60}`) + (x.must ? '' : '?')).join(',') + (e.explore ? ` ->${e.explore.place}[${e.explore.interests}]` : '') + (e.ride ? ` ${e.ride}` : '') + (e.has.length ? ` has ${e.has}` : '');
 const ask = async (text: string) => {
-  const r = await fetch('http://127.0.0.1:8080/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'system', content: understandPrompt(rules) }, { role: 'user', content: text }], temperature: 0, max_tokens: 400, chat_template_kwargs: { enable_thinking: false }, response_format: { type: 'json_schema', json_schema: { name: 'e', strict: true, schema: answerJsonSchema(rules) } } }) });
+  const r = await fetch('http://127.0.0.1:8080/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'system', content: understandPrompt(rules) }, { role: 'user', content: text }], temperature: 0, max_tokens: 400, chat_template_kwargs: { enable_thinking: false }, grammar: answerGrammar(rules) }) });
   const j = (await r.json()) as { choices?: { message: { content: string } }[] };
   const answer = parseAnswer(j.choices?.[0]?.message.content ?? '');
   if (!answer) console.log('EV bad answer', text, JSON.stringify(j).slice(0, 200));
@@ -35,7 +35,7 @@ const ask = async (text: string) => {
   console.log('EV prompt letters', understandPrompt(rules).length);
   await ask('Kape');
   const waits: number[] = [];
-  for (const [part, cases] of Object.entries({ EASY, HARD, TRIPS, NEW })) {
+  for (const [part, cases] of Object.entries({ FRESH, NEW, TRIPS, HARD, EASY })) {
     const sum = { ai: [0, 0, 0], old: [0, 0, 0] };
     for (const c of cases) {
       const t = Date.now(); const e = await ask(c[0]); waits.push(Date.now() - t);

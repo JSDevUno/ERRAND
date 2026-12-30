@@ -369,7 +369,7 @@
     {
       "text": "Gala kami sa Baguio bukas, gusto ko ng ilog at ihawan",
       "answer": {
-        "errands": [],
+        "about": "explore",
         "explore": {
           "place": "Baguio",
           "likes": ["Nature", "Food"]
@@ -381,6 +381,7 @@
     {
       "text": "Naka-motor ako. Kape tapos kuha ng passport ng 2 PM, may valid ID na ako",
       "answer": {
+        "about": "errands",
         "errands": [
           {
             "words": "Kape",
@@ -393,18 +394,20 @@
             "name": ""
           }
         ],
-        "explore": {
-          "place": "",
-          "likes": []
-        },
         "has": ["Valid ID"],
         "ride": "motor"
       }
     },
     {
-      "text": "Dadaan kay Liza tapos sa Robinsons",
+      "text": "Meeting ng 9, dadaan kay Liza tapos sa Robinsons",
       "answer": {
+        "about": "errands",
         "errands": [
+          {
+            "words": "Meeting",
+            "kind": "work",
+            "name": ""
+          },
           {
             "words": "kay Liza",
             "kind": "friend",
@@ -416,9 +419,24 @@
             "name": "Robinsons"
           }
         ],
+        "has": [],
+        "ride": "not said"
+      }
+    },
+    {
+      "text": "Magpa-print muna bago mag-surfing sa Zambales",
+      "answer": {
+        "about": "both",
+        "errands": [
+          {
+            "words": "Magpa-print",
+            "kind": "other",
+            "name": ""
+          }
+        ],
         "explore": {
-          "place": "",
-          "likes": []
+          "place": "Zambales",
+          "likes": ["Beaches"]
         },
         "has": [],
         "ride": "not said"
