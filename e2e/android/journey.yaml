@@ -106,7 +106,10 @@ appId: io.github.jsdevuno.lakad
 - back
 - assertVisible: 'Bago umalis'
 - tapOn: 'Handa na, alis|Alis, kulang.*'
-- tapOn: 'Umalis na'
+# Asked only when the trip is for another day.
+- tapOn:
+    text: 'Umalis na'
+    optional: true
 - extendedWaitUntil:
     visible: 'Nasa lakad'
     timeout: 20000
