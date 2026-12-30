@@ -7,7 +7,7 @@ appId: io.github.jsdevuno.lakad
 - takeScreenshot: s01-home
 - tapOn: 'Sabihin'
 - tapOn: 'Saan ka pupunta?'
-- inputText: 'Naka-motor ako. Kape muna, tapos botika, tapos grocery. Kung kaya, gupit'
+- inputText: 'Kape muna, tapos botika, tapos grocery. Kung kaya, gupit'
 - hideKeyboard
 - takeScreenshot: s02-typed
 - tapOn: 'Intindihin'
@@ -17,9 +17,9 @@ appId: io.github.jsdevuno.lakad
 - extendedWaitUntil: { visible: 'Buuin ang lakad', timeout: 20000 }
 - tapOn: 'Pumili kung saan ka aalis'
 - tapOn: 'Cubao, Quezon City'
-- scrollUntilVisible: { element: 'Kape', centerElement: true }
 - waitForAnimationToEnd
-- tapOn: 'Kape'
+- tapOn: { text: 'Kape', below: 'Ngayon' }
+- extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - tapOn: 'Kahit saan malapit'
 - extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
 - takeScreenshot: s04-cafes
@@ -31,9 +31,9 @@ appId: io.github.jsdevuno.lakad
 - tapOn: { text: 'Starbucks.*km', index: 1 }
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - tapOn: 'Ilagay sa lakad'
-- scrollUntilVisible: { element: 'Botika', centerElement: true }
 - waitForAnimationToEnd
-- tapOn: { text: 'Botika', index: 0 }
+- tapOn: { text: 'Botika', below: 'Ngayon' }
+- extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - tapOn: 'Kahit saan malapit'
 - extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
 - tapOn: { text: 'Mercury Drug.*km', index: 1 }
