@@ -43,6 +43,7 @@ export default function PlacePicker() {
   const [words, setWords] = useState('');
   const [search, setSearch] = useState<Search>({ state: 'idle' });
   const [isLocating, setLocating] = useState(false);
+  const [hasFailed, setFailed] = useState(false);
   /** Only one place can be chosen, however often the list is pressed. */
   const isChosen = useRef(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -56,7 +57,9 @@ export default function PlacePicker() {
   const used = usedPlaces(trips);
   const from = (trip.start ?? areas[0])?.at;
   const near = stop && from ? branchesNear(stop.kind, from, rules, used) : [];
-  const ready = [...near, ...used, ...areas].filter(
+  // A list of towns helps to choose a start. For a café it is only the last resort.
+  const hasTowns = !isKindOnMap || hasFailed;
+  const ready = [...near, ...(hasTowns ? [...used, ...areas] : [])].filter(
     (place, index, all) => all.findIndex((other) => other.name === place.name) === index,
   );
 
@@ -128,11 +131,28 @@ export default function PlacePicker() {
 
   return (
     <Screen title={text.place.title} tint={color.sky}>
+      {stop ? (
+        <Card
+          tint={color.green}
+          onPress={() => {
+            saveTrip({
+              ...trip,
+              stops: trip.stops.map((s) =>
+                s.id === stop.id ? { ...s, isNearby: true, place: null } : s,
+              ),
+            });
+            goBack();
+          }}
+        >
+          <Sign size={17}>{text.common.nearby}</Sign>
+        </Card>
+      ) : null}
       {stop && isKindOnMap ? (
         <KindSearch
           kind={kind}
           around={lookAround(trip, stop.id, home)}
           onChoose={(found) => void chooseFound(found)}
+          onFail={() => setFailed(true)}
         />
       ) : (
         <Row>
@@ -172,28 +192,12 @@ export default function PlacePicker() {
         </>
       ) : null}
 
-      {stop ? (
-        <Card
-          tint={color.green}
-          onPress={() => {
-            saveTrip({
-              ...trip,
-              stops: trip.stops.map((s) =>
-                s.id === stop.id ? { ...s, isNearby: true, place: null } : s,
-              ),
-            });
-            goBack();
-          }}
-        >
-          <Sign size={17}>{text.common.nearby}</Sign>
-        </Card>
-      ) : null}
       <Card tint={color.green} onPress={() => void pickHere()}>
         <Sign size={17}>{isLocating ? text.place.locating : text.place.here}</Sign>
       </Card>
       {problem ? <Notice>{problem}</Notice> : null}
 
-      <Body size={15}>{text.place.list}</Body>
+      {ready.length > 0 ? <Body size={15}>{text.place.list}</Body> : null}
       {ready.map((place) => (
         <Card
           key={place.name}

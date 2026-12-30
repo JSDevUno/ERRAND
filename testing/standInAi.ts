@@ -1,5 +1,4 @@
 import { normalise } from '@/language/reader';
-import { writeAnswer } from '@/language/understand';
 import vocabulary from './words.json';
 import { writeAnswer } from './writeAnswer';
 

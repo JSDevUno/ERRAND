@@ -19,10 +19,12 @@ interface Props {
   /** Where to look first. Null when no place is known yet. */
   around: Place | null;
   onChoose: (place: KindPlace) => void;
+  /** The search could not be reached, so another way to choose is needed. */
+  onFail: () => void;
 }
 
 /** Real places of one kind: the closest ones, or the ones with a name. */
-export function KindSearch({ kind, around, onChoose }: Props) {
+export function KindSearch({ kind, around, onChoose, onFail }: Props) {
   const text = useText();
   const words = text.kindSearch;
   const language = useApp((state) => state.settings.language);
@@ -46,6 +48,7 @@ export function KindSearch({ kind, around, onChoose }: Props) {
     if (mine !== latest.current) return;
     setShownCount(PAGE);
     setList(next);
+    if (next.state === 'failed') onFail();
   };
   const moveTo = (where: Place) => {
     setCenter(where);
@@ -88,7 +91,7 @@ export function KindSearch({ kind, around, onChoose }: Props) {
           onSubmitEditing={search}
           returnKeyType="search"
           maxLength={100}
-          style={[shared.input, { flex: 1.2 }]}
+          style={[shared.input, { flex: 2 }]}
         />
         <Button
           label={isBusy ? text.place.searching : text.place.go}
@@ -115,7 +118,7 @@ export function KindSearch({ kind, around, onChoose }: Props) {
             onSubmitEditing={() => area.trim().length >= 3 && void findArea()}
             returnKeyType="search"
             maxLength={60}
-            style={[shared.input, { flex: 1.2 }]}
+            style={[shared.input, { flex: 2 }]}
           />
           <Button
             label={words.go}

@@ -211,7 +211,7 @@ export const rulesSchema = z
           answer: z.string().max(300),
         }),
       )
-      .max(6)
+      .max(20)
       .default([]),
     items: z.array(itemSchema).min(1).max(100),
     meals: z

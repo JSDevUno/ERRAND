@@ -368,19 +368,51 @@
   "examples": [
     {
       "text": "Gala kami sa Baguio bukas, gusto ko ng ilog at ihawan",
-      "answer": "explore\nBaguio = explore, Nature, Food"
+      "answer": "explore\nexplore: Baguio = Nature, Food"
     },
     {
       "text": "Naka-motor ako. Kape tapos kuha ng passport ng 2 PM, may valid ID na ako",
-      "answer": "errands\nNaka-motor = ride, motor\nKape = coffee\npassport = dfa\nmay valid ID = has, Valid ID"
+      "answer": "errands\ncoffee: Kape\ndfa: passport\nhas: may valid ID = Valid ID\nride: Naka-motor = motor"
     },
     {
       "text": "Meeting ng 9, dadaan kay Liza tapos sa Robinsons",
-      "answer": "errands\nMeeting = work\nkay Liza = friend, Liza\nRobinsons = mall, Robinsons"
+      "answer": "errands\nwork: Meeting\nfriend: kay Liza = Liza\nmall: Robinsons = Robinsons"
     },
     {
       "text": "Magpa-print muna bago mag-surfing sa Zambales",
-      "answer": "both\nMagpa-print = other\nZambales = explore, Beaches"
+      "answer": "both\nother: Magpa-print\nexplore: Zambales = Beaches"
+    },
+    {
+      "text": "Papa-check up si mama, tapos bili ng Betadine",
+      "answer": "errands\nhospital: check up\npharmacy: Betadine"
+    },
+    {
+      "text": "Western Union, sunod bibili ng shampoo at sabon",
+      "answer": "errands\nremittance: Western Union\ngrocery: shampoo at sabon"
+    },
+    {
+      "text": "Hatid ang pamangkin sa kinder ng 7, diretso na sa duty",
+      "answer": "errands\nschool: kinder\nwork: duty"
+    },
+    {
+      "text": "Kuha ng student permit, bayad ng Meralco, tapos vulcanize",
+      "answer": "errands\nlto: student permit\nbills: Meralco\nrepair: vulcanize"
+    },
+    {
+      "text": "Punta kaming Siquijor sa Sabado",
+      "answer": "explore\nexplore: Siquijor"
+    },
+    {
+      "text": "Hike kami sa Bukidnon tapos tulog sa hostel",
+      "answer": "both\nhotel: hostel\nexplore: Bukidnon = Hiking"
+    },
+    {
+      "text": "Halo-halo muna tapos zumba sa Burnham Park",
+      "answer": "errands\nmeal: Halo-halo\npark: Burnham Park = Burnham Park"
+    },
+    {
+      "text": "Dito lang ako sa bahay, pagod na",
+      "answer": "nothing"
     }
   ],
   "items": [

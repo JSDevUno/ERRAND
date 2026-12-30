@@ -1,18 +1,18 @@
 import { bundledRules as RULES } from '@/rules/rules';
 import { readSentence } from '@testing/readSentence';
+import { type Understood, writeAnswer } from '@testing/writeAnswer';
 import { addPrerequisites } from '../errands';
-import {
-  answerGrammar,
-  parseAnswer,
-  toErrands,
-  understandPrompt,
-  writeAnswer,
-} from '../understand';
+import { answerGrammar, parseAnswer, toErrands, understandPrompt } from '../understand';
 
-const NOTHING = { errands: [], explore: { place: '', likes: [] }, has: [], ride: '' };
+const NOTHING: Understood = {
+  errands: [],
+  explore: { place: '', likes: [] },
+  has: [],
+  ride: null,
+};
 const stop = (words: string, kind: string, name = '') => ({ words, kind, name });
-const read = (sentence: string, change: object) =>
-  toErrands({ ...NOTHING, ...change }, sentence, RULES);
+const read = (sentence: string, change: Partial<Understood>) =>
+  toErrands(parseAnswer(writeAnswer({ ...NOTHING, ...change }))!, sentence, RULES);
 
 describe('what the AI is told', () => {
   it('gets every choice from the rules', () => {
@@ -27,12 +27,14 @@ describe('what the AI is told', () => {
 
   it('is shown only examples it could give itself', () => {
     for (const { text, answer } of RULES.examples) {
-      const parsed = parseAnswer(writeAnswer(answer));
-      expect(parsed).not.toBeNull();
-      const { errands, explore, has } = toErrands(parsed!, text, RULES);
-      expect(errands).toHaveLength(parsed!.errands.length);
-      expect(explore?.interests ?? []).toHaveLength(parsed!.explore.likes.length);
-      expect(has).toHaveLength(parsed!.has.length);
+      const lines = parseAnswer(answer)!;
+      expect(lines).toHaveLength(answer.split('\n').length - 1);
+      const { errands, explore, has, ride } = toErrands(lines, text, RULES);
+      const places = lines.filter(({ kind }) => kind === 'explore');
+      expect(explore?.interests ?? []).toHaveLength(places[0]?.more.length ?? 0);
+      expect(errands.length + places.length + has.length + Number(ride !== null)).toBe(
+        lines.length,
+      );
     }
   });
 });
@@ -55,6 +57,12 @@ describe('what the AI answers', () => {
       errands: [stop('Botika', 'pharmacy'), stop('mag-grocery', 'grocery')],
     });
     expect(errands.map(({ must }) => must)).toEqual([true, false]);
+  });
+
+  it('ignores a ride or a paper nobody mentioned', () => {
+    const lines = parseAnswer('errands\npharmacy: Botika\nhas: pera = Cash\nride: motor = motor')!;
+    const { ride, has, errands } = toErrands(lines, 'Botika lang', RULES);
+    expect({ ride, has, count: errands.length }).toEqual({ ride: null, has: [], count: 1 });
   });
 
   it('drops what the user never said', () => {
@@ -94,8 +102,8 @@ describe('what the AI answers', () => {
     const [item] = RULES.items;
     const result = read('Gala sa Vigan, may dala na ako', {
       explore: { place: 'Vigan', likes: [first!.name.en] },
-      has: [item!.name.en],
-      ride: 'car',
+      has: [{ words: 'may dala', item: item!.name.en }],
+      ride: { words: 'may dala na ako', name: 'car' },
     });
     expect(result.explore).toEqual({ place: 'Vigan', interests: [first!.id] });
     expect(result.has).toEqual([item!.id]);

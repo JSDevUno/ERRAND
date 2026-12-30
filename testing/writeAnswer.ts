@@ -16,13 +16,13 @@ export function writeAnswer({ errands, explore, has, ride }: Understood): string
     : errands.length > 0
       ? 'errands'
       : 'nothing';
-  const line = (words: string, ...parts: string[]): string =>
-    `${words} = ${parts.filter(Boolean).join(', ')}`;
+  const line = (kind: string, words: string, more: string): string =>
+    `${kind}: ${words}${more ? ` = ${more}` : ''}`;
   return [
     about,
-    ...errands.map(({ words, kind, name = '' }) => line(words, kind, name)),
-    ...(explore.place ? [line(explore.place, 'explore', ...explore.likes)] : []),
-    ...has.map(({ words, item }) => line(words, 'has', item)),
-    ...(ride ? [line(ride.words, 'ride', ride.name)] : []),
+    ...errands.map(({ words, kind, name = '' }) => line(kind, words, name)),
+    ...(explore.place ? [line('explore', explore.place, explore.likes.join(', '))] : []),
+    ...has.map(({ words, item }) => line('has', words, item)),
+    ...(ride ? [line('ride', ride.words, ride.name)] : []),
   ].join('\n');
 }

@@ -198,7 +198,7 @@ export const en: Text = {
     credit: 'Search by OpenStreetMap',
   },
   kindSearch: {
-    search: (kind) => `Name to look for: ${kind}`,
+    search: (kind) => `Name of ${kind}`,
     near: (place) => `Near: ${place}`,
     change: 'Tap to search in another place',
     where: 'Which town or city?',

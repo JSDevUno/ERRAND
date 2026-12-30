@@ -30,21 +30,21 @@ const oneOf = (texts: readonly string[]): string =>
   texts.map((text) => JSON.stringify(text)).join(' | ');
 
 /**
- * Limits the AI to this exact shape while it writes: "words = kind, more". One short
+ * Limits the AI to this exact shape while it writes: "kind: words = more". One short
  * line for each thing said, because a phone needs time for every letter.
  */
 export function answerGrammar(rules: BaseRules): string {
   return [
-    `root ::= "${ABOUT.errands}" (errand | extra){1,12} | "${ABOUT.explore}" (place | extra){1,5} | "${ABOUT.both}" (errand | place | extra){2,12} | "${ABOUT.nothing}"`,
-    String.raw`errand ::= words kind (", " text)?`,
-    String.raw`place ::= words "${PLACE}" (", " like){0,5}`,
-    String.raw`extra ::= words ("${HAS}, " item | "${RIDE}, " ride)`,
-    String.raw`words ::= "\n" text " = "`,
-    String.raw`text ::= [^=,\n]{1,60}`,
+    `root ::= ("${ABOUT.errands}" errand+ | "${ABOUT.explore}" place | "${ABOUT.both}" errand+ place | "${ABOUT.nothing}") item{0,5} ride?`,
+    String.raw`errand ::= "\n" kind ": " text (" = " text)?`,
+    String.raw`place ::= "\n${PLACE}: " text (" = " like (", " like){0,4})?`,
+    String.raw`item ::= "\n${HAS}: " text " = " thing`,
+    String.raw`ride ::= "\n${RIDE}: " text " = " way`,
+    String.raw`text ::= [^=\n]{1,60}`,
     `kind ::= ${oneOf(rules.kinds.map(({ id }) => id))}`,
     `like ::= ${oneOf(rules.explore.interests.map(({ name }) => name.en))}`,
-    `item ::= ${oneOf(rules.items.map(({ name }) => name.en))}`,
-    `ride ::= ${oneOf(RIDES)}`,
+    `thing ::= ${oneOf(rules.items.map(({ name }) => name.en))}`,
+    `way ::= ${oneOf(RIDES)}`,
   ].join('\n');
 }
 
@@ -53,9 +53,11 @@ export function parseAnswer(text: string): Answer | null {
   const [about = '', ...lines] = text.trim().split('\n');
   if (!Object.values<string>(ABOUT).includes(about)) return null;
   return lines.flatMap((line) => {
-    const [words = '', rest = ''] = line.split(' = ');
-    const [kind = '', ...more] = rest.split(', ').map((part) => part.trim());
-    return words.trim() && kind ? [{ words: words.trim(), kind, more }] : [];
+    const start = line.indexOf(': ');
+    const kind = line.slice(0, Math.max(0, start)).trim();
+    const [words = '', more = ''] = line.slice(start + 2).split(' = ');
+    if (!kind || !words.trim()) return [];
+    return [{ words: words.trim(), kind, more: more.split(', ').filter(Boolean) }];
   });
 }
 
@@ -76,13 +78,12 @@ export function understandPrompt(rules: BaseRules): string {
   const examples = rules.examples.map(({ text, answer }) => `"${text}"\n${answer}`);
   return `You read a Filipino, English, or Taglish sentence about where someone will go. Answer in short lines.
 First line: "${ABOUT.errands}" for things to do or places to stop at, "${ABOUT.explore}" when they want to look around or have a holiday in a town, province, or island, "${ABOUT.both}", or "${ABOUT.nothing}" when they are not going anywhere.
-Then one line for each thing said, in order: words copied exactly from the sentence, " = ", and what it is:
-- An errand or stop: the closest kind, or "${OTHER}" when none fits. Then ", " and a name, only for an exact shop, place, or person, or which meal it is (${rules.meals.map((meal) => meal.name.fil).join(', ')}).
-- A town, province, or island to look around in: "${PLACE}", then what they want to find there. Those are not errands.
-- A paper or thing they say they already have: "${HAS}", then which one.
-- How they say they will travel: "${RIDE}", then which one.
-One line for one errand: paying two bills is one stop, and an item and the office that gives it are one stop.
-A day, a time, a budget, or going home is not a line.
+Then one line for each errand or stop, once, in order: the closest kind, then words copied exactly from the sentence. Use "${OTHER}" when no kind fits. Add " = " and a name only for an exact shop, place, or person, or which meal it is (${rules.meals.map((meal) => meal.name.fil).join(', ')}).
+"${PLACE}: " the town, province, or island, then " = " what they want to find there. Those are not errands.
+"${HAS}: " only when they say they already have a paper or thing: their words, then " = " which one.
+"${RIDE}: " only when they say how they will travel: their words, then " = " which one.
+One stop for one errand: paying two bills is one stop, and an item and the office that gives it are one stop.
+A day, a time, a budget, going home, or how they travel is not an errand.
 Never add anything the person did not say.
 Kinds: ${kinds.join(', ')}.
 Likes: ${likes.join(', ')}.

@@ -202,7 +202,7 @@ export const fil = {
     credit: 'Paghahanap mula sa OpenStreetMap',
   },
   kindSearch: {
-    search: (kind: string) => `Pangalan ng hinahanap: ${kind}`,
+    search: (kind: string) => `Pangalan ng ${kind}`,
     near: (place: string) => `Malapit sa: ${place}`,
     change: 'Pindutin para maghanap sa ibang lugar',
     where: 'Saang bayan o lungsod?',
