@@ -150,7 +150,7 @@ const ask = (text: string, rules: BaseRules, tokens: number) =>
       grammar: answerGrammar(rules),
     });
     console.warn('DIAG ' + JSON.stringify({ ...result, completion_probabilities: undefined, audio_tokens: undefined }).slice(0, 1500));
-    return result.content || result.text;
+    return result.text;
   });
 
 let preparedFor: BaseRules | null = null;
