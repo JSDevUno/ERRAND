@@ -20,6 +20,9 @@ appId: io.github.jsdevuno.lakad
 - tapOn: 'Magdagdag'
 - scrollUntilVisible:
     element: 'Botika'
+    centerElement: true
+# A tap on a list that still moves only stops it.
+- waitForAnimationToEnd
 - tapOn: 'Botika'
 - tapOn: 'Ilagay sa lakad'
 - scrollUntilVisible:
@@ -27,6 +30,9 @@ appId: io.github.jsdevuno.lakad
 - tapOn: 'Magdagdag'
 - scrollUntilVisible:
     element: 'Grocery'
+    centerElement: true
+# A tap on a list that still moves only stops it.
+- waitForAnimationToEnd
 - tapOn: 'Grocery'
 - tapOn: 'Ilagay sa lakad'
 - scrollUntilVisible:
