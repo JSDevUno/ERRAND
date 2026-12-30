@@ -13,7 +13,7 @@ Android emulator. It still needs testing on real phones.
 
 - Facts live in [`rules.json`](docs/RULES.md), not in the code.
 - Free to use: no subscription, no login, no paid API.
-- A\* makes the plan. AI only suggests stops it heard.
+- A\* makes the plan. One AI on the phone understands what the user says.
 - The app must work without the AI, by tapping.
 - Trips, location and vehicle details stay on the phone.
 - Never commit keys, passwords or signing files.

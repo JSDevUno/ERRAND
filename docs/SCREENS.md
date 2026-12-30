@@ -30,5 +30,7 @@ Home -> Say or type -> Build -> Ticket -> Before leaving -> On the trip -> Home
 - **Back returns to the previous screen.**
 - **A changed answer changes the plan.** Changing the ride, day, items or stops
   runs A\* again.
+- **The AI is offered on the first day, never forced.** Without it, stops are added by
+  tapping, and Explore still finds places by name.
 - **A finished trip can be repeated.** A running trip can be stopped, and it
   continues where it was if the app is closed.

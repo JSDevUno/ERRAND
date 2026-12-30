@@ -40,15 +40,6 @@ export interface AreaList {
 
 const compact = (name: string): string => normalise(name).replace(/[^a-z0-9]/g, '');
 
-/** Takes off words such as "City" or "Province of". */
-function withoutAreaWords(name: string, areaWords: readonly string[]): string {
-  const text = ` ${normalise(name).replace(/[^a-z0-9]+/g, ' ')} `;
-  const left = [...areaWords]
-    .sort((a, b) => b.length - a.length)
-    .reduce((rest, word) => rest.replace(` ${normalise(word)} `, ' '), text);
-  return compact(left) || compact(name);
-}
-
 export interface FoundAreas {
   areas: readonly Area[];
   /** Areas with almost the same spelling, offered when nothing matches. */
@@ -58,18 +49,11 @@ export interface FoundAreas {
 const MAX_SIMILAR = 4;
 
 /** Finds an area by name. Several can share one name, so the user may have to choose. */
-export function findAreas(
-  query: string,
-  areas: readonly Area[],
-  areaWords: readonly string[],
-): FoundAreas {
+export function findAreas(query: string, areas: readonly Area[]): FoundAreas {
   const wanted = compact(query);
   if (wanted.length < 3) return { areas: [], similar: [] };
   const namesOf = (area: Area): string[] =>
-    [area.name, ...area.otherNames].flatMap((name) => [
-      compact(name),
-      withoutAreaWords(name, areaWords),
-    ]);
+    [area.name, ...area.otherNames].map(compact).filter(Boolean);
   const named = areas.map((area) => ({ area, names: namesOf(area) }));
   const matching = (text: string) =>
     named
@@ -80,8 +64,18 @@ export function findAreas(
       .sort((a, b) => b.readers - a.readers || b.count - a.count);
 
   const exact = matching(wanted);
-  const found = exact.length > 0 ? exact : matching(withoutAreaWords(query, areaWords));
-  if (found.length > 0) return { areas: found, similar: [] };
+  if (exact.length > 0) return { areas: exact, similar: [] };
+  // "Tagaytay City" has the name in it. The longest name is the one that was meant.
+  const words = normalise(query)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  for (let length = words.length - 1; length > 0; length -= 1) {
+    for (let from = 0; from + length <= words.length; from += 1) {
+      const part = words.slice(from, from + length).join('');
+      const found = part.length > 3 ? matching(part) : [];
+      if (found.length > 0) return { areas: found, similar: [] };
+    }
+  }
 
   const allowed = wanted.length < 6 ? 1 : 2;
   const similar = named

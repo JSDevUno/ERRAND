@@ -5,10 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import type { Text } from '@/i18n';
-import { useText } from '@/state/hooks';
+import { useAiStatus, useText } from '@/state/hooks';
 import { todayDate, useApp } from '@/state/store';
 import type { Trip } from '@/trip/model';
 import { needsPlace } from '@/trip/trip';
+import { AiCard } from '@/ui/AiCard';
 import { Body, Notice, Sign } from '@/ui/components';
 import { longDay, rideName } from '@/ui/format';
 import { color, screen } from '@/ui/theme';
@@ -52,6 +53,12 @@ export default function Home() {
   const side = Math.max(14, (width - screen.column) / 2);
   const trips = useApp((state) => state.trips);
   const ride = useApp((state) => state.settings.ride);
+  const aiStatus = useAiStatus();
+  const hasSeenAiOffer = useApp((state) => state.settings.hasSeenAiOffer);
+  const changeSettings = useApp((state) => state.changeSettings);
+  const isAiOffered =
+    aiStatus.state === 'downloading' ||
+    (!hasSeenAiOffer && (aiStatus.state === 'missing' || aiStatus.state === 'failed'));
   const hasSaveProblem = useApp((state) => state.hasSaveProblem);
   const sorted = trips.filter((trip) => trip.stops.length > 0).sort(compareTrips);
 
@@ -104,6 +111,7 @@ export default function Home() {
           >
             <Body size={17}>{text.explore.button}</Body>
           </Pressable>
+          {isAiOffered ? <AiCard onLater={() => changeSettings({ hasSeenAiOffer: true })} /> : null}
           {hasSaveProblem ? <Notice>{text.notices.save}</Notice> : null}
           {sorted.length === 0 ? (
             <View

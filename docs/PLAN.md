@@ -7,7 +7,7 @@
 | 2. Phone test | 3D map and AI on a real phone | **Open.** Needs a real phone |
 | 3. Working app | Screens, saved data, planning by tapping | Done. Tested in a browser and briefly on an Android emulator |
 | 4. Map and live trip | 3D/2D map, location, road times, Google Maps, replanning | Written. Map and GPS need a real phone |
-| 5. AI | Taglish by voice or typing, explanations | Quick reader done. The AI model is written but has not run on a phone yet |
+| 5. AI | Taglish by voice or typing | Done. Still to be timed on real phones |
 | 6. Real users | 5 testers, fixes, release | **Open.** Needs people |
 
 ## Phone checklist for phase 2

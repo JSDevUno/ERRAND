@@ -1,0 +1,48 @@
+# Needs a phone or emulator with 6 GB of memory. Downloads the real AI and reads a sentence.
+appId: io.github.jsdevuno.lakad
+---
+- launchApp:
+    clearState: true
+    permissions: { all: deny }
+- extendedWaitUntil:
+    visible: '.*2.7 GB ang download.*'
+    timeout: 60000
+- tapOn: 'I-download ngayon'
+- extendedWaitUntil:
+    visible: 'Dina-download, [1-9].*'
+    timeout: 300000
+- takeScreenshot: ai-1-download
+# Closing the app in the middle must not lose what has arrived.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'I-download ngayon'
+    timeout: 60000
+- tapOn: 'I-download ngayon'
+- extendedWaitUntil:
+    notVisible: 'AI ng E-Lakad'
+    timeout: 1500000
+- tapOn: 'Sabihin'
+- tapOn: 'Saan ka pupunta?'
+- inputText: 'Bukas, botika ng 10 AM tapos grocery'
+- hideKeyboard
+- tapOn: 'Intindihin'
+- extendedWaitUntil:
+    visible: '2 hinto ang nakuha'
+    timeout: 900000
+- assertVisible: '10:00 AM, eksakto'
+- takeScreenshot: ai-2-read
+- tapOn: 'Burahin'
+- tapOn: 'Saan ka pupunta?'
+- inputText: 'Lakwatsa sa Tagaytay, gusto ko ng kainan'
+- hideKeyboard
+- tapOn: 'Intindihin'
+- extendedWaitUntil:
+    visible: 'Gala sa Tagaytay'
+    timeout: 600000
+- takeScreenshot: ai-3-explore
+- tapOn: 'Tama, tuloy'
+- extendedWaitUntil:
+    visible: '.*Mula sa OpenStreetMap.*'
+    timeout: 60000
+- takeScreenshot: ai-4-list

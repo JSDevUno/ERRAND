@@ -130,6 +130,8 @@ for (const language of ['fil', 'en'] as const) {
     const report: string[] = [];
     await serveLists(page);
     await planPassport(page);
+    // From here on, the way it looks before the AI is downloaded.
+    await page.addInitScript(() => Object.assign(window, { isAiMissing: true }));
     const id = page.url().split('/').pop()!;
     await reopen(page, `/build/${id}`);
     await press(page, 'DFA');

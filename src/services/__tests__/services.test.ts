@@ -1,4 +1,4 @@
-import { readErrands } from '@/language/reader';
+import { readSentence } from '@testing/readSentence';
 import { bundledRules, combineRules, NO_VALUES } from '@/rules/rules';
 import { areasIn } from '@/trip/places';
 import { createTrip } from '@/trip/trip';
@@ -14,7 +14,7 @@ const RULES = combineRules(bundledRules, NO_VALUES);
 const AREAS = areasIn(RULES);
 let nextId = 0;
 const trip = {
-  ...createTrip(readErrands('DFA ng 2 PM, tapos kain', RULES), {
+  ...createTrip(readSentence('DFA ng 2 PM, tapos kain', RULES), {
     rules: RULES,
     language: 'fil',
     today: '2027-01-05',
@@ -209,7 +209,7 @@ describe('rules update', () => {
   });
   it.each([
     ['a missing section', { revision: next, kinds: undefined }],
-    ['an unknown format', { revision: next, format: 2 }],
+    ['a wrong format', { revision: next, format: '2' }],
     ['a kind that needs an unknown item', { revision: next, items: [] }],
   ])('refuses %s', async (_, change) => {
     expect(await checkRules(bundledRules, file(change))).toEqual({ state: 'damaged' });

@@ -1,5 +1,7 @@
 import { expect, type Page, test as base } from '@playwright/test';
 
+import { standInAnswer } from '../testing/standInAi';
+
 /** An ordinary Tuesday, 7:00 AM in Manila. */
 export const START = new Date('2027-01-05T07:00:00+08:00');
 
@@ -16,6 +18,7 @@ export const test = base.extend<{ problems: string[] }>({
           problems.push(text);
         }
       });
+      await page.exposeFunction('standInAi', standInAnswer);
       await page.clock.install({ time: START });
       await page.route(/openfreemap|valhalla|nominatim|githubusercontent|jsdelivr/, (route) =>
         route.abort(),
@@ -46,6 +49,12 @@ export const see = (page: Page, text: string | RegExp) =>
       .last(),
   ).toBeVisible();
 
+/** Types a sentence and lets the AI, or here its stand-in, read it. */
+export async function say(page: Page, sentence: string): Promise<void> {
+  await page.getByLabel('Saan ka pupunta?').fill(sentence);
+  await press(page, 'Intindihin');
+}
+
 /** From the first screen to a plan for the given sentence, leaving from Cubao. */
 export async function plan(
   page: Page,
@@ -55,7 +64,7 @@ export async function plan(
 ): Promise<void> {
   await page.goto('/');
   await press(page, 'Sabihin');
-  await page.getByLabel('Saan ka pupunta?').fill(sentence);
+  await say(page, sentence);
   await press(page, 'Tama, tuloy');
   await see(page, 'Buuin ang lakad');
   if (await button(page, 'Pumili kung saan ka aalis').count()) {

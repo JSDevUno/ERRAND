@@ -1,10 +1,10 @@
-import { button, expect, press, reopen, see, serveLists, test } from './helpers';
+import { button, expect, press, reopen, say, see, serveLists, test } from './helpers';
 
 test('says a place, picks what to visit, and gets a route', async ({ page }) => {
   await serveLists(page);
   await page.goto('/');
   await press(page, 'Sabihin');
-  await page.getByLabel('Saan ka pupunta?').fill('Gala sa Tagaytay');
+  await say(page, 'Gala sa Tagaytay');
   await see(page, 'Gala sa Tagaytay');
   await press(page, 'Tama, tuloy');
   await see(page, /^Cavite\. Mula sa OpenStreetMap, Sabado, 2 Enero/);
@@ -58,8 +58,8 @@ test('helps with a misspelled or unknown name', async ({ page }) => {
   await serveLists(page);
   await page.goto('/');
   await press(page, 'Sabihin');
-  await page.getByLabel('Saan ka pupunta?').fill('Tagatay');
-  await press(page, 'Humanap ng pasyalan sa “Tagatay”');
+  await say(page, 'Gala sa Tagatay');
+  await press(page, 'Tama, tuloy');
   await see(page, 'Hindi ko mahanap ang “Tagatay”. Tingnan ang spelling at subukan ulit.');
   await press(page, /^Tagaytay/);
   await see(page, 'Sky Ranch');
@@ -73,7 +73,7 @@ test('filters by what the user said they like', async ({ page }) => {
   await serveLists(page);
   await page.goto('/');
   await press(page, 'Sabihin');
-  await page.getByLabel('Saan ka pupunta?').fill('Gala sa Tagaytay, beach at kainan');
+  await say(page, 'Gala sa Tagaytay, beach at kainan');
   await see(page, 'Kainan, Beach');
   await press(page, 'Tama, tuloy');
   await see(page, 'Bulalohan');

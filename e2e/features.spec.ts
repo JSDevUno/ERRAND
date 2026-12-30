@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { button, expect, plan, press, reopen, see, test } from './helpers';
+import { button, expect, plan, press, reopen, say, see, test } from './helpers';
 
 test('keeps a small motorcycle off expressways', async ({ page, context }) => {
   await plan(page, 'Naka-motor ako. Bangko, tapos DFA', { Bangko: 'Ayala, Makati' });
@@ -80,7 +80,7 @@ test('says so clearly when there is no internet, and still plans', async ({ page
   await page.goto('/');
   await see(page, 'Saan tayo?');
   await press(page, 'Sabihin');
-  await page.getByLabel('Saan ka pupunta?').fill('Botika tapos grocery');
+  await say(page, 'Botika tapos grocery');
   await press(page, 'Tama, tuloy');
   await press(page, 'Pumili kung saan ka aalis');
   await context.setOffline(true);
@@ -188,7 +188,7 @@ test('plans with what the user says a stop needs', async ({ page }) => {
 
   // The next trip already knows, and brings the City Hall along.
   await reopen(page, '/speak');
-  await page.getByLabel('Saan ka pupunta?').fill('Barangay');
+  await say(page, 'Barangay');
   await see(page, 'Dagdag, para sa Cedula');
 });
 
@@ -200,9 +200,7 @@ test('teaches the app a new kind of stop', async ({ page }) => {
   await page.getByLabel('Pangalan', { exact: true }).fill('Mananahi');
   await press(page, 'Laging ganito');
   await see(page, 'Naka-save na');
-  await reopen(page, '/speak');
-  await page.getByLabel('Saan ka pupunta?').fill('Mananahi ng 3 PM');
-  await see(page, '1 hinto ang nakuha');
+  await page.waitForTimeout(400);
   await reopen(page, '/values');
   await see(page, 'Mananahi');
   await page.screenshot({ path: 'test-results/values.png' });

@@ -21,17 +21,17 @@ broken file keeps its old copy.
 |---|---|
 | `planning` | Usual leaving and return times, buffer before appointments, last ride home |
 | `travel` | Speeds, waiting, fares, gas, parking, rush hour. All estimates |
-| `explore` | Words for looking around, what people can like, which map categories count, and what is left out |
+| `explore` | What people can like, which map categories count, and what is left out |
 | `vehicle` | Expressway limit, engine choices, number coding |
 | `holidays` | Fixed dates, yearly dates, dates counted from Easter |
-| `examples` | Sample sentences that show the AI how to answer |
+| `examples` | Sample sentences that show the AI how to answer, in its exact shape |
 | `items` | IDs and papers, and which stop gives each one |
 | `meals` | Mealtimes |
-| `kinds` | Kinds of stops: words, usual minutes, hours, what they need and give. Offices also have `services`: purpose, checklist, booking link, official source, and the day it was checked |
+| `kinds` | Kinds of stops: names, usual minutes, hours, what they need and give. Offices also have `services`: purpose, checklist, booking link, official source, and the day it was checked |
 | `branches`, `areas` | Starter places, approximate |
 
 - Times are 24-hour, like `"08:30"`.
-- `words` are plain words. `*` means any one word, as in `"kay *"`.
+- There are no lists of words. The AI on the phone understands sentences by itself.
 - In `explore`, `presets` and `ifKnown` are category names from OpenStreetMap's
   [tag list](https://github.com/openstreetmap/id-tagging-schema). `ifKnown` ones are listed
   only when they have a Wikipedia page. A change there makes GitHub build new lists.
@@ -55,5 +55,5 @@ broken file keeps its old copy.
 ## Still in the code, on purpose
 
 How A\* works, safety limits such as 10 stops per trip, screen text, colours, the
-grammar for reading Taglish, and the web addresses of the map, search, road, AI,
+grammar for times, days, and amounts, and the web addresses of the map, search, road, AI,
 and rules files. A test fails if a kind, item, place, or holiday returns to the code.

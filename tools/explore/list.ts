@@ -36,8 +36,6 @@ export interface ExploreRules {
   volcanoKm: number;
   /** Categories that are never listed, even with another category. */
   never: readonly string[];
-  notForVisitors: readonly string[];
-  areaWords: readonly string[];
   interests: readonly {
     id: string;
     isUsual: boolean;
@@ -220,7 +218,6 @@ export function toPlaces(
   volcanoes: readonly Point[] = [],
 ): Place[] {
   const shared = sharedPages(features, rules.biggestKm);
-  const closedNames = wordPattern(rules.notForVisitors);
   const never = rules.never.map((preset) => tagsOf(preset, presets));
   const kinds = rules.interests.map(({ id, presets: usual, ifKnown }) => ({
     id,
@@ -240,7 +237,7 @@ export function toPlaces(
       tags.disused === 'yes' ||
       tags.abandoned === 'yes';
     if (!name || !interest || isClosed || sizeKm(box) > rules.biggestKm) return [];
-    if (closedNames.test(name) || never.some((wanted) => fits(tags, wanted))) return [];
+    if (never.some((wanted) => fits(tags, wanted))) return [];
     const { lat, lng } = centreOf(box);
     if (volcanoes.some((top) => distanceKm(top, { lat, lng }) <= rules.volcanoKm)) return [];
     return [
@@ -259,11 +256,6 @@ export function toPlaces(
   });
 }
 
-const wordPattern = (words: readonly string[]): RegExp =>
-  new RegExp(
-    `(?<![\\p{L}\\p{N}])(?:${words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`,
-    'iu',
-  );
 const plain = (name: string): string =>
   name
     .normalize('NFD')
@@ -352,10 +344,21 @@ export function listFor(
 export const ISLAND = 'island';
 export const SPOT = 'spot';
 
+/**
+ * "Cavite City" is also called "Cavite". The map says it is a "component_city",
+ * so the word it shares with its type is not part of the name.
+ */
+function shortName({ name = '', border_type: type = '' }: Tags): string {
+  const kinds = type.toLowerCase().split('_').filter(Boolean);
+  const words = name.split(' ');
+  const rest = words.filter((word) => !kinds.includes(word.toLowerCase()));
+  return rest.length < words.length ? rest.join(' ').replace(/^of /, '') : '';
+}
+
 const NAME_KEYS = ['short_name', 'alt_name', 'name:en', 'name:fil', 'name:tl', 'name:ceb'];
 export const otherNamesOf = (tags: Tags): string[] => [
   ...new Set(
-    NAME_KEYS.flatMap((key) => (tags[key] ?? '').split(';'))
+    [...NAME_KEYS.flatMap((key) => (tags[key] ?? '').split(';')), shortName(tags)]
       .map((name) => name.trim().slice(0, 80))
       .filter((name) => name && name !== tags.name),
   ),

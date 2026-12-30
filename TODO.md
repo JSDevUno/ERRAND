@@ -47,7 +47,8 @@ if the step "Build the APK" is green.
 - [x] A\* planner: hours, budget, items, vehicle rules, coding, holidays, commuting,
       Plan B, best day, and ways to make a trip fit
 - [x] A\* compared with every possible order on 3,000 random trips
-- [x] Taglish reader, tested on over 100 sentences
+- [x] One AI on the phone understands sentences. No word lists. 34 of 40 new sentences right,
+      against 16 for the word lists it replaced
 - [x] Saved trips, items, settings, and learned times (SQLite)
 - [x] All app screens, in Filipino and English
 - [x] Finish, repeat, stop halfway, and continue after closing the app
@@ -62,7 +63,7 @@ if the step "Build the APK" is green.
 - [x] Late trips, trips past midnight, undo, two trips at once, failed saving
 - [x] Offices: asks the purpose and the appointment, shows the checklist and official link
 - [x] Explore: any area in the Philippines, with places to visit from OpenStreetMap
-- [x] 390 unit tests, 29 browser journeys, every screen at 6 sizes in 2 languages, and random users that tap anything
+- [x] 338 unit tests, 33 browser journeys, every screen at 6 sizes in 2 languages, and random users that tap anything
 - [x] Android APK built by GitHub, with a short test on an emulator
 
 ## Written, but not tested for real
@@ -77,9 +78,8 @@ if the step "Build the APK" is green.
        and "Bakit?" screens, close the app, and find the trip still saved.
 2. [ ] Install the APK on a phone and go through the checklist in
        [docs/PLAN.md](docs/PLAN.md).
-3. [x] Test the AI with real Taglish sentences. The rule-based reader was more
-       accurate, so the AI may only suggest stops it missed, marked for the user.
-4. [ ] Decide on a stronger AI model. Gemma 4 E2B made fewer mistakes but is bigger.
+3. [x] Choose the AI model and test it on Taglish: Qwen3.5 4B.
+4. [ ] Check its speed on real phones, above all on ones with 6 GB of memory.
 5. [ ] Check speeds, gas, parking, hours, and requirements in `rules.json` against
        real trips. Fares (LTFRB, 28 September 2026), tolls, PSA, and DFA places are checked.
 6. [ ] Ask 5 people to finish a real errand with it, and fix what confuses them.

@@ -9,7 +9,7 @@ import {
 } from '../explore';
 
 const RULES = combineRules(bundledRules, NO_VALUES);
-const { areaWords, interests } = RULES.explore;
+const { interests } = RULES.explore;
 const area = (name: string, inside: string, readers = 0, otherNames: string[] = []): Area => ({
   id: `r${name.length}${readers}`,
   name,
@@ -22,15 +22,15 @@ const area = (name: string, inside: string, readers = 0, otherNames: string[] = 
 });
 const AREAS = [
   area('Cavite', 'Calabarzon', 900, ['Kabite']),
-  area('Cavite City', 'Cavite', 300),
+  area('Cavite City', 'Cavite', 300, ['Cavite']),
   area('Tagaytay', 'Cavite', 800),
   area('San Jose', 'Batangas', 20),
   area('San Jose', 'Romblon', 40),
   area('Parañaque', 'Metro Manila', 70),
-  area('City of Baguio', 'Benguet', 600),
+  area('City of Baguio', 'Benguet', 600, ['Baguio']),
 ];
 const names = (query: string) =>
-  findAreas(query, AREAS, areaWords).areas.map(({ name, inside }) => `${name}, ${inside}`);
+  findAreas(query, AREAS).areas.map(({ name, inside }) => `${name}, ${inside}`);
 
 describe('finding an area', () => {
   it.each([
@@ -50,10 +50,10 @@ describe('finding an area', () => {
   ])('reads "%s"', (query, expected) => expect(names(query)).toEqual(expected));
 
   it('offers close spellings when nothing matches', () => {
-    const { areas, similar } = findAreas('Tagatay', AREAS, areaWords);
+    const { areas, similar } = findAreas('Tagatay', AREAS);
     expect(areas).toEqual([]);
     expect(similar.map(({ name }) => name)).toEqual(['Tagaytay']);
-    expect(findAreas('Quiapo', AREAS, areaWords).similar).toEqual([]);
+    expect(findAreas('Quiapo', AREAS).similar).toEqual([]);
   });
 });
 

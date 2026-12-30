@@ -5,17 +5,34 @@ appId: io.github.jsdevuno.lakad
     clearState: true
     permissions: { all: deny }
 - extendedWaitUntil:
-    visible: 'WALA PANG LAKAD|Wala pang lakad'
+    visible: 'Saan tayo\?'
     timeout: 60000
 - takeScreenshot: 1-home
+# The AI is a 2.7 GB download, so this trip is built by tapping.
+- assertVisible: '.*2.7 GB ang download.*'
+- tapOn: 'Mamaya na'
 - tapOn: 'Sabihin'
-- tapOn: 'Saan ka pupunta?'
-- inputText: 'Bukas, botika ng 10 AM tapos grocery'
-- hideKeyboard
-- assertVisible: '2 hinto ang nakuha'
-- assertVisible: '10:00 AM, eksakto'
+- assertVisible: 'Pindutin na lang ang mga hinto'
 - takeScreenshot: 2-speak
-- tapOn: 'Tama, tuloy'
+- tapOn: 'Pindutin na lang ang mga hinto'
+- assertVisible: 'Buuin ang lakad'
+- scrollUntilVisible:
+    element: 'Magdagdag'
+- tapOn: 'Magdagdag'
+- scrollUntilVisible:
+    element: 'Botika'
+- tapOn: 'Botika'
+- tapOn: 'Ilagay sa lakad'
+- scrollUntilVisible:
+    element: 'Magdagdag'
+- tapOn: 'Magdagdag'
+- scrollUntilVisible:
+    element: 'Grocery'
+- tapOn: 'Grocery'
+- tapOn: 'Ilagay sa lakad'
+- scrollUntilVisible:
+    element: 'Pumili kung saan ka aalis'
+    direction: UP
 - tapOn: 'Pumili kung saan ka aalis'
 - tapOn: 'Cubao, Quezon City'
 - tapOn: 'Ayusin ang ruta'

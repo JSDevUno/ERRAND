@@ -6,7 +6,7 @@
 |---|---|---|
 | `src/rules` | Checks `rules.json` and combines it with the user's own values | No |
 | `src/engine` | A\*, travel estimates, vehicle rules, holidays, Plan B, best day | No |
-| `src/language` | Reads Taglish, checks AI answers | No |
+| `src/language` | Tells the AI what to do, checks its answers, reads times and amounts | No |
 | `src/trip` | Trip data and what can happen to it | No |
 | `src/data` | SQLite tables and saving | Only `openDatabase.ts` |
 | `src/services` | AI, voice, location, reminders, road times, place search, sharing | Yes |
@@ -46,7 +46,7 @@ The parts that decide things have no phone code, so they are tested alone.
 | Places to visit | Weekly lists, see below | The list saved on the phone, with its date |
 | Map | OpenFreeMap | A notice; the plan still works |
 | Actual jeep, bus, train, live traffic | Google Maps, by link | Estimate, labelled |
-| AI model | Hugging Face, once | Quick reader |
+| AI model | Hugging Face, once | Stops are added by tapping |
 
 All are free and need no key. They are shared public servers with fair-use rules
 and no guarantee. Before many people use the app, host these or pay for them.
@@ -74,10 +74,27 @@ they read plain files instead of asking a map server.
 
 ## AI
 
-Qwen3 1.7B, 4-bit, about 1.1 GB, Apache 2.0, run on the phone by llama.cpp. It
-may only add stops the reader missed, quoted from the user's own words and marked
-for the user to check. It never decides the plan. Its answers must match a fixed
-shape.
+One model for the whole app: Qwen3.5 4B, 4-bit, 2.7 GB, Apache 2.0, run on the phone
+by llama.cpp. Sentences never leave the phone. It says which errands a sentence has,
+which area the user wants to explore, what they like there, what they already have,
+and how they travel.
+
+- There are no word lists. The model knows Filipino and English, and gets the choices
+  the app can act on from `rules.json`. Its answer must match a fixed JSON shape.
+- Anything it says that is not in the sentence is dropped.
+- Clock times, days, amounts, and "kung kaya" are read by grammar in `reader.ts`,
+  because a wrong time breaks a plan.
+- A\* makes the plan, never the AI.
+
+On 40 sentences written after its instructions were finished, it read 34 correctly.
+The word lists it replaced read 16. Other models tried: Gemma 4 E2B (22), and
+Qwen3 1.7B, Qwen3.5 2B, Granite 4.2 3B, LFM3 1.7B, which were clearly worse.
+
+The app offers the download on the first day. It arrives in pieces, so a lost
+connection or a closed app only costs one piece. Phones with less than about 6 GB of
+memory cannot run it. There, and before the download, stops are added by tapping.
+
+Tests use `testing/standInAi.ts` instead of the model. The app never contains it.
 
 ## Facts
 

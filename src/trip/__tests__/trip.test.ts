@@ -1,5 +1,5 @@
 import { recover } from '@/engine';
-import { readErrands } from '@/language/reader';
+import { readSentence } from '@testing/readSentence';
 import { bundledRules, combineRules, NO_VALUES } from '@/rules/rules';
 import { type Trip, tripSchema, tripStopSchema } from '../model';
 import { areasIn, branchesNear, usedPlaces } from '../places';
@@ -54,7 +54,7 @@ const defaults: Defaults = {
   newId,
 };
 const make = (sentence: string, change: Partial<Defaults> = {}): Trip =>
-  createTrip(readErrands(sentence, RULES), { ...defaults, ...change });
+  createTrip(readSentence(sentence, RULES), { ...defaults, ...change });
 const passport = (): Trip => make('DFA ng 2 PM, tapos parcel, tapos kain');
 const planOf = (trip: Trip, context = at(h(7))) => {
   const result = solveTrip(trip, context);
@@ -343,12 +343,6 @@ describe('offices', () => {
     expect(dfaOf(renewal).needs).toEqual(['passport']);
     const again = chooseService(renewal, dfaOf(trip).id, 'dfa-new', defaults());
     expect(kindsOf(again)).toEqual(['dfa', 'psa', 'atm']);
-  });
-
-  it('understands a renewal from the words', () => {
-    const trip = make('Mag-renew ng passport ng 2 PM');
-    expect(kindsOf(trip)).toEqual(['dfa']);
-    expect(officeQuestions(trip, context)).toEqual([]);
   });
 
   it('keeps a stop the user asked for even when nothing needs it', () => {

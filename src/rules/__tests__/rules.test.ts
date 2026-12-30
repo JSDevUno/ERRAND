@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { readErrands } from '@/language/reader';
+import { answerJsonSchema, understandPrompt } from '@/language/understand';
 import json from '../../../rules.json';
 import {
   bundledRules,
@@ -44,9 +44,8 @@ describe('combining values', () => {
       ...NO_VALUES,
       kinds: [mine({ id: 'my-1', name: 'Mananahi' })],
     });
-    expect(readErrands('Pupunta sa mananahi ng 3 PM', rules).errands).toEqual([
-      { kind: 'my-1', title: null, at: 900, must: true, service: null },
-    ]);
+    expect(understandPrompt(rules)).toContain('my-1 (Mananahi');
+    expect(JSON.stringify(answerJsonSchema(rules))).toContain('"my-1"');
   });
 
   it('treats a kind that no longer exists as a plain stop', () => {
@@ -56,16 +55,6 @@ describe('combining values', () => {
   it('limits what one strange week can teach', () => {
     const trips = Array(5).fill({ ride: 'car', source: 'road', ratio: 50 });
     expect(paceFrom(trips).road.car).toBe(3);
-  });
-
-  it('treats words from the file as plain text, never as patterns', () => {
-    const kinds = bundledRules.kinds.map((kind) =>
-      kind.id === 'gym' ? { ...kind, words: ['(a+)+$', 'gym.*'] } : kind,
-    );
-    const rules = { ...bundledRules, kinds };
-    const started = performance.now();
-    expect(readErrands(`${'a'.repeat(900)}!`, rules).errands).toEqual([]);
-    expect(performance.now() - started).toBeLessThan(500);
   });
 });
 
@@ -86,6 +75,18 @@ describe('office details', () => {
     const nbi = kindOf(bundledRules, 'nbi');
     expect(termsOf(nbi, null).needs).toEqual(['valid-id']);
     expect(termsOf({ ...nbi, needs: ['cedula'], isMine: true }, null).needs).toEqual(['cedula']);
+  });
+});
+
+describe('no words in the rules', () => {
+  it('has no list of words to understand sentences with', () => {
+    const keys = new Set<string>();
+    JSON.stringify(json, (key, value: unknown) => {
+      if (Array.isArray(value)) keys.add(key);
+      return value;
+    });
+    expect([...keys]).not.toContain('words');
+    expect([...keys].filter((key) => /words|terms|synonym/i.test(key))).toEqual([]);
   });
 });
 
