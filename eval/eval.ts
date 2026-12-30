@@ -24,9 +24,11 @@ const judge = (e: Errands, [, stops, place, likes = []]: Case) => {
   return { missed, extra };
 };
 const show = (e: Errands) => e.errands.map((x) => x.kind + (x.title ? `(${x.title})` : '') + (x.at === null ? '' : `@${Math.floor(x.at / 60)}:${x.at % 60}`) + (x.must ? '' : '?')).join(',') + (e.explore ? ` ->${e.explore.place}[${e.explore.interests}]` : '') + (e.ride ? ` ${e.ride}` : '') + (e.has.length ? ` has ${e.has}` : '');
+const out: number[] = [];
 const ask = async (text: string) => {
   const r = await fetch('http://127.0.0.1:8080/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'system', content: understandPrompt(rules) }, { role: 'user', content: text }], temperature: 0, max_tokens: 400, chat_template_kwargs: { enable_thinking: false }, grammar: answerGrammar(rules) }) });
-  const j = (await r.json()) as { choices?: { message: { content: string } }[] };
+  const j = (await r.json()) as { timings?: Record<string, number>; choices?: { message: { content: string } }[] };
+  out.push(j.timings?.predicted_n ?? 0);
   const answer = parseAnswer(j.choices?.[0]?.message.content ?? '');
   if (!answer) console.log('EV bad answer', text, JSON.stringify(j).slice(0, 200));
   return toErrands(answer ?? { errands: [], explore: { place: '', likes: [] }, has: [], ride: '' }, text, rules);
@@ -47,5 +49,6 @@ const ask = async (text: string) => {
     }
     console.log(`EV SCORE ${part} of ${cases.length}: ai right ${sum.ai[0]} missed ${sum.ai[1]} extra ${sum.ai[2]} | typed words right ${sum.old[0]} missed ${sum.old[1]} extra ${sum.old[2]}`);
   }
+  console.log('EV words written, average', out.reduce((a, b) => a + b, 0) / out.length);
   waits.sort((a, b) => a - b); console.log('EV seconds', waits[waits.length >> 1]! / 1000, waits.at(-1)! / 1000);
 })();
