@@ -203,6 +203,8 @@ export const en: Text = {
     change: 'Tap to search in another place',
     where: 'Which town or city?',
     go: 'Here',
+    nearMe: 'Near me',
+    denied: 'Location was not allowed. Type the town or city instead.',
     count: (n) => `${n} found, closest first`,
     km: (km) => `${km} km`,
   },

@@ -3,6 +3,7 @@ import { TextInput } from 'react-native';
 
 import type { Kind } from '@/rules/schema';
 import { type KindPlace, searchAreas, searchKind } from '@/services/kindSearch';
+import { currentPlace } from '@/services/location';
 import { useText } from '@/state/hooks';
 import { useApp } from '@/state/store';
 import type { Place } from '@/trip/model';
@@ -12,7 +13,10 @@ import { color } from './theme';
 const PAGE = 12;
 
 type List = { state: 'idle' | 'busy' | 'failed' } | { state: 'found'; places: KindPlace[] };
-type Areas = { state: 'closed' | 'open' | 'busy' | 'failed' } | { state: 'found'; areas: Place[] };
+type Areas =
+  | { state: 'closed' | 'open' | 'busy' | 'failed' }
+  | { state: 'noLocation'; note: string }
+  | { state: 'found'; areas: Place[] };
 
 interface Props {
   kind: Kind;
@@ -68,6 +72,16 @@ export function KindSearch({ kind, around, onChoose, onFail }: Props) {
     }
   };
 
+  const searchHere = async () => {
+    setAreas({ state: 'busy' });
+    const here = await currentPlace(text.place.hereName);
+    if (here.ok) return moveTo(here.place);
+    setAreas({
+      state: 'noLocation',
+      note: here.reason === 'denied' ? words.denied : text.place.off,
+    });
+  };
+
   const hasStarted = useRef(false);
   useEffect(() => {
     if (hasStarted.current || !center) return;
@@ -108,27 +122,33 @@ export function KindSearch({ kind, around, onChoose, onFail }: Props) {
           <Body size={14}>{words.change}</Body>
         </Card>
       ) : (
-        <Row>
-          <TextInput
-            accessibilityLabel={words.where}
-            placeholder={words.where}
-            placeholderTextColor="#5F5D8C"
-            value={area}
-            onChangeText={setArea}
-            onSubmitEditing={() => area.trim().length >= 3 && void findArea()}
-            returnKeyType="search"
-            maxLength={60}
-            style={[shared.input, { flex: 2 }]}
-          />
-          <Button
-            label={words.go}
-            isDisabled={areas.state === 'busy' || area.trim().length < 3}
-            onPress={() => void findArea()}
-            size={13}
-            tint={color.yellow}
-          />
-        </Row>
+        <>
+          <Row>
+            <TextInput
+              accessibilityLabel={words.where}
+              placeholder={words.where}
+              placeholderTextColor="#5F5D8C"
+              value={area}
+              onChangeText={setArea}
+              onSubmitEditing={() => area.trim().length >= 3 && void findArea()}
+              returnKeyType="search"
+              maxLength={60}
+              style={[shared.input, { flex: 2 }]}
+            />
+            <Button
+              label={words.go}
+              isDisabled={areas.state === 'busy' || area.trim().length < 3}
+              onPress={() => void findArea()}
+              size={13}
+              tint={color.yellow}
+            />
+          </Row>
+          <Card tint={color.green} onPress={() => areas.state !== 'busy' && void searchHere()}>
+            <Sign size={16}>{areas.state === 'busy' ? text.place.searching : words.nearMe}</Sign>
+          </Card>
+        </>
       )}
+      {areas.state === 'noLocation' ? <Notice>{areas.note}</Notice> : null}
       {areas.state === 'failed' ? <Notice>{text.place.offline}</Notice> : null}
       {areas.state === 'found' && areas.areas.length === 0 ? (
         <Notice>{text.place.none}</Notice>

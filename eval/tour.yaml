@@ -1,0 +1,48 @@
+# English, by car, with GPS: every screen the walkthrough does not open.
+appId: io.github.jsdevuno.lakad
+---
+- launchApp: { clearState: true, permissions: { all: allow } }
+- extendedWaitUntil: { visible: 'Saan tayo\?', timeout: 60000 }
+- tapOn: 'Ayos ng app'
+- takeScreenshot: t01-settings
+- scrollUntilVisible: { element: 'English.*', centerElement: true }
+- waitForAnimationToEnd
+- tapOn: 'English.*'
+- assertVisible: 'App settings'
+- takeScreenshot: t02-settings-en
+- back
+- tapOn: 'My ride.*'
+- tapOn: 'Car.*'
+- waitForAnimationToEnd
+- takeScreenshot: t03-car
+- tapOn: 'Motor.*'
+- waitForAnimationToEnd
+- takeScreenshot: t04-motor
+- tapOn: 'Car.*'
+- scroll
+- takeScreenshot: t05-car-more
+- tapOn: { text: 'Save|Always', optional: true }
+- back
+- takeScreenshot: t06-home-en
+- tapOn: { text: 'My items', index: 0 }
+- takeScreenshot: t07-items
+- back
+- tapOn: { text: 'Build', index: 0 }
+- takeScreenshot: t08-build-empty
+- scrollUntilVisible: { element: 'Add a stop|Add' }
+- tapOn: 'Add a stop|Add'
+- takeScreenshot: t09-kinds
+- tapOn: 'DFA'
+- waitForAnimationToEnd: { timeout: 9000 }
+- takeScreenshot: t10-dfa-search
+- tapOn: 'Near me'
+- extendedWaitUntil: { visible: '[0-9]+ found, closest first.*', timeout: 40000 }
+- takeScreenshot: t11-dfa-near
+- tapOn: { text: '.*[0-9] km', index: 0 }
+- extendedWaitUntil: { visible: 'One stop', timeout: 20000 }
+- takeScreenshot: t12-dfa-stop
+- scroll
+- takeScreenshot: t13-dfa-stop-more
+- tapOn: 'Put in the trip|Done|Put it in the trip|Add to the trip'
+- waitForAnimationToEnd
+- takeScreenshot: t14-build

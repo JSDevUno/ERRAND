@@ -1,4 +1,4 @@
-import { directionTo, type MapPoint, viewOf } from '../mapStyle';
+import { directionTo, type MapPoint, mapStyleFor, viewOf } from '../mapStyle';
 
 const at = (lat: number, lng: number) => ({ lat, lng });
 const points: MapPoint[] = [
@@ -6,6 +6,19 @@ const points: MapPoint[] = [
   { id: 'a', label: '1', at: at(14.6, 121.1), kind: 'next' },
   { id: 'b', label: '2', at: at(14.7, 121), kind: 'later' },
 ];
+
+describe('the route line', () => {
+  it('joins the places in order, above everything else', () => {
+    const { sources, layers } = mapStyleFor(points);
+    expect(JSON.stringify(sources.route)).toContain('[[121,14.6],[121.1,14.6],[121,14.7]]');
+    expect(layers.at(-1)).toMatchObject({ id: 'route', source: 'route' });
+  });
+  it('needs two places', () => {
+    expect(JSON.stringify(mapStyleFor(points.slice(0, 1)).sources.route)).toContain(
+      '"features":[]',
+    );
+  });
+});
 
 describe('map views', () => {
   it('shows the whole route from above in 2D', () => {

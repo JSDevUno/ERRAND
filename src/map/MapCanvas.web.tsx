@@ -5,7 +5,7 @@ import { type ComponentRef, useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { color } from '@/ui/theme';
-import { lineOf, type MapCanvasProps, type MapView, mapStyle, pointTint, viewOf } from './mapStyle';
+import { type MapCanvasProps, mapStyleFor, type MapView, pointTint, viewOf } from './mapStyle';
 
 function move(map: WebMap, { pitch, bearing, ...where }: MapView, duration: number): void {
   if ('bounds' in where) {
@@ -23,7 +23,7 @@ export function MapCanvas({ points, is3D, onFail }: MapCanvasProps) {
     try {
       created = new WebMap({
         container: holder.current as unknown as HTMLElement,
-        style: mapStyle,
+        style: mapStyleFor(points),
       });
       move(created, viewOf(points, is3D), 0);
     } catch {
@@ -32,15 +32,6 @@ export function MapCanvas({ points, is3D, onFail }: MapCanvasProps) {
     }
     map.current = created;
     created.on('error', onFail);
-    created.on('load', () => {
-      created.addSource('route', { type: 'geojson', data: lineOf(points) });
-      created.addLayer({
-        id: 'route-line',
-        type: 'line',
-        source: 'route',
-        paint: { 'line-color': color.red, 'line-width': 5 },
-      });
-    });
     for (const point of points) {
       const sign = document.createElement('div');
       sign.textContent = point.label;

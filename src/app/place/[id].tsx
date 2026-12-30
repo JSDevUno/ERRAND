@@ -192,9 +192,11 @@ export default function PlacePicker() {
         </>
       ) : null}
 
-      <Card tint={color.green} onPress={() => void pickHere()}>
-        <Sign size={17}>{isLocating ? text.place.locating : text.place.here}</Sign>
-      </Card>
+      {isKindOnMap ? null : (
+        <Card tint={color.green} onPress={() => void pickHere()}>
+          <Sign size={17}>{isLocating ? text.place.locating : text.place.here}</Sign>
+        </Card>
+      )}
       {problem ? <Notice>{problem}</Notice> : null}
 
       {ready.length > 0 ? <Body size={15}>{text.place.list}</Body> : null}

@@ -9,7 +9,7 @@ const HOST = 'https://tiles.openfreemap.org';
 const height = ['coalesce', ['get', 'render_height'], 6] as const;
 
 /** Jeepney colours. Building colour depends on height, so a block looks painted. */
-export const mapStyle = {
+const baseStyle = {
   version: 8,
   sources: { map: { type: 'vector', url: `${HOST}/planet` } },
   glyphs: `${HOST}/fonts/{fontstack}/{range}.pbf`,
@@ -157,19 +157,32 @@ export function directionTo(from: LatLng, to: LatLng): number {
   return (degrees + 360) % 360;
 }
 
-/** Empty when every stop is "anywhere nearby": a line needs two places. */
-export const lineOf = (
-  points: readonly MapPoint[],
-): GeoJSON.FeatureCollection<GeoJSON.LineString> => ({
-  type: 'FeatureCollection',
-  features:
-    points.length < 2
-      ? []
-      : [
-          {
-            type: 'Feature',
-            properties: {},
-            geometry: { type: 'LineString', coordinates: points.map(({ at }) => [at.lng, at.lat]) },
-          },
-        ],
-});
+/** The map with the route on it. No line when every stop is "anywhere nearby". */
+export function mapStyleFor(points: readonly MapPoint[]): StyleSpecification {
+  const coordinates = points.map(({ at }) => [at.lng, at.lat]);
+  const line = { type: 'LineString' as const, coordinates };
+  return {
+    ...baseStyle,
+    sources: {
+      ...baseStyle.sources,
+      route: {
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: points.length < 2 ? [] : [{ type: 'Feature', properties: {}, geometry: line }],
+        },
+      },
+    },
+    layers: [
+      ...baseStyle.layers,
+      // Last, so buildings never hide it.
+      {
+        id: 'route',
+        type: 'line',
+        source: 'route',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': color.red, 'line-width': 6 },
+      },
+    ],
+  };
+}

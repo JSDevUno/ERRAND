@@ -207,6 +207,8 @@ export const fil = {
     change: 'Pindutin para maghanap sa ibang lugar',
     where: 'Saang bayan o lungsod?',
     go: 'Dito',
+    nearMe: 'Malapit sa akin',
+    denied: 'Hindi pinayagan ang lokasyon. I-type na lang ang bayan o lungsod.',
     count: (n: number) => `${n} nahanap, una ang pinakamalapit`,
     km: (km: string) => `${km} km`,
   },
