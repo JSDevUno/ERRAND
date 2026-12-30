@@ -1,6 +1,6 @@
 #!/bin/sh
 adb shell settings put global hide_error_dialogs 1
-adb install app.apk
+adb install app.apk; adb shell settings put secure location_mode 3; adb shell cmd location set-location-enabled true
 (while true; do adb emu geo fix 121.0437 14.6760 >/dev/null; sleep 2; done) &
 G=$!
 maestro test eval/tour.yaml && echo 'PHONE passed' || echo 'PHONE failed'

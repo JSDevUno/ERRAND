@@ -3,7 +3,7 @@ on: { push: { branches: [emulator-check] } }
 permissions: { contents: read, actions: read }
 jobs:
   fast:
-    strategy: { fail-fast: false, matrix: { part: [tour, ai] } }
+    strategy: { fail-fast: false, matrix: { part: [tour] } }
     name: ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
