@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { distanceKm, type LatLng } from '@/engine';
+import { normalise } from '@/language/reader';
 import type { Kind } from '@/rules/schema';
 import type { Place } from '@/trip/model';
 import { getJson } from './http';
@@ -73,7 +74,31 @@ export async function searchKind(
     searchNominatim(kind, around, words, fetcher),
   );
   const unique = [...new Map(found.map((place) => [place.mapId, place])).values()];
-  return unique.sort((a, b) => a.km - b.km);
+  unique.sort((a, b) => a.km - b.km);
+  const wanted = words.trim() || (kind.presets.length > 0 ? '' : kind.name.en);
+  if (!wanted) return unique;
+  // The servers also guess at names that only look alike. Those go last, or for an
+  // office, where only the right one will do, not at all.
+  const right = unique.filter(({ name }) => isCalled(name, wanted));
+  const rest = unique.filter((place) => !right.includes(place));
+  return words.trim() || right.length === 0 ? [...right, ...rest] : right;
+}
+
+const partsOf = (text: string): string[] =>
+  normalise(text)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+const SMALL_WORDS: ReadonlySet<string> = new Set(['of', 'the', 'and', 'ng', 'sa']);
+
+/** "DFA Aseana" and "Department of Foreign Affairs" are both called DFA. */
+function isCalled(name: string, wanted: string): boolean {
+  const parts = partsOf(name);
+  const asked = partsOf(wanted);
+  const initials = parts.filter((part) => !SMALL_WORDS.has(part)).map((part) => part[0]);
+  return (
+    asked.every((word) => parts.some((part) => part.startsWith(word))) ||
+    (asked.length === 1 && (asked[0]?.length ?? 0) > 2 && initials.join('').startsWith(asked[0]!))
+  );
 }
 
 /** It knows a category by its plain name, such as "fast food". */

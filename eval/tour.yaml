@@ -62,22 +62,29 @@ appId: io.github.jsdevuno.lakad
 - tapOn: 'Find the route'
 - waitForAnimationToEnd: { timeout: 9000 }
 - takeScreenshot: t19-fix-or-ticket
-- tapOn: { text: 'Fix the route|I have it|See how to fix it', optional: true }
+- tapOn: 'Fix'
 - waitForAnimationToEnd
-- takeScreenshot: t20-after
-- tapOn: { text: 'Choose another day|Which day\?', optional: true }
-- waitForAnimationToEnd: { timeout: 9000 }
-- takeScreenshot: t21-days
-- tapOn: { text: 'Use this day', optional: true }
-- waitForAnimationToEnd: { timeout: 9000 }
-- takeScreenshot: t22-ticket
-- tapOn: { text: 'Map', optional: true }
-- waitForAnimationToEnd: { timeout: 20000 }
-- takeScreenshot: t23-map-car
+- takeScreenshot: t20-fix
+- tapOn: { text: 'I have it', index: 0 }
+- waitForAnimationToEnd
+- takeScreenshot: t21-fix2
+- tapOn: { text: 'I have it', index: 0, optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: t22-fix3
 - back
-- tapOn: { text: "Let's go", optional: true }
 - waitForAnimationToEnd
-- takeScreenshot: t24-before
-- tapOn: { text: 'You have a Plan B|No Plan B', optional: true }
+- takeScreenshot: t23-ticket
+- tapOn: 'Map'
+- waitForAnimationToEnd: { timeout: 20000 }
+- takeScreenshot: t24-map-car
+- back
+- tapOn: "Let's go"
 - waitForAnimationToEnd
-- takeScreenshot: t25-planb
+- takeScreenshot: t25-before
+- tapOn: { text: 'You have a Plan B.*|No Plan B.*', optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: t26-planb
+- back
+- tapOn: { text: 'Ready, go|Go, .*', optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: t27-go

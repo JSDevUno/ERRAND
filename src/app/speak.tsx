@@ -180,7 +180,9 @@ export default function Speak() {
             : reading.errands === null
               ? text.speak.failed
               : hasAnything
-                ? text.speak.count(list.length)
+                ? list.length > 0
+                  ? text.speak.count(list.length)
+                  : text.explore.next
                 : text.speak.nothing}
       </Body>
       {errands.explore ? (
