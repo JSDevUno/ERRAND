@@ -17,6 +17,7 @@ const ABOUT = { errands: 'errands', explore: 'explore', both: 'both', nothing: '
 const PLACE = 'explore';
 const HAS = 'has';
 const RIDE = 'ride';
+const SPECIAL: ReadonlySet<string> = new Set([PLACE, HAS, RIDE]);
 
 /** One thing said. `words` is copied from the sentence, which proves it was said. */
 interface Line {
@@ -26,27 +27,15 @@ interface Line {
 }
 export type Answer = readonly Line[];
 
-const oneOf = (texts: readonly string[]): string =>
-  texts.map((text) => JSON.stringify(text)).join(' | ');
-
 /**
- * Limits the AI to this exact shape while it writes: "kind: words = more". One short
- * line for each thing said, because a phone needs time for every letter.
+ * Keeps the AI to short lines: "kind: words = more". It is not kept to the known
+ * choices, because it would then be pushed into a wrong one that starts the same.
  */
-export function answerGrammar(rules: BaseRules): string {
-  return [
-    `root ::= ("${ABOUT.errands}" errand+ | "${ABOUT.explore}" place | "${ABOUT.both}" errand+ place | "${ABOUT.nothing}") item{0,5} ride?`,
-    String.raw`errand ::= "\n" kind ": " text (" = " text)?`,
-    String.raw`place ::= "\n${PLACE}: " text (" = " like (", " like){0,4})?`,
-    String.raw`item ::= "\n${HAS}: " text " = " thing`,
-    String.raw`ride ::= "\n${RIDE}: " text " = " way`,
-    String.raw`text ::= [^=\n]{1,60}`,
-    `kind ::= ${oneOf(rules.kinds.map(({ id }) => id))}`,
-    `like ::= ${oneOf(rules.explore.interests.map(({ name }) => name.en))}`,
-    `thing ::= ${oneOf(rules.items.map(({ name }) => name.en))}`,
-    `way ::= ${oneOf(RIDES)}`,
-  ].join('\n');
-}
+export const ANSWER_GRAMMAR = String.raw`root ::= (${Object.values(ABOUT)
+  .map((about) => `"${about}"`)
+  .join(' | ')}) line{0,12}
+line ::= "\n" [a-z-]{1,24} ": " text (" = " text)?
+text ::= [^=\n]{1,60}`;
 
 /** Null when the answer is not in the agreed shape. */
 export function parseAnswer(text: string): Answer | null {
@@ -59,6 +48,39 @@ export function parseAnswer(text: string): Answer | null {
     if (!kind || !words.trim()) return [];
     return [{ words: words.trim(), kind, more: more.split(', ').filter(Boolean) }];
   });
+}
+
+/** Words of a name, without case, accents, or the plural "s". */
+const partsOf = (text: string): string[] =>
+  normalise(text)
+    .split(/[^a-z0-9]+/)
+    .map((part) => (part.length > 3 ? part.replace(/s$/, '') : part))
+    .filter(Boolean);
+const isSame = (a: string, b: string): boolean => partsOf(a).join(' ') === partsOf(b).join(' ');
+
+/** The kind the AI meant. A kind the app does not know is still a stop. */
+function kindFor(wanted: string, { kinds }: BaseRules): BaseRules['kinds'][number] | undefined {
+  return (
+    kinds.find(({ id }) => id === wanted) ??
+    kinds.find(({ name }) => isSame(name.en, wanted) || isSame(name.fil, wanted)) ??
+    kinds.find(({ id }) => id === OTHER)
+  );
+}
+
+/** Interests the AI named, or that have the thing it named, such as "Waterfalls". */
+function interestsFor(wanted: readonly string[], { explore }: BaseRules): string[] {
+  return explore.interests
+    .filter(({ name, presets, ifKnown }) =>
+      wanted.some((like) => {
+        if (isSame(name.en, like) || isSame(name.fil, like)) return true;
+        const parts = partsOf(like);
+        return [...presets, ...ifKnown].some((preset) => {
+          const known = partsOf(readable(preset));
+          return parts.length > 0 && parts.every((part) => known.includes(part));
+        });
+      }),
+    )
+    .map(({ id }) => id);
 }
 
 /** "natural/hot_spring" on the map is "hot spring" to a reader. */
@@ -117,7 +139,7 @@ export function toErrands(answer: Answer, text: string, rules: BaseRules): Erran
   const found = said.flatMap(({ words, kind, more }): (Errand & { from: number })[] => {
     const from = placeOf(words, sentence);
     const name = more.join(' ');
-    const known = rules.kinds.find((other) => other.id === kind);
+    const known = SPECIAL.has(kind) ? undefined : kindFor(kind, rules);
     if (from === null || !known) return [];
     const meal =
       known.isMeal && rules.meals.find((other) => Object.values(other.name).includes(name));
@@ -128,12 +150,12 @@ export function toErrands(answer: Answer, text: string, rules: BaseRules): Erran
       ? meal.name.fil
       : isSaid
         ? name.trim()
-        : kind === OTHER
+        : known.id === OTHER
           ? words.trim().slice(0, LONGEST_NAME).trim()
           : null;
     return [
       {
-        kind,
+        kind: known.id,
         title: title && title.charAt(0).toUpperCase() + title.slice(1),
         at: null,
         must: !details.optionalAt.some((range) => from >= range.from && from < range.to),
@@ -150,7 +172,9 @@ export function toErrands(answer: Answer, text: string, rules: BaseRules): Erran
   const ride = said.find(({ kind }) => kind === RIDE)?.more[0];
   return {
     errands: errands.map(({ from: _from, ...errand }) => errand),
-    has: rules.items.filter(({ name }) => has.includes(name.en)).map(({ id }) => id),
+    has: rules.items
+      .filter(({ name }) => has.some((item) => isSame(item, name.en)))
+      .map(({ id }) => id),
     dayOffset: details.dayOffset,
     weekday: details.weekday,
     departAt: details.departAt,
@@ -160,9 +184,7 @@ export function toErrands(answer: Answer, text: string, rules: BaseRules): Erran
     explore: place
       ? {
           place: place.words.slice(0, 60),
-          interests: rules.explore.interests
-            .filter(({ name }) => place.more.includes(name.en))
-            .map(({ id }) => id),
+          interests: interestsFor(place.more, rules),
         }
       : null,
   };

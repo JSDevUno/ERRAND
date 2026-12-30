@@ -2,7 +2,7 @@ import { bundledRules as RULES } from '@/rules/rules';
 import { readSentence } from '@testing/readSentence';
 import { type Understood, writeAnswer } from '@testing/writeAnswer';
 import { addPrerequisites } from '../errands';
-import { answerGrammar, parseAnswer, toErrands, understandPrompt } from '../understand';
+import { parseAnswer, toErrands, understandPrompt } from '../understand';
 
 const NOTHING: Understood = {
   errands: [],
@@ -17,12 +17,11 @@ const read = (sentence: string, change: Partial<Understood>) =>
 describe('what the AI is told', () => {
   it('gets every choice from the rules', () => {
     const prompt = understandPrompt(RULES);
-    const grammar = answerGrammar(RULES);
     for (const kind of RULES.kinds) {
       expect(prompt).toContain(kind.name.en);
-      expect(grammar).toContain(JSON.stringify(kind.id));
+      expect(prompt).toContain(`${kind.id} (`);
     }
-    for (const { name } of RULES.explore.interests) expect(grammar).toContain(name.en);
+    for (const { name } of RULES.explore.interests) expect(prompt).toContain(`${name.en} (`);
   });
 
   it('is shown only examples it could give itself', () => {
@@ -63,6 +62,18 @@ describe('what the AI answers', () => {
     const lines = parseAnswer('errands\npharmacy: Botika\nhas: pera = Cash\nride: motor = motor')!;
     const { ride, has, errands } = toErrands(lines, 'Botika lang', RULES);
     expect({ ride, has, count: errands.length }).toEqual({ ride: null, has: [], count: 1 });
+  });
+
+  it('makes sense of a word that is not one of the choices', () => {
+    const lines = parseAnswer(
+      'both\nsalon: mag-rebond\nbotika: gamot\nexplore: Batanes = Lighthouses, Surfing, Beach',
+    )!;
+    const { errands, explore } = toErrands(lines, 'Mag-rebond, gamot, tapos Batanes', RULES);
+    expect(errands.map(({ kind, title }) => [kind, title])).toEqual([
+      ['other', 'Mag-rebond'],
+      ['pharmacy', null],
+    ]);
+    expect(explore?.interests).toEqual(['dagat', 'kasaysayan']);
   });
 
   it('drops what the user never said', () => {

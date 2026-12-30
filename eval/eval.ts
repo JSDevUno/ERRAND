@@ -1,5 +1,5 @@
 import type { Errands } from '@/language/errands';
-import { answerGrammar, parseAnswer, toErrands, understandPrompt } from '@/language/understand';
+import { ANSWER_GRAMMAR, parseAnswer, toErrands, understandPrompt } from '@/language/understand';
 import { bundledRules as rules } from '@/rules/rules';
 import { type Case, EASY, FRESH, HARD, NEW, TRIPS } from './cases';
 import { readErrands } from './old/reader';
@@ -24,11 +24,13 @@ const judge = (e: Errands, [, stops, place, likes = []]: Case) => {
   return { missed, extra };
 };
 const show = (e: Errands) => e.errands.map((x) => x.kind + (x.title ? `(${x.title})` : '') + (x.at === null ? '' : `@${Math.floor(x.at / 60)}:${x.at % 60}`) + (x.must ? '' : '?')).join(',') + (e.explore ? ` ->${e.explore.place}[${e.explore.interests}]` : '') + (e.ride ? ` ${e.ride}` : '') + (e.has.length ? ` has ${e.has}` : '');
+let last = '';
 const out: number[] = [];
 const ask = async (text: string) => {
-  const r = await fetch('http://127.0.0.1:8080/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'system', content: understandPrompt(rules) }, { role: 'user', content: text }], temperature: 0, max_tokens: 400, chat_template_kwargs: { enable_thinking: false }, grammar: answerGrammar(rules) }) });
+  const r = await fetch('http://127.0.0.1:8080/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'system', content: understandPrompt(rules) }, { role: 'user', content: text }], temperature: 0, max_tokens: 400, chat_template_kwargs: { enable_thinking: false }, grammar: ANSWER_GRAMMAR }) });
   const j = (await r.json()) as { timings?: Record<string, number>; choices?: { message: { content: string } }[] };
   out.push(j.timings?.predicted_n ?? 0);
+  last = j.choices?.[0]?.message.content ?? '';
   const answer = parseAnswer(j.choices?.[0]?.message.content ?? '');
   if (!answer) console.log('EV bad answer', text, JSON.stringify(j).slice(0, 200));
   return toErrands(answer ?? [], text, rules);
@@ -44,7 +46,7 @@ const ask = async (text: string) => {
       for (const [who, out] of [['ai', e], ['old', readErrands(c[0], oldRules as never) as Errands]] as const) {
         const { missed, extra } = judge(out, c);
         sum[who][0]! += Number(!missed && !extra); sum[who][1]! += missed; sum[who][2]! += extra;
-        if (who === 'ai') console.log(`EV ${missed || extra ? 'x ' : 'ok'} ${c[0]} => ${show(out)}`);
+        if (who === 'ai') console.log(`EV ${missed || extra ? 'x ' : 'ok'} ${c[0]} => ${show(out)}   RAW ${last.replace(/\n/g, ' | ')}`);
       }
     }
     console.log(`EV SCORE ${part} of ${cases.length}: ai right ${sum.ai[0]} missed ${sum.ai[1]} extra ${sum.ai[2]} | typed words right ${sum.old[0]} missed ${sum.old[1]} extra ${sum.old[2]}`);
