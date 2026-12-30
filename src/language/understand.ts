@@ -11,8 +11,8 @@ import { normalise, readDetails } from './reader';
 const LONGEST_NAME = 40;
 const RIDES = ['commute', 'motor', 'car'] as const;
 
-/** What a sentence can be about. Deciding this first keeps the rest consistent. */
-const ABOUT = { errands: 'errands', explore: 'explore', both: 'both', nothing: 'nothing' } as const;
+/** The whole answer when the person is not going anywhere. */
+const NOTHING = 'nothing';
 /** What a line can be, other than a kind of errand. */
 const PLACE = 'explore';
 const HAS = 'has';
@@ -31,23 +31,22 @@ export type Answer = readonly Line[];
  * Keeps the AI to short lines: "kind: words = more". It is not kept to the known
  * choices, because it would then be pushed into a wrong one that starts the same.
  */
-export const ANSWER_GRAMMAR = String.raw`root ::= (${Object.values(ABOUT)
-  .map((about) => `"${about}"`)
-  .join(' | ')}) line{0,12}
-line ::= "\n" [a-z-]{1,24} ": " text (" = " text)?
+export const ANSWER_GRAMMAR = String.raw`root ::= line ("\n" line){0,11} | "${NOTHING}"
+line ::= [a-z-]{1,24} ": " text (" = " text)?
 text ::= [^=\n]{1,60}`;
 
 /** Null when the answer is not in the agreed shape. */
 export function parseAnswer(text: string): Answer | null {
-  const [about = '', ...lines] = text.trim().split('\n');
-  if (!Object.values<string>(ABOUT).includes(about)) return null;
-  return lines.flatMap((line) => {
+  const answer = text.trim();
+  if (answer === NOTHING) return [];
+  const lines = answer.split('\n').flatMap((line) => {
     const start = line.indexOf(': ');
     const kind = line.slice(0, Math.max(0, start)).trim();
     const [words = '', more = ''] = line.slice(start + 2).split(' = ');
     if (!kind || !words.trim()) return [];
     return [{ words: words.trim(), kind, more: more.split(', ').filter(Boolean) }];
   });
+  return lines.length > 0 ? lines : null;
 }
 
 /** Words of a name, without case, accents, or the plural "s". */
@@ -58,8 +57,19 @@ const partsOf = (text: string): string[] =>
     .filter(Boolean);
 const isSame = (a: string, b: string): boolean => partsOf(a).join(' ') === partsOf(b).join(' ');
 
+type Known = BaseRules['kinds'][number];
+
+/** The kind with exactly this name, such as "sa palengke". That beats a guess. */
+function kindNamed(words: string, { kinds }: BaseRules): Known | undefined {
+  const name = partsOf(words).filter((part, index) => index > 0 || part.length > 2);
+  const wanted = name.join(' ');
+  return kinds.find(
+    (kind) => kind.id !== OTHER && (isSame(kind.name.en, wanted) || isSame(kind.name.fil, wanted)),
+  );
+}
+
 /** The kind the AI meant. A kind the app does not know is still a stop. */
-function kindFor(wanted: string, { kinds }: BaseRules): BaseRules['kinds'][number] | undefined {
+function kindFor(wanted: string, { kinds }: BaseRules): Known | undefined {
   return (
     kinds.find(({ id }) => id === wanted) ??
     kinds.find(({ name }) => isSame(name.en, wanted) || isSame(name.fil, wanted)) ??
@@ -99,14 +109,13 @@ export function understandPrompt(rules: BaseRules): string {
   );
   const examples = rules.examples.map(({ text, answer }) => `"${text}"\n${answer}`);
   return `You read a Filipino, English, or Taglish sentence about where someone will go. Answer in short lines.
-First line: "${ABOUT.errands}" for things to do or places to stop at, "${ABOUT.explore}" when they want to look around or have a holiday in a town, province, or island, "${ABOUT.both}", or "${ABOUT.nothing}" when they are not going anywhere.
-Then one line for each errand or stop, once, in order: the closest kind, then words copied exactly from the sentence. Use "${OTHER}" when no kind fits. Add " = " and a name only for an exact shop, place, or person, or which meal it is (${rules.meals.map((meal) => meal.name.fil).join(', ')}).
-"${PLACE}: " the town, province, or island, then " = " what they want to find there. Those are not errands.
+One line for each errand or stop, once, in order: the closest kind, ": ", then words copied exactly from the sentence. Use "${OTHER}" when no kind fits. Add " = " and a name only for an exact shop, place, or person, or which meal it is (${rules.meals.map((meal) => meal.name.fil).join(', ')}).
+"${PLACE}: " a town, province, or island where they want to look around or have a holiday, then " = " the closest Likes for what they want to find there. Those are not errands.
 "${HAS}: " only when they say they already have a paper or thing: their words, then " = " which one.
 "${RIDE}: " only when they say how they will travel: their words, then " = " which one.
 One stop for one errand: paying two bills is one stop, and an item and the office that gives it are one stop.
 A day, a time, a budget, going home, or how they travel is not an errand.
-Never add anything the person did not say.
+Never add anything the person did not say. Answer "${NOTHING}" only when they are not going anywhere.
 Kinds: ${kinds.join(', ')}.
 Likes: ${likes.join(', ')}.
 Examples:
@@ -134,13 +143,23 @@ export function toErrands(answer: Answer, text: string, rules: BaseRules): Erran
   const details = readDetails(text);
   const clean = normalise(text);
   const sentence = compact(text);
-  /** Without words from the sentence, the AI made it up. */
-  const said = answer.filter(({ words }) => placeOf(words, sentence) !== null);
-  const found = said.flatMap(({ words, kind, more }): (Errand & { from: number })[] => {
-    const from = placeOf(words, sentence);
+  /** A date or a time is never a place. */
+  const places = answer.filter(({ words, kind }) => kind === PLACE && !/\d/.test(words));
+  /** More than one means exact spots, which are stops. */
+  const [place, ...spots] = places.filter(({ words }) => placeOf(words, sentence) !== null);
+  const lines = [
+    ...answer.filter(({ kind }) => !SPECIAL.has(kind)),
+    ...spots.map(({ words }) => ({ words, kind: OTHER, more: [words] })),
+  ];
+  const found = lines.flatMap(({ words, kind, more }): (Errand & { from: number })[] => {
+    const known = kindNamed(words, rules) ?? kindFor(kind, rules);
+    if (!known) return [];
+    // The AI sometimes gives the name of the kind in place of the words. Without
+    // either in the sentence, it made this up.
+    const names = known.id === OTHER ? [] : Object.values(known.name);
+    const from = [words, ...names].map((each) => placeOf(each, sentence)).find((at) => at !== null);
+    if (from === undefined) return [];
     const name = more.join(' ');
-    const known = SPECIAL.has(kind) ? undefined : kindFor(kind, rules);
-    if (from === null || !known) return [];
     const meal =
       known.isMeal && rules.meals.find((other) => Object.values(other.name).includes(name));
     // Offices and shops where any branch will do are called by what they are.
@@ -167,7 +186,7 @@ export function toErrands(answer: Answer, text: string, rules: BaseRules): Erran
   const errands = mergeRepeats(found);
   giveTimes(errands, details.times, clean);
 
-  const place = said.find(({ kind }) => kind === PLACE);
+  const said = answer.filter(({ words }) => placeOf(words, sentence) !== null);
   const has = said.filter(({ kind }) => kind === HAS).flatMap(({ more }) => more);
   const ride = said.find(({ kind }) => kind === RIDE)?.more[0];
   return {

@@ -27,7 +27,7 @@ describe('what the AI is told', () => {
   it('is shown only examples it could give itself', () => {
     for (const { text, answer } of RULES.examples) {
       const lines = parseAnswer(answer)!;
-      expect(lines).toHaveLength(answer.split('\n').length - 1);
+      expect(lines).toHaveLength(answer.split('\n').length);
       const { errands, explore, has, ride } = toErrands(lines, text, RULES);
       const places = lines.filter(({ kind }) => kind === 'explore');
       expect(explore?.interests ?? []).toHaveLength(places[0]?.more.length ?? 0);
@@ -59,14 +59,14 @@ describe('what the AI answers', () => {
   });
 
   it('ignores a ride or a paper nobody mentioned', () => {
-    const lines = parseAnswer('errands\npharmacy: Botika\nhas: pera = Cash\nride: motor = motor')!;
+    const lines = parseAnswer('pharmacy: Botika\nhas: pera = Cash\nride: motor = motor')!;
     const { ride, has, errands } = toErrands(lines, 'Botika lang', RULES);
     expect({ ride, has, count: errands.length }).toEqual({ ride: null, has: [], count: 1 });
   });
 
   it('makes sense of a word that is not one of the choices', () => {
     const lines = parseAnswer(
-      'both\nsalon: mag-rebond\nbotika: gamot\nexplore: Batanes = Lighthouses, Surfing, Beach',
+      'salon: mag-rebond\nbotika: gamot\nexplore: Batanes = Lighthouses, Surfing, Beach',
     )!;
     const { errands, explore } = toErrands(lines, 'Mag-rebond, gamot, tapos Batanes', RULES);
     expect(errands.map(({ kind, title }) => [kind, title])).toEqual([
@@ -74,6 +74,23 @@ describe('what the AI answers', () => {
       ['pharmacy', null],
     ]);
     expect(explore?.interests).toEqual(['dagat', 'kasaysayan']);
+  });
+
+  it('trusts the name of a category more than a guess', () => {
+    const kinds = (answer: string, sentence: string) =>
+      toErrands(parseAnswer(answer)!, sentence, RULES).errands.map(({ kind }) => kind);
+    expect(kinds('grocery: sa palengke', 'Bigas sa palengke')).toEqual(['market']);
+    expect(kinds('philhealth: Pag-IBIG', 'Update ko Pag-IBIG ko')).toEqual(['pagibig']);
+    expect(kinds('grocery: school supplies', 'Bili ng school supplies')).toEqual(['grocery']);
+    expect(kinds('laundry: Laba', 'Pick up laundry')).toEqual(['laundry']);
+    expect(kinds('laundry: Laba', 'Pick up my phone')).toEqual([]);
+  });
+
+  it('takes one area to explore, and makes exact spots stops', () => {
+    const lines = parseAnswer('explore: Baguio\nexplore: Mines View\nexplore: 5 PM')!;
+    const { errands, explore } = toErrands(lines, 'Baguio: Mines View, 5 PM uwi', RULES);
+    expect(explore?.place).toBe('Baguio');
+    expect(errands.map(({ title }) => title)).toEqual(['Mines View']);
   });
 
   it('drops what the user never said', () => {
@@ -122,7 +139,7 @@ describe('what the AI answers', () => {
   });
 
   it('refuses an answer in another shape', () => {
-    for (const bad of ['', 'Sorry', '{}', '{"about":"errands"}', 'pharmacy: botika'])
+    for (const bad of ['', 'Sorry', '{}', '{"about":"errands"}'])
       expect(parseAnswer(bad)).toBeNull();
   });
 });
