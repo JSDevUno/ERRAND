@@ -3,7 +3,8 @@ import { answerJsonSchema, parseAnswer, toErrands, understandPrompt } from '@/la
 import { bundledRules as rules } from '@/rules/rules';
 import { type Case, EASY, HARD, NEW, TRIPS } from './cases';
 import { readErrands } from './old/reader';
-import oldRules from './old/rules.json';
+import oldJson from './old/rules.json';
+const oldRules = { ...oldJson, kinds: oldJson.kinds.map((k) => ({ services: [], ...k })) };
 const SAME: Record<string, string[]> = { atm: ['bank'], friend: ['other'], sights: ['park'], work: ['other'] };
 const judge = (e: Errands, [, stops, place, likes = []]: Case) => {
   const left = stops.filter((s) => !s.startsWith('?')), maybe = stops.filter((s) => s.startsWith('?')).map((s) => s.slice(1));
