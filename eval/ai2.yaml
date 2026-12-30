@@ -17,3 +17,13 @@ appId: io.github.jsdevuno.lakad
 - tapOn: 'Intindihin'
 - extendedWaitUntil: { visible: 'Gala sa Baguio', timeout: 200000 }
 - takeScreenshot: a3-baguio
+- tapOn: 'Burahin'
+- tapOn: 'Saan ka pupunta?'
+- inputText: 'Naka-motor ako. Kuha ng NBI clearance ng 9 AM, may valid ID na ako, tapos bigas sa palengke. Kung kaya, kape'
+- hideKeyboard
+- tapOn: 'Intindihin'
+- extendedWaitUntil: { visible: '[34] hinto ang nakuha', timeout: 200000 }
+- takeScreenshot: a4-long
+- tapOn: 'Tama, tuloy'
+- extendedWaitUntil: { visible: 'Buuin ang lakad', timeout: 20000 }
+- takeScreenshot: a5-build
