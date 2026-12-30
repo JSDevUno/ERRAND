@@ -25,6 +25,7 @@ import {
   TimeStepper,
 } from '@/ui/components';
 import { shortDay } from '@/ui/format';
+import { OfficeCard } from '@/ui/OfficeCard';
 import { color } from '@/ui/theme';
 
 const NINE_TO_FIVE: OpenHours = { open: 9 * 60, close: 17 * 60 };
@@ -89,6 +90,7 @@ export default function Stop() {
         size={22}
         onChange={(name) => change({ name })}
       />
+      <OfficeCard trip={trip} stop={stop} />
       <Card onPress={() => router.push(`/place/${trip.id}?for=${stop.id}`)}>
         <Body size={15}>{text.stop.where}</Body>
         <Sign size={17}>

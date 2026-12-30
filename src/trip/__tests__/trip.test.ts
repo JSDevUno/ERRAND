@@ -1,14 +1,17 @@
 import { recover } from '@/engine';
 import { readErrands } from '@/language/reader';
 import { bundledRules, combineRules, NO_VALUES } from '@/rules/rules';
-import { type Trip, tripSchema } from '../model';
+import { type Trip, tripSchema, tripStopSchema } from '../model';
 import { areasIn, branchesNear, usedPlaces } from '../places';
 import { makePlanB } from '../planB';
 import {
   applyRecovery,
   arrive,
   type Context,
+  chooseService,
   createTrip,
+  officeQuestions,
+  unbookedStops,
   type Defaults,
   finishStop,
   keptItems,
@@ -308,5 +311,62 @@ describe('after and around a trip', () => {
       progress: { ...progress, done: [{ stopId: 'x', arrivedAt: 1, doneAt: 2 }] },
     };
     expect(tripSchema.safeParse(old).success).toBe(true);
+  });
+});
+
+describe('offices', () => {
+  const defaults = () => ({
+    rules: RULES,
+    language: 'fil' as const,
+    start: null,
+    used: [],
+    held: [],
+    newId: (() => {
+      let next = 0;
+      return () => `new-${(next += 1)}`;
+    })(),
+  });
+  const context = { rules: RULES, held: [] };
+  const kindsOf = (trip: Trip) => trip.stops.map((stop) => stop.kind);
+  const dfaOf = (trip: Trip) => trip.stops.find((stop) => stop.kind === 'dfa')!;
+
+  it('asks what a passport trip is for, and about the PSA appointment', () => {
+    const trip = make('Passport');
+    expect(kindsOf(trip)).toEqual(['dfa', 'psa', 'atm']);
+    expect(officeQuestions(trip, context).map((stop) => stop.kind)).toEqual(['dfa', 'psa']);
+  });
+
+  it('drops the PSA and the ATM for a renewal, and brings them back for a new one', () => {
+    const trip = make('Passport');
+    const renewal = chooseService(trip, dfaOf(trip).id, 'dfa-renew', defaults());
+    expect(kindsOf(renewal)).toEqual(['dfa']);
+    expect(dfaOf(renewal).needs).toEqual(['passport']);
+    const again = chooseService(renewal, dfaOf(trip).id, 'dfa-new', defaults());
+    expect(kindsOf(again)).toEqual(['dfa', 'psa', 'atm']);
+  });
+
+  it('understands a renewal from the words', () => {
+    const trip = make('Mag-renew ng passport ng 2 PM');
+    expect(kindsOf(trip)).toEqual(['dfa']);
+    expect(officeQuestions(trip, context)).toEqual([]);
+  });
+
+  it('keeps a stop the user asked for even when nothing needs it', () => {
+    const trip = make('PSA tapos passport');
+    const renewal = chooseService(trip, dfaOf(trip).id, 'dfa-renew', defaults());
+    expect(kindsOf(renewal)).toContain('psa');
+  });
+
+  it('warns while there is no appointment', () => {
+    const trip = make('NBI');
+    expect(officeQuestions(trip, context)).toHaveLength(1);
+    const unbooked = { ...trip, stops: trip.stops.map((s) => ({ ...s, isUnbooked: true })) };
+    expect(officeQuestions(unbooked, context)).toEqual([]);
+    expect(unbookedStops(unbooked, context)).toHaveLength(1);
+  });
+
+  it('opens trips saved before offices had services', () => {
+    const { service: _service, isUnbooked: _isUnbooked, ...old } = make('NBI').stops[0]!;
+    expect(tripStopSchema.parse(old)).toMatchObject({ service: null, isUnbooked: false });
   });
 });

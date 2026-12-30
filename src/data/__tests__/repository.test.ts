@@ -88,10 +88,21 @@ describe('Repository', () => {
   it('upgrades a database made by the first version', async () => {
     const db = memoryDatabase();
     await Repository.open(db);
-    db.raw.exec('DROP TABLE my_kinds; DROP TABLE measured_travels; PRAGMA user_version = 1;');
+    db.raw.exec(
+      'DROP TABLE my_kinds; DROP TABLE measured_travels; DROP TABLE saved_files; PRAGMA user_version = 1;',
+    );
     const repo = await Repository.open(db);
     expect(await repo.myKinds()).toEqual([]);
     expect((await repo.pace()).estimate.commute).toBe(1);
+  });
+
+  it('keeps the newest copy of a downloaded list, and deletes it with everything', async () => {
+    const repo = await Repository.open(memoryDatabase());
+    await repo.files.write('index', { text: 'old', version: '1' });
+    await repo.files.write('index', { text: 'new', version: '2' });
+    expect(await repo.files.read('index')).toEqual({ text: 'new', version: '2' });
+    await repo.deleteEverything();
+    expect(await repo.files.read('index')).toBeNull();
   });
 
   it('keeps good settings when one is damaged', async () => {

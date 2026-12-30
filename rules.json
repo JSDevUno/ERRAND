@@ -1,6 +1,6 @@
 {
-  "format": 1,
-  "revision": 4,
+  "format": 2,
+  "revision": 5,
   "updated": "2026-12-30",
   "planning": {
     "departAt": "08:00",
@@ -14,46 +14,6 @@
     "recheckAfterDays": 180
   },
   "explore": {
-    "words": [
-      "gala",
-      "gagala",
-      "gumala",
-      "mag gala",
-      "galaan",
-      "magagalaan",
-      "pasyal",
-      "papasyal",
-      "mamasyal",
-      "mag pasyal",
-      "pasyalan",
-      "mapapasyalan",
-      "explore",
-      "tour",
-      "mag tour",
-      "road trip",
-      "outing",
-      "mag outing",
-      "bakasyon",
-      "mag bakasyon",
-      "places to visit",
-      "things to do",
-      "tourist spots"
-    ],
-    "areaWords": [
-      "city of",
-      "city",
-      "province of",
-      "province",
-      "municipality of",
-      "lungsod ng",
-      "lungsod",
-      "bayan ng",
-      "probinsya ng",
-      "probinsya",
-      "lalawigan ng",
-      "isla ng",
-      "island"
-    ],
     "refreshDays": 7,
     "nearKm": 15,
     "spotKm": 3,
@@ -64,26 +24,6 @@
     "volcanoKm": 4,
     "samePageKm": 10,
     "never": ["natural/volcano", "historic/memorial/plaque"],
-    "notForVisitors": [
-      "private",
-      "convent",
-      "seminary",
-      "novitiate",
-      "formation",
-      "congregation",
-      "sisters",
-      "residence",
-      "retreat house",
-      "staff house",
-      "subdivision",
-      "homeowners",
-      "clubhouse",
-      "village",
-      "villas",
-      "phase",
-      "estates",
-      "for sale"
-    ],
     "interests": [
       {
         "id": "kainan",
@@ -91,18 +31,6 @@
           "fil": "Kainan",
           "en": "Food"
         },
-        "words": [
-          "kain",
-          "kakain",
-          "kumain",
-          "kainan",
-          "pagkain",
-          "food",
-          "food trip",
-          "restaurant",
-          "resto",
-          "karinderya"
-        ],
         "kind": "meal",
         "presets": ["amenity/restaurant", "amenity/food_court"],
         "ifKnown": [],
@@ -114,7 +42,6 @@
           "fil": "Kapehan",
           "en": "Cafés"
         },
-        "words": ["kape", "mag kape", "kapehan", "coffee", "coffee shop", "cafe", "milk tea"],
         "kind": "coffee",
         "presets": ["amenity/cafe"],
         "ifKnown": [],
@@ -126,7 +53,6 @@
           "fil": "Tanawin",
           "en": "Views"
         },
-        "words": ["tanawin", "view", "views", "view deck", "viewpoint", "overlooking"],
         "kind": "sights",
         "minutes": 45,
         "presets": ["tourism/viewpoint"],
@@ -139,16 +65,6 @@
           "fil": "Beach",
           "en": "Beaches"
         },
-        "words": [
-          "beach",
-          "beaches",
-          "dagat",
-          "swimming",
-          "mag swimming",
-          "maligo",
-          "langoy",
-          "resort"
-        ],
         "kind": "sights",
         "minutes": 180,
         "presets": ["natural/beach", "leisure/beach_resort"],
@@ -161,7 +77,6 @@
           "fil": "Isla",
           "en": "Islands"
         },
-        "words": ["isla", "island", "islands", "island hopping"],
         "kind": "sights",
         "minutes": 180,
         "presets": [],
@@ -174,7 +89,6 @@
           "fil": "Saya at hayop",
           "en": "Fun and animals"
         },
-        "words": ["theme park", "amusement park", "rides", "zoo", "aquarium", "water park"],
         "kind": "sights",
         "minutes": 150,
         "presets": ["tourism/theme_park", "tourism/zoo", "tourism/aquarium", "leisure/water_park"],
@@ -187,19 +101,6 @@
           "fil": "Kalikasan",
           "en": "Nature"
         },
-        "words": [
-          "kalikasan",
-          "nature",
-          "falls",
-          "waterfalls",
-          "talon",
-          "kuweba",
-          "cave",
-          "caves",
-          "hot spring",
-          "hot springs",
-          "botanical garden"
-        ],
         "kind": "sights",
         "minutes": 90,
         "presets": [
@@ -218,18 +119,6 @@
           "fil": "Akyat bundok",
           "en": "Hiking"
         },
-        "words": [
-          "akyat",
-          "akyat bundok",
-          "umakyat",
-          "bundok",
-          "hike",
-          "hiking",
-          "mag hike",
-          "trek",
-          "trekking",
-          "mountain"
-        ],
         "kind": "sights",
         "minutes": 240,
         "presets": [],
@@ -242,7 +131,6 @@
           "fil": "Simbahan",
           "en": "Churches"
         },
-        "words": ["simbahan", "church", "churches", "bisita iglesia", "visita iglesia", "temple"],
         "kind": "church",
         "minutes": 40,
         "presets": [],
@@ -255,16 +143,6 @@
           "fil": "Pamimili",
           "en": "Shopping"
         },
-        "words": [
-          "shopping",
-          "mag shopping",
-          "mamili",
-          "pamimili",
-          "pasalubong",
-          "mall",
-          "palengke",
-          "market"
-        ],
         "kind": "mall",
         "presets": ["shop/mall", "amenity/marketplace"],
         "ifKnown": [],
@@ -276,7 +154,6 @@
           "fil": "Parke",
           "en": "Parks"
         },
-        "words": ["parke", "park", "parks", "plaza", "garden", "picnic", "mag picnic"],
         "kind": "park",
         "presets": ["leisure/park", "leisure/garden", "tourism/picnic_site"],
         "ifKnown": [],
@@ -288,18 +165,6 @@
           "fil": "Kasaysayan at sining",
           "en": "History and art"
         },
-        "words": [
-          "museum",
-          "museums",
-          "museo",
-          "kasaysayan",
-          "history",
-          "historical",
-          "heritage",
-          "sining",
-          "art",
-          "gallery"
-        ],
         "kind": "sights",
         "minutes": 75,
         "presets": [
@@ -322,7 +187,6 @@
           "fil": "Ibang pasyalan",
           "en": "Other sights"
         },
-        "words": ["pasyalan", "sights", "attraction", "attractions", "tourist spot"],
         "kind": "sights",
         "minutes": 60,
         "presets": ["tourism/attraction"],
@@ -503,30 +367,62 @@
   },
   "examples": [
     {
-      "text": "Manonood kami ng sine, tapos sunduin ang bata sa school",
-      "errands": [
-        {
-          "words": "manonood kami ng sine",
-          "kind": "mall"
+      "text": "Gala kami sa Baguio bukas, gusto ko ng ilog at ihawan",
+      "answer": {
+        "errands": [],
+        "explore": {
+          "place": "Baguio",
+          "likes": ["Nature", "Food"]
         },
-        {
-          "words": "sunduin ang bata sa school",
-          "kind": "school"
-        }
-      ]
+        "has": [],
+        "ride": "not said"
+      }
     },
     {
-      "text": "Ipapaayos ko ang aircon bago pumunta kay Tita",
-      "errands": [
-        {
-          "words": "ipapaayos ko ang aircon",
-          "kind": "repair"
+      "text": "Naka-motor ako. Kape tapos kuha ng passport ng 2 PM, may valid ID na ako",
+      "answer": {
+        "errands": [
+          {
+            "words": "Kape",
+            "kind": "coffee",
+            "name": ""
+          },
+          {
+            "words": "passport",
+            "kind": "dfa",
+            "name": ""
+          }
+        ],
+        "explore": {
+          "place": "",
+          "likes": []
         },
-        {
-          "words": "kay tita",
-          "kind": "friend"
-        }
-      ]
+        "has": ["Valid ID"],
+        "ride": "motor"
+      }
+    },
+    {
+      "text": "Dadaan kay Liza tapos sa Robinsons",
+      "answer": {
+        "errands": [
+          {
+            "words": "kay Liza",
+            "kind": "friend",
+            "name": "Liza"
+          },
+          {
+            "words": "Robinsons",
+            "kind": "mall",
+            "name": "Robinsons"
+          }
+        ],
+        "explore": {
+          "place": "",
+          "likes": []
+        },
+        "has": [],
+        "ride": "not said"
+      }
     }
   ],
   "items": [
@@ -536,7 +432,6 @@
         "fil": "Valid ID",
         "en": "Valid ID"
       },
-      "words": ["valid id", "id"],
       "keeps": true
     },
     {
@@ -545,7 +440,6 @@
         "fil": "Passport",
         "en": "Passport"
       },
-      "words": ["passport", "epassport"],
       "keeps": true
     },
     {
@@ -554,7 +448,6 @@
         "fil": "Cash",
         "en": "Cash"
       },
-      "words": ["cash", "pera"],
       "keeps": false,
       "from": "atm"
     },
@@ -564,7 +457,6 @@
         "fil": "Birth certificate",
         "en": "Birth certificate"
       },
-      "words": ["birth certificate", "birth cert", "psa birth certificate", "psa birth cert"],
       "keeps": true,
       "from": "psa"
     },
@@ -574,7 +466,6 @@
         "fil": "NBI clearance",
         "en": "NBI clearance"
       },
-      "words": ["nbi clearance"],
       "keeps": true,
       "from": "nbi"
     },
@@ -584,7 +475,6 @@
         "fil": "Police clearance",
         "en": "Police clearance"
       },
-      "words": ["police clearance"],
       "keeps": true,
       "from": "police"
     },
@@ -594,7 +484,6 @@
         "fil": "Barangay clearance",
         "en": "Barangay clearance"
       },
-      "words": ["barangay clearance", "brgy clearance"],
       "keeps": true,
       "from": "barangay"
     },
@@ -604,7 +493,6 @@
         "fil": "Cedula",
         "en": "Cedula"
       },
-      "words": ["cedula"],
       "keeps": true,
       "from": "cityhall"
     },
@@ -614,7 +502,6 @@
         "fil": "OR/CR",
         "en": "OR/CR"
       },
-      "words": ["or/cr", "orcr", "or cr"],
       "keeps": true
     },
     {
@@ -623,7 +510,6 @@
         "fil": "Reseta",
         "en": "Prescription"
       },
-      "words": ["reseta", "prescription"],
       "keeps": true
     }
   ],
@@ -633,7 +519,6 @@
         "fil": "Almusal",
         "en": "Breakfast"
       },
-      "words": ["almusal", "breakfast"],
       "from": "05:00",
       "until": "10:30"
     },
@@ -642,7 +527,6 @@
         "fil": "Tanghalian",
         "en": "Lunch"
       },
-      "words": ["tanghalian", "lunch"],
       "from": "10:30",
       "until": "14:30",
       "isUsual": true
@@ -652,7 +536,6 @@
         "fil": "Hapunan",
         "en": "Dinner"
       },
-      "words": ["hapunan", "dinner"],
       "from": "17:00",
       "until": "22:00"
     }
@@ -664,7 +547,6 @@
         "fil": "DFA",
         "en": "DFA"
       },
-      "words": ["dfa", "passport"],
       "minutes": 90,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -682,7 +564,6 @@
             "fil": "Bagong passport",
             "en": "New passport"
           },
-          "words": ["bagong passport", "new passport", "first passport", "unang passport"],
           "cost": 0,
           "needs": ["birth-cert", "valid-id"],
           "gives": [],
@@ -728,7 +609,6 @@
             "fil": "Renewal ng passport",
             "en": "Passport renewal"
           },
-          "words": ["renew", "renewal", "mag renew", "i renew", "ire renew", "magpa renew"],
           "cost": 0,
           "needs": ["passport"],
           "gives": [],
@@ -769,15 +649,6 @@
         "fil": "PSA",
         "en": "PSA"
       },
-      "words": [
-        "psa",
-        "nso",
-        "birth certificate",
-        "birth cert",
-        "marriage certificate",
-        "marriage cert",
-        "cenomar"
-      ],
       "minutes": 90,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -795,7 +666,6 @@
             "fil": "Kopya ng birth certificate",
             "en": "Birth certificate copy"
           },
-          "words": ["birth certificate", "birth cert"],
           "cost": 155,
           "needs": ["cash", "valid-id"],
           "gives": ["birth-cert"],
@@ -834,7 +704,6 @@
             "fil": "Marriage, death o CENOMAR",
             "en": "Marriage, death, or CENOMAR"
           },
-          "words": ["marriage certificate", "marriage cert", "cenomar", "death certificate"],
           "cost": null,
           "needs": ["cash", "valid-id"],
           "gives": [],
@@ -875,7 +744,6 @@
         "fil": "NBI",
         "en": "NBI"
       },
-      "words": ["nbi", "nbi clearance"],
       "minutes": 90,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -893,7 +761,6 @@
             "fil": "NBI clearance",
             "en": "NBI clearance"
           },
-          "words": ["nbi clearance"],
           "cost": 0,
           "needs": ["valid-id"],
           "gives": ["nbi-clearance"],
@@ -934,7 +801,6 @@
         "fil": "Pulis",
         "en": "Police"
       },
-      "words": ["police", "police clearance", "police station", "pulis"],
       "minutes": 60,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -952,7 +818,6 @@
             "fil": "Police clearance",
             "en": "Police clearance"
           },
-          "words": ["police clearance"],
           "cost": 0,
           "needs": ["valid-id"],
           "gives": ["police-clearance"],
@@ -993,7 +858,6 @@
         "fil": "Barangay",
         "en": "Barangay"
       },
-      "words": ["barangay", "barangay clearance", "barangay hall", "brgy"],
       "minutes": 30,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1011,7 +875,6 @@
             "fil": "Barangay clearance",
             "en": "Barangay clearance"
           },
-          "words": ["barangay clearance", "brgy clearance"],
           "cost": null,
           "needs": ["valid-id"],
           "gives": ["barangay-clearance"],
@@ -1038,7 +901,6 @@
         "fil": "City Hall",
         "en": "City Hall"
       },
-      "words": ["city hall", "munisipyo", "cedula", "business permit", "sedula"],
       "minutes": 60,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1056,7 +918,6 @@
             "fil": "Cedula",
             "en": "Cedula"
           },
-          "words": ["cedula", "sedula"],
           "cost": null,
           "needs": ["valid-id"],
           "gives": ["cedula"],
@@ -1088,7 +949,6 @@
             "fil": "Business permit",
             "en": "Business permit"
           },
-          "words": ["business permit", "mayors permit", "mayor's permit"],
           "cost": null,
           "needs": ["valid-id"],
           "gives": [],
@@ -1115,16 +975,6 @@
         "fil": "LTO",
         "en": "LTO"
       },
-      "words": [
-        "lto",
-        "drivers license",
-        "driver's license",
-        "driver license",
-        "lisensya",
-        "rehistro ng motor",
-        "rehistro ng kotse",
-        "rehistro ng sasakyan"
-      ],
       "minutes": 120,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1142,7 +992,6 @@
             "fil": "Renewal ng lisensya",
             "en": "License renewal"
           },
-          "words": ["license", "lisensya", "drivers license", "driver's license"],
           "cost": null,
           "needs": [],
           "gives": [],
@@ -1179,7 +1028,6 @@
             "fil": "Rehistro ng sasakyan",
             "en": "Vehicle registration"
           },
-          "words": ["rehistro", "registration", "or/cr", "orcr"],
           "cost": null,
           "needs": ["orcr"],
           "gives": [],
@@ -1207,7 +1055,6 @@
         "fil": "SSS",
         "en": "SSS"
       },
-      "words": ["sss"],
       "minutes": 90,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1225,7 +1072,6 @@
             "fil": "Kumuha ng SS number",
             "en": "Get an SS number"
           },
-          "words": ["sss number", "ss number", "magpa miyembro sa sss"],
           "cost": 0,
           "needs": [],
           "gives": [],
@@ -1258,7 +1104,6 @@
         "fil": "PhilHealth",
         "en": "PhilHealth"
       },
-      "words": ["phil health"],
       "minutes": 60,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1276,7 +1121,6 @@
             "fil": "Magpa-miyembro",
             "en": "Become a member"
           },
-          "words": ["philhealth id", "philhealth number"],
           "cost": 0,
           "needs": ["valid-id"],
           "gives": [],
@@ -1306,7 +1150,6 @@
         "fil": "Pag-IBIG",
         "en": "Pag-IBIG"
       },
-      "words": ["pag ibig", "hdmf"],
       "minutes": 60,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1324,7 +1167,6 @@
             "fil": "Magpalit ng detalye",
             "en": "Update your details"
           },
-          "words": ["pag ibig update"],
           "cost": 0,
           "needs": ["valid-id"],
           "gives": [],
@@ -1364,7 +1206,6 @@
         "fil": "BIR",
         "en": "BIR"
       },
-      "words": ["bir", "tin id", "tin number"],
       "minutes": 90,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1382,7 +1223,6 @@
             "fil": "Kumuha ng TIN",
             "en": "Get a TIN"
           },
-          "words": ["tin", "tin id", "tin number"],
           "cost": 0,
           "needs": ["valid-id"],
           "gives": [],
@@ -1418,7 +1258,6 @@
         "fil": "Post Office",
         "en": "Post Office"
       },
-      "words": ["post office", "philpost", "koreo", "postal id"],
       "minutes": 30,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1436,7 +1275,6 @@
             "fil": "Kumuha ng padala",
             "en": "Claim an item"
           },
-          "words": ["kunin ang sulat", "claim"],
           "cost": null,
           "needs": ["valid-id"],
           "gives": [],
@@ -1464,7 +1302,6 @@
             "fil": "Postal ID",
             "en": "Postal ID"
           },
-          "words": ["postal id"],
           "cost": null,
           "needs": [],
           "gives": [],
@@ -1499,7 +1336,6 @@
         "fil": "Bangko",
         "en": "Bank"
       },
-      "words": ["bangko", "bank", "bdo", "bpi", "metrobank", "landbank"],
       "minutes": 45,
       "hours": {
         "days": [1, 2, 3, 4, 5],
@@ -1517,7 +1353,6 @@
         "fil": "ATM",
         "en": "ATM"
       },
-      "words": ["atm", "mag withdraw", "withdraw", "withdrawhin", "maglabas ng pera"],
       "minutes": 10,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1536,28 +1371,6 @@
         "fil": "Bills",
         "en": "Bills"
       },
-      "words": [
-        "bill",
-        "bills",
-        "magbayad",
-        "bayad",
-        "bayaran",
-        "bayad ng kuryente",
-        "bayad ng tubig",
-        "bayad ng internet",
-        "bayad ng renta",
-        "magbayad ng kuryente",
-        "magbayad ng tubig",
-        "magbayad ng renta",
-        "magbayad ng internet",
-        "meralco",
-        "maynilad",
-        "manila water",
-        "pldt",
-        "converge",
-        "bayad center",
-        "kuryente"
-      ],
       "minutes": 25,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1575,17 +1388,6 @@
         "fil": "Padala",
         "en": "Remittance"
       },
-      "words": [
-        "remit",
-        "remittance",
-        "palawan",
-        "palawan express",
-        "cebuana",
-        "western union",
-        "mlhuillier",
-        "magpadala ng pera",
-        "padala ng pera"
-      ],
       "minutes": 20,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1603,7 +1405,6 @@
         "fil": "Parcel",
         "en": "Parcel"
       },
-      "words": ["parcel", "package", "lbc", "j&t", "j & t", "jnt", "padala", "pick up ng order"],
       "minutes": 15,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1622,33 +1423,6 @@
         "fil": "Kain",
         "en": "Meal"
       },
-      "words": [
-        "kain",
-        "kakain",
-        "kakainin",
-        "kainan",
-        "kumain",
-        "mag almusal",
-        "mag tanghalian",
-        "mag hapunan",
-        "mag lunch",
-        "mag dinner",
-        "mag breakfast",
-        "lunch",
-        "dinner",
-        "breakfast",
-        "almusal",
-        "tanghalian",
-        "hapunan",
-        "eat",
-        "jollibee",
-        "mcdo",
-        "restaurant",
-        "samgyup",
-        "meryenda",
-        "merienda",
-        "meriendahan"
-      ],
       "minutes": 60,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1667,7 +1441,6 @@
         "fil": "Kape",
         "en": "Coffee"
       },
-      "words": ["kape", "mag kape", "coffee", "starbucks", "milk tea"],
       "minutes": 45,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1685,7 +1458,6 @@
         "fil": "Grocery",
         "en": "Grocery"
       },
-      "words": ["grocery", "mag grocery", "supermarket", "puregold", "savemore"],
       "minutes": 60,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1703,7 +1475,6 @@
         "fil": "Palengke",
         "en": "Market"
       },
-      "words": ["palengke", "mamalengke", "wet market", "market", "divisoria"],
       "minutes": 45,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1721,16 +1492,6 @@
         "fil": "Botika",
         "en": "Pharmacy"
       },
-      "words": [
-        "botika",
-        "pharmacy",
-        "mercury",
-        "mercury drug",
-        "watsons",
-        "bibili ng gamot",
-        "bili ng gamot",
-        "gamot"
-      ],
       "minutes": 15,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1748,7 +1509,6 @@
         "fil": "Ospital",
         "en": "Hospital"
       },
-      "words": ["ospital", "hospital", "clinic", "doctor", "doktor", "check up", "laboratory"],
       "minutes": 120,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1765,7 +1525,6 @@
         "fil": "Dentista",
         "en": "Dentist"
       },
-      "words": ["dentist", "dentista", "magpabunot", "pasta ng ngipin"],
       "minutes": 60,
       "hours": {
         "days": [1, 2, 3, 4, 5, 6],
@@ -1782,52 +1541,6 @@
         "fil": "Eskwela",
         "en": "School"
       },
-      "words": [
-        "eskwela",
-        "eskwelahan",
-        "school",
-        "paaralan",
-        "sundo anak",
-        "sundo bata",
-        "sundo mga bata",
-        "sundo kids",
-        "sundo ang anak",
-        "sundo ang bata",
-        "sundo ang mga bata",
-        "sundo ang kids",
-        "susunduin anak",
-        "susunduin bata",
-        "susunduin mga bata",
-        "susunduin kids",
-        "susunduin ang anak",
-        "susunduin ang bata",
-        "susunduin ang mga bata",
-        "susunduin ang kids",
-        "sunduin anak",
-        "sunduin bata",
-        "sunduin mga bata",
-        "sunduin kids",
-        "sunduin ang anak",
-        "sunduin ang bata",
-        "sunduin ang mga bata",
-        "sunduin ang kids",
-        "hatid anak",
-        "hatid bata",
-        "hatid mga bata",
-        "hatid kids",
-        "hatid ang anak",
-        "hatid ang bata",
-        "hatid ang mga bata",
-        "hatid ang kids",
-        "ihatid anak",
-        "ihatid bata",
-        "ihatid mga bata",
-        "ihatid kids",
-        "ihatid ang anak",
-        "ihatid ang bata",
-        "ihatid ang mga bata",
-        "ihatid ang kids"
-      ],
       "minutes": 30,
       "hours": {
         "days": [1, 2, 3, 4, 5, 6],
@@ -1845,7 +1558,6 @@
         "fil": "Trabaho",
         "en": "Work"
       },
-      "words": ["trabaho", "office", "opisina", "meeting", "interview", "client"],
       "minutes": 120,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1863,7 +1575,6 @@
         "fil": "Simbahan",
         "en": "Church"
       },
-      "words": ["simbahan", "magsimba", "simba", "church", "misa", "mass", "mosque", "masjid"],
       "minutes": 60,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1881,27 +1592,6 @@
         "fil": "Mall",
         "en": "Mall"
       },
-      "words": [
-        "mall",
-        "sm",
-        "sm *",
-        "robinson",
-        "robinsons",
-        "ayala mall",
-        "ayala malls",
-        "trinoma",
-        "megamall",
-        "mag shopping",
-        "sine",
-        "sinehan",
-        "movie",
-        "cinema",
-        "bili ng damit",
-        "bibili ng damit",
-        "bili ng sapatos",
-        "bibili ng sapatos",
-        "sapatos"
-      ],
       "minutes": 90,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1918,7 +1608,6 @@
         "fil": "Gasolina",
         "en": "Gas"
       },
-      "words": ["gasolina", "gasolinahan", "mag pa gas", "gas station", "pa gas"],
       "minutes": 10,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1936,19 +1625,6 @@
         "fil": "Pagawa",
         "en": "Repair"
       },
-      "words": [
-        "pagawa",
-        "magpagawa",
-        "ipapagawa",
-        "repair",
-        "talyer",
-        "vulcanizing",
-        "change oil",
-        "ipaayos",
-        "ipapaayos",
-        "paayos",
-        "magpaayos"
-      ],
       "minutes": 60,
       "hours": {
         "days": [1, 2, 3, 4, 5, 6],
@@ -1965,7 +1641,6 @@
         "fil": "Gupit",
         "en": "Haircut"
       },
-      "words": ["gupit", "magpagupit", "haircut", "salon", "barbero", "parlor"],
       "minutes": 40,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -1983,7 +1658,6 @@
         "fil": "Laba",
         "en": "Laundry"
       },
-      "words": ["laundry", "labahan", "magpalaba", "labada"],
       "minutes": 15,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -2001,7 +1675,6 @@
         "fil": "Gym",
         "en": "Gym"
       },
-      "words": ["gym", "mag gym", "work out"],
       "minutes": 75,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -2018,7 +1691,6 @@
         "fil": "Parke",
         "en": "Park"
       },
-      "words": ["parke", "park", "burnham", "burnham park", "luneta", "rizal park"],
       "minutes": 60,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -2036,16 +1708,6 @@
         "fil": "Pasyal",
         "en": "Sights"
       },
-      "words": [
-        "museum",
-        "museo",
-        "mines view",
-        "strawberry farm",
-        "beach",
-        "zoo",
-        "view deck",
-        "botanical garden"
-      ],
       "minutes": 60,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -2062,7 +1724,6 @@
         "fil": "Hotel",
         "en": "Hotel"
       },
-      "words": ["hotel", "airbnb", "check in", "transient"],
       "minutes": 20,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -2079,7 +1740,6 @@
         "fil": "Kaibigan",
         "en": "Friend"
       },
-      "words": ["kaibigan", "tropa", "friend", "barkada", "kay *", "kina *", "bahay ni *"],
       "minutes": 60,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],
@@ -2097,7 +1757,6 @@
         "fil": "Hinto",
         "en": "Stop"
       },
-      "words": [],
       "minutes": 30,
       "hours": {
         "days": [0, 1, 2, 3, 4, 5, 6],

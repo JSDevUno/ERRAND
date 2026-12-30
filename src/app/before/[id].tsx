@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Linking, StyleSheet } from 'react-native';
 
 import { formatMinute, type Plan } from '@/engine';
+import { kindOf, serviceOf } from '@/rules/rules';
 import { placeUrl } from '@/services/googleMaps';
 import {
   atThisMoment,
@@ -15,7 +16,8 @@ import {
 import { useApp } from '@/state/store';
 import { usedPlaces } from '@/trip/places';
 import { makePlanB } from '@/trip/planB';
-import { startTrip } from '@/trip/trip';
+import type { TripStop } from '@/trip/model';
+import { startTrip, unbookedStops } from '@/trip/trip';
 import {
   Body,
   Button,
@@ -48,6 +50,7 @@ function Before({ open, plan }: { open: OpenTrip; plan: Plan }) {
   const { trip, context } = open;
   const saveTrip = useApp((state) => state.saveTrip);
   const trips = useApp((state) => state.trips);
+  const language = useApp((state) => state.settings.language);
   const today = useApp((state) => state.today);
   const running = trips.find((other) => other.status === 'active' && other.id !== trip.id);
   const [ticked, setTicked] = useState<readonly string[]>([]);
@@ -58,13 +61,27 @@ function Before({ open, plan }: { open: OpenTrip; plan: Plan }) {
 
   const stops = plan.visits.map((visit) => open.stop(visit.stopId));
   const gained = new Set(stops.flatMap((stop) => stop.gives));
-  const toBring = [...new Set(stops.flatMap((stop) => stop.needs))].filter(
-    (item) => !gained.has(item),
-  );
+  // Offices have their own checklist, which already names these items.
+  const papers = stops.flatMap((stop) => {
+    const service = serviceOf(kindOf(context.rules, stop.kind), stop.service);
+    return (service?.checklist ?? []).map((line, index) => ({
+      id: `${stop.id}-${index}`,
+      stop,
+      title: line.text[language],
+      item: line.item,
+      isOnTheWay: line.item !== undefined && gained.has(line.item),
+    }));
+  });
+  const isListed = (stop: TripStop, item: string): boolean =>
+    papers.some((paper) => paper.stop.id === stop.id && paper.item === item);
+  const toBring = [
+    ...new Set(stops.flatMap((stop) => stop.needs.filter((item) => !isListed(stop, item)))),
+  ].filter((item) => !gained.has(item));
   const unchecked = stops.filter((stop) => !stop.isNearby && !stop.checkedOn).slice(0, 3);
   const ids = [
     ...(plan.totalCost > 0 ? ['cash-total'] : []),
     ...toBring,
+    ...papers.filter((paper) => !paper.isOnTheWay).map((paper) => paper.id),
     ...unchecked.map((stop) => stop.id),
   ];
   const left = ids.filter((id) => !ticked.includes(id)).length;
@@ -139,6 +156,21 @@ function Before({ open, plan }: { open: OpenTrip; plan: Plan }) {
         const users = stops.filter((stop) => stop.needs.includes(item)).map((stop) => stop.name);
         return check(item, itemName(item), words.for(users.join(', ')));
       })}
+      {unbookedStops(trip, context).map((stop) => (
+        <Card key={stop.id} tint={color.pink} onPress={() => router.push(`/ask/${trip.id}`)}>
+          <Body>{text.office.unbooked(stop.name)}</Body>
+        </Card>
+      ))}
+      {papers.map(({ id, title, stop, item, isOnTheWay }) =>
+        isOnTheWay ? (
+          <Card key={id} tint={color.white}>
+            <Sign size={18}>{title}</Sign>
+            <Body size={15}>{text.office.onTheWay(item ? itemName(item) : '')}</Body>
+          </Card>
+        ) : (
+          check(id, title, words.for(stop.name))
+        ),
+      )}
       {unchecked.map((stop) => (
         <Row key={stop.id} style={styles.column}>
           {check(

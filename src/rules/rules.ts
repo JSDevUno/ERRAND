@@ -28,7 +28,7 @@ export function parseRules(text: string): BaseRules | null {
   }
 }
 
-/** What the user decided for one kind of stop. A new kind has a name and words. */
+/** What the user decided for one kind of stop. A new kind has a name. */
 export const myKindSchema = z.object({
   id: z.string().min(1).max(64),
   name: z.string().trim().min(1).max(60).nullable(),
@@ -91,7 +91,6 @@ export function combineRules(base: BaseRules, mine: MyValues): Rules {
           {
             ...withoutName(my),
             name: { fil: my.name, en: my.name },
-            words: [my.name.toLowerCase()],
             isFree: false,
             isMeal: false,
             services: [],

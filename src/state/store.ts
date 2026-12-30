@@ -4,15 +4,18 @@ import { create } from 'zustand';
 import { openDatabase } from '@/data/openDatabase';
 import { type Item, Repository, type Settings, settingsSchema } from '@/data/repository';
 import { toIsoDate, toMinute } from '@/engine';
+import { NO_ERRANDS } from '@/language/errands';
 import { bundledRules, combineRules, type MyKind, NO_PACE, parseRules } from '@/rules/rules';
 import type { BaseRules, Pace, Rules } from '@/rules/schema';
 import { ai } from '@/services/ai';
 import { cancelAllReminders, cancelReminder } from '@/services/reminders';
+import type { FileStore } from '@/services/explore';
 import { clearRoads } from '@/services/roads';
 import { checkRules } from '@/services/rulesUpdate';
 import type { Trip } from '@/trip/model';
 import { usedPlaces } from '@/trip/places';
 import {
+  createTrip,
   type Defaults,
   finishTrip,
   keptItems,
@@ -66,6 +69,16 @@ interface AppState extends RuleParts {
 }
 
 let repository: Repository | null = null;
+
+/** Lists saved on the phone. A full phone must not stop the user from seeing a new list. */
+export const savedFiles: FileStore = {
+  read: async (name) => (await repository?.files.read(name)) ?? null,
+  write: async (name, file) => {
+    await repository?.files.write(name, file).catch((error: unknown) => {
+      console.error('Could not save a list', error);
+    });
+  },
+};
 
 function itemsFor(rules: BaseRules, saved: readonly Item[]): Item[] {
   return [
@@ -302,4 +315,13 @@ export function tripDefaults(): Defaults {
     used: usedPlaces(trips),
     newId,
   };
+}
+
+/** A saved trip with no stops. One that was opened and left empty is used again. */
+export function emptyTrip(): Trip {
+  const { trips, saveTrip } = useApp.getState();
+  const old = trips.find((trip) => trip.stops.length === 0);
+  const trip = { ...createTrip(NO_ERRANDS, tripDefaults()), ...(old ? { id: old.id } : {}) };
+  saveTrip(trip);
+  return trip;
 }

@@ -9,7 +9,12 @@ import { type Trip, tripStopSchema } from '@/trip/model';
 export const LINK_PREFIX = 'lakad://import?d=';
 const MAX_LINK_LENGTH = 12_000;
 
-const sharedStopSchema = tripStopSchema.omit({ id: true, notBefore: true, checkedOn: true });
+const sharedStopSchema = tripStopSchema.omit({
+  id: true,
+  notBefore: true,
+  checkedOn: true,
+  isUnbooked: true,
+});
 const sharedTripSchema = z.object({
   v: z.literal(1),
   name: z.string().trim().min(1).max(60),
@@ -44,7 +49,13 @@ export function toLink(
     // The kind of ride only. Engine size and plate digit stay on this phone.
     ride: options.includesRide ? trip.ride.type : null,
     stops: trip.stops.map((stop) => {
-      const { id: _id, notBefore: _notBefore, checkedOn: _checkedOn, ...rest } = stop;
+      const {
+        id: _id,
+        notBefore: _notBefore,
+        checkedOn: _checkedOn,
+        isUnbooked: _,
+        ...rest
+      } = stop;
       return options.includesCosts ? rest : { ...rest, cost: 0, isPriced: false };
     }),
     items: Object.fromEntries(

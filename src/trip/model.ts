@@ -36,6 +36,10 @@ export const tripStopSchema = z.object({
   must: z.boolean(),
   appointment: minute.nullable(),
   notBefore: minute.nullable(),
+  /** What the user does there, such as a renewal. Null until known. */
+  service: z.string().max(64).nullable().default(null),
+  /** The office needs an appointment and the user has none yet. */
+  isUnbooked: z.boolean().default(false),
   needs: z.array(z.string().max(64)).max(20),
   gives: z.array(z.string().max(64)).max(20),
   /** Day the user last confirmed the hours. */

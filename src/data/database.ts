@@ -35,6 +35,11 @@ const MIGRATIONS: readonly string[] = [
      source TEXT NOT NULL,
      ratio REAL NOT NULL CHECK (ratio > 0)
    );`,
+  `CREATE TABLE saved_files (
+     name TEXT PRIMARY KEY NOT NULL,
+     text TEXT NOT NULL,
+     version TEXT NOT NULL
+   );`,
 ];
 
 export async function migrate(db: Database): Promise<void> {

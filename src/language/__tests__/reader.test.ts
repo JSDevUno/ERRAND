@@ -123,3 +123,37 @@ describe('addPrerequisites', () => {
     expect(kinds('Bangko tapos PSA')).toEqual(['bank', 'psa']);
   });
 });
+
+describe('looking around', () => {
+  const area = (sentence: string) => {
+    const { explore, errands } = readErrands(sentence, RULES);
+    return [explore?.place ?? null, explore?.interests ?? [], errands.map(({ kind }) => kind)];
+  };
+
+  it.each([
+    ['Gala sa Tagaytay', ['Tagaytay', [], []]],
+    ['Gala sa Tagaytay sa Sabado', ['Tagaytay', [], []]],
+    ['Gala tayo bukas sa Tagaytay', ['Tagaytay', [], []]],
+    ['Explore Tagaytay on Saturday', ['Tagaytay', [], []]],
+    ['places to visit in Puerto Princesa', ['Puerto Princesa', [], []]],
+    ['Gala sa Batangas, beach at kainan', ['Batangas', ['dagat', 'kainan'], []]],
+    ['gala sa batangas beach at kainan', ['Batangas', ['dagat', 'kainan'], []]],
+    ['Mamasyal sa San Jose, gusto ko ng falls', ['San Jose', ['kalikasan'], []]],
+    ['Bakasyon sa Boracay tapos dentist', ['Boracay', [], ['dentist']]],
+    ['Gala sa Palawan', ['Palawan', [], []]],
+    ['Gala sa Intramuros', ['Intramuros', [], []]],
+    ['Gala sa mall', [null, [], ['mall']]],
+    ['Kain sa Jollibee', [null, [], ['meal']]],
+    ['Gala bukas', [null, [], []]],
+  ])('reads "%s"', (sentence, expected) => expect(area(sentence)).toEqual(expected));
+
+  it('keeps the day and a meal with a time', () => {
+    const { explore, errands, weekday } = readErrands(
+      'Gala sa Vigan sa Linggo, kain ng 12 PM',
+      RULES,
+    );
+    expect(explore).toEqual({ place: 'Vigan', interests: [] });
+    expect(weekday).toBe(0);
+    expect(errands).toMatchObject([{ kind: 'meal', at: 720 }]);
+  });
+});

@@ -37,6 +37,9 @@ export default function Speak() {
   const errands = aiReading?.words === words ? aiReading.errands : quick;
   const held = [...items.filter((item) => item.isHeld).map((item) => item.id), ...errands.has];
   const list = addPrerequisites(errands.errands, held, rules);
+  /** With nothing else to go on, the words may be the name of a place to explore. */
+  const name = words.trim().slice(0, 60);
+  const isName = list.length === 0 && !errands.explore && name.length >= 3;
   const canUseAi = isAiOn && aiStatus.state === 'ready' && aiReading?.words !== words;
 
   useSpeechRecognitionEvent('start', () => setListening(true));
@@ -92,6 +95,14 @@ export default function Speak() {
     const trip = createTrip(errands, tripDefaults());
     saveTrip(trip);
     router.replace(`/build/${trip.id}`);
+    // Places to visit are chosen first. Going back then leads to the trip.
+    const area = errands.explore ?? (list.length === 0 ? { place: name, interests: [] } : null);
+    if (!area) return;
+    const { place: q, interests } = area;
+    router.push({
+      pathname: '/explore/[id]',
+      params: { id: trip.id, q, likes: interests.join(',') },
+    });
   };
 
   return (
@@ -113,8 +124,9 @@ export default function Speak() {
           ) : null}
           <Row>
             <Button
-              label={text.speak.next}
-              isDisabled={list.length === 0 || isReading}
+              label={isName ? text.explore.look(name) : text.speak.next}
+              size={isName ? 15 : 17}
+              isDisabled={(list.length === 0 && !errands.explore && !isName) || isReading}
               onPress={next}
               tint={color.red}
               labelTint={color.white}
@@ -159,6 +171,19 @@ export default function Speak() {
       <Body tint={color.white} style={styles.count} accessibilityLiveRegion="polite">
         {words.trim() ? text.speak.count(list.length) : text.speak.hint}
       </Body>
+      {errands.explore ? (
+        <Card tint={color.green} style={styles.errand}>
+          <Sign size={19} style={styles.name}>
+            {text.explore.tripName(errands.explore.place)}
+          </Sign>
+          <Body size={15} style={styles.note}>
+            {rules.explore.interests
+              .filter(({ id }) => errands.explore?.interests.includes(id))
+              .map((interest) => interest.name[language])
+              .join(', ') || text.explore.next}
+          </Body>
+        </Card>
+      ) : null}
       {list.map((errand, index) => (
         <Card
           key={`${errand.kind}-${index}`}

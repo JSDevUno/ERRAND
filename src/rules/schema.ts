@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /**
  * Shape of `rules.json`. The file can arrive from the internet, so everything is
- * checked, sizes are limited, and words are plain text rather than patterns.
+ * checked, sizes are limited.
  */
 
 const clock = z
@@ -16,8 +16,6 @@ const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
 const label = z.string().trim().min(1).max(80);
 const longLabel = z.string().trim().min(1).max(260);
 const bothNames = z.object({ fil: label, en: label });
-/** Plain words. `*` stands for any one word. */
-const words = z.array(z.string().trim().min(2).max(40)).max(60);
 const date = z.iso.date();
 const speed = z.number().min(1).max(150);
 const money = z.number().min(0).max(100_000);
@@ -93,7 +91,6 @@ const link = z
 const serviceSchema = z.object({
   id,
   name: bothNames,
-  words,
   cost: money.nullable().default(null),
   /** Items A* can plan around. The checklist is what the user reads. */
   needs: z.array(id).max(10),
@@ -113,7 +110,6 @@ const serviceSchema = z.object({
 const kindSchema = z.object({
   id,
   name: bothNames,
-  words,
   minutes: z.number().int().min(1).max(720),
   hours: weeklyHours,
   /** Null when not known. The app says so instead of showing zero. */
@@ -133,7 +129,6 @@ const kindSchema = z.object({
 const itemSchema = z.object({
   id,
   name: bothNames,
-  words,
   /** Still yours after the trip. Cash is not, because it gets spent. */
   keeps: z.boolean(),
   /** Kind of stop where it can be obtained. */
@@ -144,7 +139,6 @@ const itemSchema = z.object({
 const interestSchema = z.object({
   id,
   name: bothNames,
-  words,
   /** Kind of stop a chosen place becomes. */
   kind: id,
   minutes: z.number().int().min(1).max(720).optional(),
@@ -154,7 +148,7 @@ const interestSchema = z.object({
 
 export const rulesSchema = z
   .object({
-    format: z.literal(1),
+    format: z.literal(2),
     /** Goes up by one with every change. Phones keep the highest. */
     revision: z.number().int().min(1),
     updated: date,
@@ -173,10 +167,6 @@ export const rulesSchema = z
     }),
     /** The weekly list of places also reads this part. See docs/RULES.md. */
     explore: z.object({
-      /** Words that mean the user wants to look around. */
-      words,
-      /** Left out when comparing names, so "Vigan City" finds "Vigan". */
-      areaWords: words,
       refreshDays: z.number().int().min(1).max(365),
       /** With fewer places than this, the app also offers Google Maps. */
       few: z.number().int().min(0).max(100),
@@ -205,14 +195,15 @@ export const rulesSchema = z
       .array(
         z.object({
           text: z.string().max(200),
-          errands: z.array(z.object({ words: z.string().max(60), kind: id })).max(10),
+          /** The answer in the shape the AI must use. */
+          answer: z.record(z.string(), z.unknown()),
         }),
       )
       .max(6)
       .default([]),
     items: z.array(itemSchema).min(1).max(100),
     meals: z
-      .array(window.and(z.object({ name: bothNames, words, isUsual: z.boolean().default(false) })))
+      .array(window.and(z.object({ name: bothNames, isUsual: z.boolean().default(false) })))
       .max(6),
     kinds: z.array(kindSchema).min(1).max(150),
     branches: z

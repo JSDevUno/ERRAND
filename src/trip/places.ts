@@ -1,9 +1,11 @@
 import { distanceKm, type LatLng } from '@/engine';
 import type { BaseRules } from '@/rules/schema';
-import type { Place, Trip } from './model';
+import type { Place, Trip, TripStop } from './model';
 
 export interface Branch extends Place {
   kind: string;
+  /** Known only for some branches. Others use the usual hours. */
+  hours?: TripStop['hours'];
 }
 
 const toPlace = ({ name, lat, lng }: { name: string; lat: number; lng: number }): Place => ({
@@ -22,7 +24,11 @@ export function branchesNear(
 ): Branch[] {
   const listed = rules.branches
     .filter((branch) => branch.kind === kind)
-    .map((branch): Branch => ({ kind, ...toPlace(branch) }));
+    .map((branch): Branch => ({
+      kind,
+      ...toPlace(branch),
+      ...(branch.hours ? { hours: branch.hours } : {}),
+    }));
   const names = new Set(listed.map((branch) => branch.name));
   const own = used.filter((branch) => branch.kind === kind && !names.has(branch.name));
   return [...listed, ...own].sort((a, b) => distanceKm(from, a.at) - distanceKm(from, b.at));

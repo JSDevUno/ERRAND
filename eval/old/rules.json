@@ -1,0 +1,2242 @@
+{
+  "format": 1,
+  "revision": 4,
+  "updated": "2026-12-30",
+  "planning": {
+    "departAt": "08:00",
+    "returnBy": "18:00",
+    "tomorrowFrom": "20:00",
+    "lastRideHome": "21:30",
+    "appointmentBuffer": 20,
+    "lostWhenClosed": 15,
+    "comeBackAfter": 60,
+    "remindBefore": 30,
+    "recheckAfterDays": 180
+  },
+  "explore": {
+    "words": [
+      "gala",
+      "gagala",
+      "gumala",
+      "mag gala",
+      "galaan",
+      "magagalaan",
+      "pasyal",
+      "papasyal",
+      "mamasyal",
+      "mag pasyal",
+      "pasyalan",
+      "mapapasyalan",
+      "explore",
+      "tour",
+      "mag tour",
+      "road trip",
+      "outing",
+      "mag outing",
+      "bakasyon",
+      "mag bakasyon",
+      "places to visit",
+      "things to do",
+      "tourist spots"
+    ],
+    "areaWords": [
+      "city of",
+      "city",
+      "province of",
+      "province",
+      "municipality of",
+      "lungsod ng",
+      "lungsod",
+      "bayan ng",
+      "probinsya ng",
+      "probinsya",
+      "lalawigan ng",
+      "isla ng",
+      "island"
+    ],
+    "refreshDays": 7,
+    "nearKm": 15,
+    "spotKm": 3,
+    "few": 5,
+    "most": 60,
+    "biggestKm": 12,
+    "knownFrom": 500,
+    "volcanoKm": 4,
+    "samePageKm": 10,
+    "never": ["natural/volcano", "historic/memorial/plaque"],
+    "notForVisitors": [
+      "private",
+      "convent",
+      "seminary",
+      "novitiate",
+      "formation",
+      "congregation",
+      "sisters",
+      "residence",
+      "retreat house",
+      "staff house",
+      "subdivision",
+      "homeowners",
+      "clubhouse",
+      "village",
+      "villas",
+      "phase",
+      "estates",
+      "for sale"
+    ],
+    "interests": [
+      {
+        "id": "kainan",
+        "name": {
+          "fil": "Kainan",
+          "en": "Food"
+        },
+        "words": [
+          "kain",
+          "kakain",
+          "kumain",
+          "kainan",
+          "pagkain",
+          "food",
+          "food trip",
+          "restaurant",
+          "resto",
+          "karinderya"
+        ],
+        "kind": "meal",
+        "presets": ["amenity/restaurant", "amenity/food_court"],
+        "ifKnown": [],
+        "isUsual": false
+      },
+      {
+        "id": "kapehan",
+        "name": {
+          "fil": "Kapehan",
+          "en": "Cafés"
+        },
+        "words": ["kape", "mag kape", "kapehan", "coffee", "coffee shop", "cafe", "milk tea"],
+        "kind": "coffee",
+        "presets": ["amenity/cafe"],
+        "ifKnown": [],
+        "isUsual": false
+      },
+      {
+        "id": "tanawin",
+        "name": {
+          "fil": "Tanawin",
+          "en": "Views"
+        },
+        "words": ["tanawin", "view", "views", "view deck", "viewpoint", "overlooking"],
+        "kind": "sights",
+        "minutes": 45,
+        "presets": ["tourism/viewpoint"],
+        "ifKnown": [],
+        "isUsual": true
+      },
+      {
+        "id": "dagat",
+        "name": {
+          "fil": "Beach",
+          "en": "Beaches"
+        },
+        "words": [
+          "beach",
+          "beaches",
+          "dagat",
+          "swimming",
+          "mag swimming",
+          "maligo",
+          "langoy",
+          "resort"
+        ],
+        "kind": "sights",
+        "minutes": 180,
+        "presets": ["natural/beach", "leisure/beach_resort"],
+        "ifKnown": [],
+        "isUsual": true
+      },
+      {
+        "id": "isla",
+        "name": {
+          "fil": "Isla",
+          "en": "Islands"
+        },
+        "words": ["isla", "island", "islands", "island hopping"],
+        "kind": "sights",
+        "minutes": 180,
+        "presets": [],
+        "ifKnown": ["place/island", "place/islet"],
+        "isUsual": true
+      },
+      {
+        "id": "saya",
+        "name": {
+          "fil": "Saya at hayop",
+          "en": "Fun and animals"
+        },
+        "words": ["theme park", "amusement park", "rides", "zoo", "aquarium", "water park"],
+        "kind": "sights",
+        "minutes": 150,
+        "presets": ["tourism/theme_park", "tourism/zoo", "tourism/aquarium", "leisure/water_park"],
+        "ifKnown": [],
+        "isUsual": true
+      },
+      {
+        "id": "kalikasan",
+        "name": {
+          "fil": "Kalikasan",
+          "en": "Nature"
+        },
+        "words": [
+          "kalikasan",
+          "nature",
+          "falls",
+          "waterfalls",
+          "talon",
+          "kuweba",
+          "cave",
+          "caves",
+          "hot spring",
+          "hot springs",
+          "botanical garden"
+        ],
+        "kind": "sights",
+        "minutes": 90,
+        "presets": [
+          "waterway/waterfall",
+          "natural/cave_entrance",
+          "natural/hot_spring",
+          "leisure/nature_reserve",
+          "leisure/garden/botanical"
+        ],
+        "ifKnown": ["natural/water/lake"],
+        "isUsual": true
+      },
+      {
+        "id": "akyat",
+        "name": {
+          "fil": "Akyat bundok",
+          "en": "Hiking"
+        },
+        "words": [
+          "akyat",
+          "akyat bundok",
+          "umakyat",
+          "bundok",
+          "hike",
+          "hiking",
+          "mag hike",
+          "trek",
+          "trekking",
+          "mountain"
+        ],
+        "kind": "sights",
+        "minutes": 240,
+        "presets": [],
+        "ifKnown": ["natural/peak"],
+        "isUsual": true
+      },
+      {
+        "id": "simbahan",
+        "name": {
+          "fil": "Simbahan",
+          "en": "Churches"
+        },
+        "words": ["simbahan", "church", "churches", "bisita iglesia", "visita iglesia", "temple"],
+        "kind": "church",
+        "minutes": 40,
+        "presets": [],
+        "ifKnown": ["amenity/place_of_worship"],
+        "isUsual": true
+      },
+      {
+        "id": "pamimili",
+        "name": {
+          "fil": "Pamimili",
+          "en": "Shopping"
+        },
+        "words": [
+          "shopping",
+          "mag shopping",
+          "mamili",
+          "pamimili",
+          "pasalubong",
+          "mall",
+          "palengke",
+          "market"
+        ],
+        "kind": "mall",
+        "presets": ["shop/mall", "amenity/marketplace"],
+        "ifKnown": [],
+        "isUsual": false
+      },
+      {
+        "id": "parke",
+        "name": {
+          "fil": "Parke",
+          "en": "Parks"
+        },
+        "words": ["parke", "park", "parks", "plaza", "garden", "picnic", "mag picnic"],
+        "kind": "park",
+        "presets": ["leisure/park", "leisure/garden", "tourism/picnic_site"],
+        "ifKnown": [],
+        "isUsual": false
+      },
+      {
+        "id": "kasaysayan",
+        "name": {
+          "fil": "Kasaysayan at sining",
+          "en": "History and art"
+        },
+        "words": [
+          "museum",
+          "museums",
+          "museo",
+          "kasaysayan",
+          "history",
+          "historical",
+          "heritage",
+          "sining",
+          "art",
+          "gallery"
+        ],
+        "kind": "sights",
+        "minutes": 75,
+        "presets": [
+          "tourism/museum",
+          "tourism/gallery",
+          "historic/monument",
+          "historic/castle",
+          "historic/fort",
+          "historic/ruins",
+          "historic/archaeological_site",
+          "historic/city_gate",
+          "man_made/lighthouse"
+        ],
+        "ifKnown": ["historic", "tourism/artwork"],
+        "isUsual": true
+      },
+      {
+        "id": "pasyalan",
+        "name": {
+          "fil": "Ibang pasyalan",
+          "en": "Other sights"
+        },
+        "words": ["pasyalan", "sights", "attraction", "attractions", "tourist spot"],
+        "kind": "sights",
+        "minutes": 60,
+        "presets": ["tourism/attraction"],
+        "ifKnown": [],
+        "isUsual": true
+      }
+    ]
+  },
+  "travel": {
+    "note": "Pamasahe: modern jeep ayon sa LTFRB mula Setyembre 28, 2026. Toll: karaniwan ng NLEX at SLEX, mas mahal ang Skyway. Tantiya ang bilis, gas at parking.",
+    "checkedOn": "2026-12-30",
+    "detour": 1.35,
+    "walkKmh": 4.5,
+    "walkMaxKm": 0.8,
+    "nearbyMinutes": 10,
+    "longTripKm": 30,
+    "commute": {
+      "cityKmh": 16,
+      "longKmh": 45,
+      "waitMinutes": 10,
+      "baseFare": 17,
+      "baseKm": 4,
+      "perKm": 2.4
+    },
+    "motor": {
+      "cityKmh": 24,
+      "longKmh": 40,
+      "expresswayKmh": 60,
+      "perKm": 2.5,
+      "tollPerKm": 5,
+      "parkMinutes": 5,
+      "parkFee": 20
+    },
+    "car": {
+      "cityKmh": 18,
+      "longKmh": 40,
+      "expresswayKmh": 60,
+      "perKm": 7,
+      "tollPerKm": 5,
+      "parkMinutes": 10,
+      "parkFee": 50
+    },
+    "rush": [
+      {
+        "from": "06:30",
+        "until": "09:30",
+        "slower": 1.35
+      },
+      {
+        "from": "16:30",
+        "until": "20:00",
+        "slower": 1.45
+      }
+    ]
+  },
+  "vehicle": {
+    "expresswayMinCc": 400,
+    "usualCc": 155,
+    "engines": [110, 125, 150, 155, 160, 200, 250, 300, 399, 400, 500, 650, 750, 1000],
+    "coding": {
+      "source": "MMDA number coding",
+      "checkedOn": "2026-12-29",
+      "windows": [
+        {
+          "from": "07:00",
+          "until": "10:00"
+        },
+        {
+          "from": "17:00",
+          "until": "20:00"
+        }
+      ],
+      "digits": {
+        "1": [1, 2],
+        "2": [3, 4],
+        "3": [5, 6],
+        "4": [7, 8],
+        "5": [9, 0]
+      }
+    }
+  },
+  "holidays": {
+    "source": "Proclamation No. 1006 (2026) and No. 1427 (2027)",
+    "checkedOn": "2026-12-29",
+    "list": [
+      {
+        "name": "New Year's Day",
+        "yearly": "01-01"
+      },
+      {
+        "name": "Araw ng Kagitingan",
+        "yearly": "04-09"
+      },
+      {
+        "name": "Labor Day",
+        "yearly": "05-01"
+      },
+      {
+        "name": "Independence Day",
+        "yearly": "06-12"
+      },
+      {
+        "name": "Ninoy Aquino Day",
+        "yearly": "08-21"
+      },
+      {
+        "name": "All Saints' Day",
+        "yearly": "11-01"
+      },
+      {
+        "name": "Bonifacio Day",
+        "yearly": "11-30"
+      },
+      {
+        "name": "Immaculate Conception",
+        "yearly": "12-08"
+      },
+      {
+        "name": "Christmas Day",
+        "yearly": "12-25"
+      },
+      {
+        "name": "Rizal Day",
+        "yearly": "12-30"
+      },
+      {
+        "name": "Last Day of the Year",
+        "yearly": "12-31"
+      },
+      {
+        "name": "Maundy Thursday",
+        "easter": -3
+      },
+      {
+        "name": "Good Friday",
+        "easter": -2
+      },
+      {
+        "name": "National Heroes Day",
+        "lastWeekday": {
+          "month": 8,
+          "weekday": 1
+        }
+      },
+      {
+        "name": "Chinese New Year",
+        "date": "2026-02-17"
+      },
+      {
+        "name": "Black Saturday",
+        "date": "2026-04-04"
+      },
+      {
+        "name": "All Souls' Day",
+        "date": "2026-11-02"
+      },
+      {
+        "name": "Christmas Eve",
+        "date": "2026-12-24"
+      },
+      {
+        "name": "Chinese New Year",
+        "date": "2027-02-06"
+      },
+      {
+        "name": "Black Saturday",
+        "date": "2027-03-27"
+      },
+      {
+        "name": "All Souls' Day",
+        "date": "2027-11-02"
+      },
+      {
+        "name": "Christmas Eve",
+        "date": "2027-12-24"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "text": "Manonood kami ng sine, tapos sunduin ang bata sa school",
+      "errands": [
+        {
+          "words": "manonood kami ng sine",
+          "kind": "mall"
+        },
+        {
+          "words": "sunduin ang bata sa school",
+          "kind": "school"
+        }
+      ]
+    },
+    {
+      "text": "Ipapaayos ko ang aircon bago pumunta kay Tita",
+      "errands": [
+        {
+          "words": "ipapaayos ko ang aircon",
+          "kind": "repair"
+        },
+        {
+          "words": "kay tita",
+          "kind": "friend"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "valid-id",
+      "name": {
+        "fil": "Valid ID",
+        "en": "Valid ID"
+      },
+      "words": ["valid id", "id"],
+      "keeps": true
+    },
+    {
+      "id": "passport",
+      "name": {
+        "fil": "Passport",
+        "en": "Passport"
+      },
+      "words": ["passport", "epassport"],
+      "keeps": true
+    },
+    {
+      "id": "cash",
+      "name": {
+        "fil": "Cash",
+        "en": "Cash"
+      },
+      "words": ["cash", "pera"],
+      "keeps": false,
+      "from": "atm"
+    },
+    {
+      "id": "birth-cert",
+      "name": {
+        "fil": "Birth certificate",
+        "en": "Birth certificate"
+      },
+      "words": ["birth certificate", "birth cert", "psa birth certificate", "psa birth cert"],
+      "keeps": true,
+      "from": "psa"
+    },
+    {
+      "id": "nbi-clearance",
+      "name": {
+        "fil": "NBI clearance",
+        "en": "NBI clearance"
+      },
+      "words": ["nbi clearance"],
+      "keeps": true,
+      "from": "nbi"
+    },
+    {
+      "id": "police-clearance",
+      "name": {
+        "fil": "Police clearance",
+        "en": "Police clearance"
+      },
+      "words": ["police clearance"],
+      "keeps": true,
+      "from": "police"
+    },
+    {
+      "id": "barangay-clearance",
+      "name": {
+        "fil": "Barangay clearance",
+        "en": "Barangay clearance"
+      },
+      "words": ["barangay clearance", "brgy clearance"],
+      "keeps": true,
+      "from": "barangay"
+    },
+    {
+      "id": "cedula",
+      "name": {
+        "fil": "Cedula",
+        "en": "Cedula"
+      },
+      "words": ["cedula"],
+      "keeps": true,
+      "from": "cityhall"
+    },
+    {
+      "id": "orcr",
+      "name": {
+        "fil": "OR/CR",
+        "en": "OR/CR"
+      },
+      "words": ["or/cr", "orcr", "or cr"],
+      "keeps": true
+    },
+    {
+      "id": "prescription",
+      "name": {
+        "fil": "Reseta",
+        "en": "Prescription"
+      },
+      "words": ["reseta", "prescription"],
+      "keeps": true
+    }
+  ],
+  "meals": [
+    {
+      "name": {
+        "fil": "Almusal",
+        "en": "Breakfast"
+      },
+      "words": ["almusal", "breakfast"],
+      "from": "05:00",
+      "until": "10:30"
+    },
+    {
+      "name": {
+        "fil": "Tanghalian",
+        "en": "Lunch"
+      },
+      "words": ["tanghalian", "lunch"],
+      "from": "10:30",
+      "until": "14:30",
+      "isUsual": true
+    },
+    {
+      "name": {
+        "fil": "Hapunan",
+        "en": "Dinner"
+      },
+      "words": ["hapunan", "dinner"],
+      "from": "17:00",
+      "until": "22:00"
+    }
+  ],
+  "kinds": [
+    {
+      "id": "dfa",
+      "name": {
+        "fil": "DFA",
+        "en": "DFA"
+      },
+      "words": ["dfa", "passport"],
+      "minutes": 90,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["birth-cert", "valid-id"],
+      "gives": [],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "dfa-new",
+          "name": {
+            "fil": "Bagong passport",
+            "en": "New passport"
+          },
+          "words": ["bagong passport", "new passport", "first passport", "unang passport"],
+          "cost": 0,
+          "needs": ["birth-cert", "valid-id"],
+          "gives": [],
+          "booking": "https://www.passport.gov.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            },
+            {
+              "text": {
+                "fil": "PSA birth certificate at photocopy",
+                "en": "PSA birth certificate and a photocopy"
+              },
+              "item": "birth-cert"
+            },
+            {
+              "text": {
+                "fil": "Isang tanggap na ID at photocopy",
+                "en": "One accepted ID and a photocopy"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Patunay ng bayad",
+                "en": "Proof of payment"
+              }
+            }
+          ],
+          "note": {
+            "fil": "Bayad: ₱950 regular o ₱1,200 mabilisan. Kung gamit mo ang apelyido ng asawa mo, dalhin din ang PSA marriage certificate.",
+            "en": "Fee: ₱950 regular or ₱1,200 expedited. If you use your spouse's surname, also bring a PSA marriage certificate."
+          },
+          "source": "https://consular.dfa.gov.ph/adult-new/",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "id": "dfa-renew",
+          "name": {
+            "fil": "Renewal ng passport",
+            "en": "Passport renewal"
+          },
+          "words": ["renew", "renewal", "mag renew", "i renew", "ire renew", "magpa renew"],
+          "cost": 0,
+          "needs": ["passport"],
+          "gives": [],
+          "booking": "https://www.passport.gov.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            },
+            {
+              "text": {
+                "fil": "Kasalukuyang ePassport at photocopy ng data page",
+                "en": "Current ePassport and a photocopy of its data page"
+              },
+              "item": "passport"
+            },
+            {
+              "text": {
+                "fil": "Patunay ng bayad",
+                "en": "Proof of payment"
+              }
+            }
+          ],
+          "note": {
+            "fil": "May dagdag na papeles kung nawala ang passport, nagpalit ng pangalan, o luma at hindi pa ePassport.",
+            "en": "More papers are needed for a lost passport, a change of name, or an old passport that is not an ePassport."
+          },
+          "source": "https://consular.dfa.gov.ph/adult-renewal-epassport/",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "psa",
+      "name": {
+        "fil": "PSA",
+        "en": "PSA"
+      },
+      "words": [
+        "psa",
+        "nso",
+        "birth certificate",
+        "birth cert",
+        "marriage certificate",
+        "marriage cert",
+        "cenomar"
+      ],
+      "minutes": 90,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["cash", "valid-id"],
+      "gives": ["birth-cert"],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "psa-copy",
+          "name": {
+            "fil": "Kopya ng birth certificate",
+            "en": "Birth certificate copy"
+          },
+          "words": ["birth certificate", "birth cert"],
+          "cost": 155,
+          "needs": ["cash", "valid-id"],
+          "gives": ["birth-cert"],
+          "booking": "https://appointment.psa.gov.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Appointment slip",
+                "en": "Appointment slip"
+              }
+            },
+            {
+              "text": {
+                "fil": "Isang valid ID",
+                "en": "One valid ID"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            }
+          ],
+          "note": {
+            "fil": "May walk-in lane para sa may National ID, pero may limitasyon. ₱155 bawat kopya.",
+            "en": "There is a walk-in lane for people with a National ID, with limits. ₱155 per copy."
+          },
+          "source": "https://psa.gov.ph/content/public-advisory-104",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "id": "psa-other",
+          "name": {
+            "fil": "Marriage, death o CENOMAR",
+            "en": "Marriage, death, or CENOMAR"
+          },
+          "words": ["marriage certificate", "marriage cert", "cenomar", "death certificate"],
+          "cost": null,
+          "needs": ["cash", "valid-id"],
+          "gives": [],
+          "booking": "https://appointment.psa.gov.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Appointment slip",
+                "en": "Appointment slip"
+              }
+            },
+            {
+              "text": {
+                "fil": "Isang valid ID",
+                "en": "One valid ID"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            }
+          ],
+          "note": {
+            "fil": "₱155 bawat kopya, ₱210 kung CENOMAR. Kung para sa iba, kailangan din ang ID nila at authorization.",
+            "en": "₱155 per copy, ₱210 for a CENOMAR. For someone else, bring their ID and an authorization."
+          },
+          "source": "https://psa.gov.ph/content/public-advisory-104",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "nbi",
+      "name": {
+        "fil": "NBI",
+        "en": "NBI"
+      },
+      "words": ["nbi", "nbi clearance"],
+      "minutes": 90,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": ["nbi-clearance"],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "nbi-clearance",
+          "name": {
+            "fil": "NBI clearance",
+            "en": "NBI clearance"
+          },
+          "words": ["nbi clearance"],
+          "cost": 0,
+          "needs": ["valid-id"],
+          "gives": ["nbi-clearance"],
+          "booking": "https://clearance.nbi.gov.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Dalawang valid ID, orihinal at hindi expired",
+                "en": "Two valid IDs, original and not expired"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Reference number o QR code",
+                "en": "Reference number or QR code"
+              }
+            },
+            {
+              "text": {
+                "fil": "Patunay ng bayad",
+                "en": "Proof of payment"
+              }
+            }
+          ],
+          "note": {
+            "fil": "₱130 at dagdag na bayad online. Kung may HIT, babalik ka pagkalipas ng 5 hanggang 10 araw na may pasok. Puwedeng online ang renewal.",
+            "en": "₱130 plus an online charge. With a HIT, you return after 5 to 10 working days. Renewal can be done online."
+          },
+          "source": "https://nbi.gov.ph/nbi-clearance/",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "name": {
+        "fil": "Pulis",
+        "en": "Police"
+      },
+      "words": ["police", "police clearance", "police station", "pulis"],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": ["police-clearance"],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "police-clearance",
+          "name": {
+            "fil": "Police clearance",
+            "en": "Police clearance"
+          },
+          "words": ["police clearance"],
+          "cost": 0,
+          "needs": ["valid-id"],
+          "gives": ["police-clearance"],
+          "booking": "https://pnpclearance.ph",
+          "checklist": [
+            {
+              "text": {
+                "fil": "Isang valid ID, orihinal at hindi expired",
+                "en": "One valid ID, original and not expired"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Reference number o QR code",
+                "en": "Reference number or QR code"
+              }
+            },
+            {
+              "text": {
+                "fil": "Patunay ng bayad",
+                "en": "Proof of payment"
+              }
+            }
+          ],
+          "note": {
+            "fil": "₱150 at dagdag na bayad online. Magdala ng pangalawang ID kung mayroon, dahil dalawa ang nakasulat sa isang lumang gabay nila.",
+            "en": "₱150 plus an online charge. Bring a second ID if you have one, because an older guide of theirs asks for two."
+          },
+          "source": "https://pnp.gov.ph/national-police-clearance/",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "barangay",
+      "name": {
+        "fil": "Barangay",
+        "en": "Barangay"
+      },
+      "words": ["barangay", "barangay clearance", "barangay hall", "brgy"],
+      "minutes": 30,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": ["barangay-clearance"],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "barangay-clearance",
+          "name": {
+            "fil": "Barangay clearance",
+            "en": "Barangay clearance"
+          },
+          "words": ["barangay clearance", "brgy clearance"],
+          "cost": null,
+          "needs": ["valid-id"],
+          "gives": ["barangay-clearance"],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Valid ID",
+                "en": "Valid ID"
+              },
+              "item": "valid-id"
+            }
+          ],
+          "note": {
+            "fil": "Iba-iba ang patakaran at bayad ng bawat barangay. Magtanong muna sa inyo.",
+            "en": "Rules and fees differ in every barangay. Ask yours first."
+          },
+          "checkedOn": null
+        }
+      ]
+    },
+    {
+      "id": "cityhall",
+      "name": {
+        "fil": "City Hall",
+        "en": "City Hall"
+      },
+      "words": ["city hall", "munisipyo", "cedula", "business permit", "sedula"],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": ["cedula"],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "cedula",
+          "name": {
+            "fil": "Cedula",
+            "en": "Cedula"
+          },
+          "words": ["cedula", "sedula"],
+          "cost": null,
+          "needs": ["valid-id"],
+          "gives": ["cedula"],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Valid ID",
+                "en": "Valid ID"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Patunay ng kita, tulad ng payslip o BIR 2316",
+                "en": "Proof of income, such as a payslip or BIR 2316"
+              }
+            }
+          ],
+          "note": {
+            "fil": "Batay ito sa Quezon City. Maaaring iba sa inyong lungsod.",
+            "en": "This is based on Quezon City. Your city may differ."
+          },
+          "source": "https://quezoncity.gov.ph/departments/city-treasurers-office/",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "id": "permit",
+          "name": {
+            "fil": "Business permit",
+            "en": "Business permit"
+          },
+          "words": ["business permit", "mayors permit", "mayor's permit"],
+          "cost": null,
+          "needs": ["valid-id"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Valid ID",
+                "en": "Valid ID"
+              },
+              "item": "valid-id"
+            }
+          ],
+          "note": {
+            "fil": "Mahaba ang listahan at iba sa bawat lungsod. Hingin muna sa city hall.",
+            "en": "The list is long and differs per city. Ask your city hall for it first."
+          },
+          "checkedOn": null
+        }
+      ]
+    },
+    {
+      "id": "lto",
+      "name": {
+        "fil": "LTO",
+        "en": "LTO"
+      },
+      "words": [
+        "lto",
+        "drivers license",
+        "driver's license",
+        "driver license",
+        "lisensya",
+        "rehistro ng motor",
+        "rehistro ng kotse",
+        "rehistro ng sasakyan"
+      ],
+      "minutes": 120,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "lto-license",
+          "name": {
+            "fil": "Renewal ng lisensya",
+            "en": "License renewal"
+          },
+          "words": ["license", "lisensya", "drivers license", "driver's license"],
+          "cost": null,
+          "needs": [],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Medical certificate mula sa clinic na accredited ng LTO",
+                "en": "Medical certificate from an LTO-accredited clinic"
+              }
+            },
+            {
+              "text": {
+                "fil": "CDE certificate, kung unang renewal ng 5-year na lisensya",
+                "en": "CDE certificate, for the first renewal of a 5-year license"
+              }
+            },
+            {
+              "text": {
+                "fil": "Kasalukuyang lisensya",
+                "en": "Your current license"
+              }
+            }
+          ],
+          "note": {
+            "fil": "Tapusin muna ang anumang huli o multa.",
+            "en": "Settle any traffic violation first."
+          },
+          "source": "https://lto.gov.ph/wp-content/uploads/2025/09/LTO-CC-2025-External.pdf",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "id": "lto-vehicle",
+          "name": {
+            "fil": "Rehistro ng sasakyan",
+            "en": "Vehicle registration"
+          },
+          "words": ["rehistro", "registration", "or/cr", "orcr"],
+          "cost": null,
+          "needs": ["orcr"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "OR/CR",
+                "en": "OR/CR"
+              },
+              "item": "orcr"
+            }
+          ],
+          "note": {
+            "fil": "May iba pang kailangan. Tingnan muna sa LTO.",
+            "en": "Other papers are needed. Check with the LTO first."
+          },
+          "source": "https://lto.gov.ph",
+          "checkedOn": null
+        }
+      ]
+    },
+    {
+      "id": "sss",
+      "name": {
+        "fil": "SSS",
+        "en": "SSS"
+      },
+      "words": ["sss"],
+      "minutes": 90,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "sss-number",
+          "name": {
+            "fil": "Kumuha ng SS number",
+            "en": "Get an SS number"
+          },
+          "words": ["sss number", "ss number", "magpa miyembro sa sss"],
+          "cost": 0,
+          "needs": [],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            },
+            {
+              "text": {
+                "fil": "Birth certificate, o pamalit tulad ng passport",
+                "en": "Birth certificate, or a substitute such as a passport"
+              }
+            }
+          ],
+          "note": {
+            "fil": "Puwede ring kumuha online sa site ng SSS.",
+            "en": "You can also get one online on the SSS site."
+          },
+          "source": "https://www.sss.gov.ph/become-an-sss-member/",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "philhealth",
+      "name": {
+        "fil": "PhilHealth",
+        "en": "PhilHealth"
+      },
+      "words": ["phil health"],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "philhealth-join",
+          "name": {
+            "fil": "Magpa-miyembro",
+            "en": "Become a member"
+          },
+          "words": ["philhealth id", "philhealth number"],
+          "cost": 0,
+          "needs": ["valid-id"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Dalawang kopya ng member form (PMRF)",
+                "en": "Two copies of the member form (PMRF)"
+              }
+            },
+            {
+              "text": {
+                "fil": "Kopya ng ID o birth certificate",
+                "en": "Copy of an ID or birth certificate"
+              },
+              "item": "valid-id"
+            }
+          ],
+          "source": "https://www.philhealth.gov.ph/advisories/2023/PA2023-0034.pdf",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "pagibig",
+      "name": {
+        "fil": "Pag-IBIG",
+        "en": "Pag-IBIG"
+      },
+      "words": ["pag ibig", "hdmf"],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "pagibig-update",
+          "name": {
+            "fil": "Magpalit ng detalye",
+            "en": "Update your details"
+          },
+          "words": ["pag ibig update"],
+          "cost": 0,
+          "needs": ["valid-id"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Change of information form (MCIF)",
+                "en": "Change of information form (MCIF)"
+              }
+            },
+            {
+              "text": {
+                "fil": "Kopya ng valid ID",
+                "en": "Copy of a valid ID"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Patunay ng pagbabago, tulad ng birth o marriage certificate",
+                "en": "Proof of the change, such as a birth or marriage certificate"
+              }
+            }
+          ],
+          "note": {
+            "fil": "Puwedeng online ang pagpapamiyembro.",
+            "en": "Joining can be done online."
+          },
+          "source": "https://pagibigfund.gov.ph/member_membership.html",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "bir",
+      "name": {
+        "fil": "BIR",
+        "en": "BIR"
+      },
+      "words": ["bir", "tin id", "tin number"],
+      "minutes": 90,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "bir-tin",
+          "name": {
+            "fil": "Kumuha ng TIN",
+            "en": "Get a TIN"
+          },
+          "words": ["tin", "tin id", "tin number"],
+          "cost": 0,
+          "needs": ["valid-id"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Dalawang BIR Form 1902 (empleyado) o 1904",
+                "en": "Two copies of BIR Form 1902 (employee) or 1904"
+              }
+            },
+            {
+              "text": {
+                "fil": "ID na may tirahan at petsa ng kapanganakan, at photocopy",
+                "en": "ID showing your address and birthdate, and a photocopy"
+              },
+              "item": "valid-id"
+            },
+            {
+              "text": {
+                "fil": "Patunay ng tirahan, kung wala sa ID",
+                "en": "Proof of address, if your ID has none"
+              }
+            }
+          ],
+          "source": "https://bir-cdn.bir.gov.ph/BIR/pdf/CDR%20-%202025c.pdf",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "postoffice",
+      "name": {
+        "fil": "Post Office",
+        "en": "Post Office"
+      },
+      "words": ["post office", "philpost", "koreo", "postal id"],
+      "minutes": 30,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null,
+      "services": [
+        {
+          "id": "post-claim",
+          "name": {
+            "fil": "Kumuha ng padala",
+            "en": "Claim an item"
+          },
+          "words": ["kunin ang sulat", "claim"],
+          "cost": null,
+          "needs": ["valid-id"],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Notice card",
+                "en": "Notice card"
+              }
+            },
+            {
+              "text": {
+                "fil": "Dalawang valid ID",
+                "en": "Two valid IDs"
+              },
+              "item": "valid-id"
+            }
+          ],
+          "source": "https://phlpost.gov.ph/wp-content/uploads/2026/04/APPROVED-PHLPost-Citizens-Charter-Series-of-2026.pdf",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "id": "post-id",
+          "name": {
+            "fil": "Postal ID",
+            "en": "Postal ID"
+          },
+          "words": ["postal id"],
+          "cost": null,
+          "needs": [],
+          "gives": [],
+          "checklist": [
+            {
+              "text": {
+                "fil": "Kumpletong application form",
+                "en": "Completed application form"
+              }
+            },
+            {
+              "text": {
+                "fil": "PSA birth certificate o isang government ID",
+                "en": "PSA birth certificate or one government ID"
+              }
+            },
+            {
+              "text": {
+                "fil": "Patunay ng tirahan",
+                "en": "Proof of address"
+              }
+            }
+          ],
+          "source": "https://phlpost.gov.ph/cpt-press-releases/phlpost-simplifies-postal-id-application-for-all/",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "name": {
+        "fil": "Bangko",
+        "en": "Bank"
+      },
+      "words": ["bangko", "bank", "bdo", "bpi", "metrobank", "landbank"],
+      "minutes": 45,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "09:00",
+        "close": "15:00"
+      },
+      "isOffice": true,
+      "needs": ["valid-id"],
+      "gives": ["cash"],
+      "checkedOn": null
+    },
+    {
+      "id": "atm",
+      "name": {
+        "fil": "ATM",
+        "en": "ATM"
+      },
+      "words": ["atm", "mag withdraw", "withdraw", "withdrawhin", "maglabas ng pera"],
+      "minutes": 10,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "isNearby": true,
+      "isFree": true,
+      "needs": [],
+      "gives": ["cash"],
+      "checkedOn": null
+    },
+    {
+      "id": "bills",
+      "name": {
+        "fil": "Bills",
+        "en": "Bills"
+      },
+      "words": [
+        "bill",
+        "bills",
+        "magbayad",
+        "bayad",
+        "bayaran",
+        "bayad ng kuryente",
+        "bayad ng tubig",
+        "bayad ng internet",
+        "bayad ng renta",
+        "magbayad ng kuryente",
+        "magbayad ng tubig",
+        "magbayad ng renta",
+        "magbayad ng internet",
+        "meralco",
+        "maynilad",
+        "manila water",
+        "pldt",
+        "converge",
+        "bayad center",
+        "kuryente"
+      ],
+      "minutes": 25,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "10:00",
+        "close": "21:00"
+      },
+      "isNearby": true,
+      "needs": ["cash"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "remittance",
+      "name": {
+        "fil": "Padala",
+        "en": "Remittance"
+      },
+      "words": [
+        "remit",
+        "remittance",
+        "palawan",
+        "palawan express",
+        "cebuana",
+        "western union",
+        "mlhuillier",
+        "magpadala ng pera",
+        "padala ng pera"
+      ],
+      "minutes": 20,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "10:00",
+        "close": "21:00"
+      },
+      "isNearby": true,
+      "needs": ["valid-id"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "parcel",
+      "name": {
+        "fil": "Parcel",
+        "en": "Parcel"
+      },
+      "words": ["parcel", "package", "lbc", "j&t", "j & t", "jnt", "padala", "pick up ng order"],
+      "minutes": 15,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "10:00",
+        "close": "21:00"
+      },
+      "isNearby": true,
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "meal",
+      "name": {
+        "fil": "Kain",
+        "en": "Meal"
+      },
+      "words": [
+        "kain",
+        "kakain",
+        "kakainin",
+        "kainan",
+        "kumain",
+        "mag almusal",
+        "mag tanghalian",
+        "mag hapunan",
+        "mag lunch",
+        "mag dinner",
+        "mag breakfast",
+        "lunch",
+        "dinner",
+        "breakfast",
+        "almusal",
+        "tanghalian",
+        "hapunan",
+        "eat",
+        "jollibee",
+        "mcdo",
+        "restaurant",
+        "samgyup",
+        "meryenda",
+        "merienda",
+        "meriendahan"
+      ],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "06:00",
+        "close": "22:00"
+      },
+      "isNearby": true,
+      "isMeal": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "coffee",
+      "name": {
+        "fil": "Kape",
+        "en": "Coffee"
+      },
+      "words": ["kape", "mag kape", "coffee", "starbucks", "milk tea"],
+      "minutes": 45,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "grocery",
+      "name": {
+        "fil": "Grocery",
+        "en": "Grocery"
+      },
+      "words": ["grocery", "mag grocery", "supermarket", "puregold", "savemore"],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "market",
+      "name": {
+        "fil": "Palengke",
+        "en": "Market"
+      },
+      "words": ["palengke", "mamalengke", "wet market", "market", "divisoria"],
+      "minutes": 45,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "05:00",
+        "close": "18:00"
+      },
+      "isNearby": true,
+      "needs": ["cash"],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "pharmacy",
+      "name": {
+        "fil": "Botika",
+        "en": "Pharmacy"
+      },
+      "words": [
+        "botika",
+        "pharmacy",
+        "mercury",
+        "mercury drug",
+        "watsons",
+        "bibili ng gamot",
+        "bili ng gamot",
+        "gamot"
+      ],
+      "minutes": 15,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "hospital",
+      "name": {
+        "fil": "Ospital",
+        "en": "Hospital"
+      },
+      "words": ["ospital", "hospital", "clinic", "doctor", "doktor", "check up", "laboratory"],
+      "minutes": 120,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "dentist",
+      "name": {
+        "fil": "Dentista",
+        "en": "Dentist"
+      },
+      "words": ["dentist", "dentista", "magpabunot", "pasta ng ngipin"],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5, 6],
+        "open": "09:00",
+        "close": "18:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "school",
+      "name": {
+        "fil": "Eskwela",
+        "en": "School"
+      },
+      "words": [
+        "eskwela",
+        "eskwelahan",
+        "school",
+        "paaralan",
+        "sundo anak",
+        "sundo bata",
+        "sundo mga bata",
+        "sundo kids",
+        "sundo ang anak",
+        "sundo ang bata",
+        "sundo ang mga bata",
+        "sundo ang kids",
+        "susunduin anak",
+        "susunduin bata",
+        "susunduin mga bata",
+        "susunduin kids",
+        "susunduin ang anak",
+        "susunduin ang bata",
+        "susunduin ang mga bata",
+        "susunduin ang kids",
+        "sunduin anak",
+        "sunduin bata",
+        "sunduin mga bata",
+        "sunduin kids",
+        "sunduin ang anak",
+        "sunduin ang bata",
+        "sunduin ang mga bata",
+        "sunduin ang kids",
+        "hatid anak",
+        "hatid bata",
+        "hatid mga bata",
+        "hatid kids",
+        "hatid ang anak",
+        "hatid ang bata",
+        "hatid ang mga bata",
+        "hatid ang kids",
+        "ihatid anak",
+        "ihatid bata",
+        "ihatid mga bata",
+        "ihatid kids",
+        "ihatid ang anak",
+        "ihatid ang bata",
+        "ihatid ang mga bata",
+        "ihatid ang kids"
+      ],
+      "minutes": 30,
+      "hours": {
+        "days": [1, 2, 3, 4, 5, 6],
+        "open": "06:00",
+        "close": "19:00"
+      },
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "work",
+      "name": {
+        "fil": "Trabaho",
+        "en": "Work"
+      },
+      "words": ["trabaho", "office", "opisina", "meeting", "interview", "client"],
+      "minutes": 120,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "06:00",
+        "close": "22:00"
+      },
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "church",
+      "name": {
+        "fil": "Simbahan",
+        "en": "Church"
+      },
+      "words": ["simbahan", "magsimba", "simba", "church", "misa", "mass", "mosque", "masjid"],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "05:00",
+        "close": "21:00"
+      },
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "mall",
+      "name": {
+        "fil": "Mall",
+        "en": "Mall"
+      },
+      "words": [
+        "mall",
+        "sm",
+        "sm *",
+        "robinson",
+        "robinsons",
+        "ayala mall",
+        "ayala malls",
+        "trinoma",
+        "megamall",
+        "mag shopping",
+        "sine",
+        "sinehan",
+        "movie",
+        "cinema",
+        "bili ng damit",
+        "bibili ng damit",
+        "bili ng sapatos",
+        "bibili ng sapatos",
+        "sapatos"
+      ],
+      "minutes": 90,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "10:00",
+        "close": "21:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "gas",
+      "name": {
+        "fil": "Gasolina",
+        "en": "Gas"
+      },
+      "words": ["gasolina", "gasolinahan", "mag pa gas", "gas station", "pa gas"],
+      "minutes": 10,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "repair",
+      "name": {
+        "fil": "Pagawa",
+        "en": "Repair"
+      },
+      "words": [
+        "pagawa",
+        "magpagawa",
+        "ipapagawa",
+        "repair",
+        "talyer",
+        "vulcanizing",
+        "change oil",
+        "ipaayos",
+        "ipapaayos",
+        "paayos",
+        "magpaayos"
+      ],
+      "minutes": 60,
+      "hours": {
+        "days": [1, 2, 3, 4, 5, 6],
+        "open": "08:00",
+        "close": "18:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "haircut",
+      "name": {
+        "fil": "Gupit",
+        "en": "Haircut"
+      },
+      "words": ["gupit", "magpagupit", "haircut", "salon", "barbero", "parlor"],
+      "minutes": 40,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "09:00",
+        "close": "20:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "laundry",
+      "name": {
+        "fil": "Laba",
+        "en": "Laundry"
+      },
+      "words": ["laundry", "labahan", "magpalaba", "labada"],
+      "minutes": 15,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "07:00",
+        "close": "20:00"
+      },
+      "isNearby": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "gym",
+      "name": {
+        "fil": "Gym",
+        "en": "Gym"
+      },
+      "words": ["gym", "mag gym", "work out"],
+      "minutes": 75,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "06:00",
+        "close": "22:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "park",
+      "name": {
+        "fil": "Parke",
+        "en": "Park"
+      },
+      "words": ["parke", "park", "burnham", "burnham park", "luneta", "rizal park"],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "05:00",
+        "close": "20:00"
+      },
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "sights",
+      "name": {
+        "fil": "Pasyal",
+        "en": "Sights"
+      },
+      "words": [
+        "museum",
+        "museo",
+        "mines view",
+        "strawberry farm",
+        "beach",
+        "zoo",
+        "view deck",
+        "botanical garden"
+      ],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "08:00",
+        "close": "17:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "hotel",
+      "name": {
+        "fil": "Hotel",
+        "en": "Hotel"
+      },
+      "words": ["hotel", "airbnb", "check in", "transient"],
+      "minutes": 20,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "friend",
+      "name": {
+        "fil": "Kaibigan",
+        "en": "Friend"
+      },
+      "words": ["kaibigan", "tropa", "friend", "barkada", "kay *", "kina *", "bahay ni *"],
+      "minutes": 60,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "isFree": true,
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    },
+    {
+      "id": "other",
+      "name": {
+        "fil": "Hinto",
+        "en": "Stop"
+      },
+      "words": [],
+      "minutes": 30,
+      "hours": {
+        "days": [0, 1, 2, 3, 4, 5, 6],
+        "open": "00:00",
+        "close": "24:00"
+      },
+      "needs": [],
+      "gives": [],
+      "checkedOn": null
+    }
+  ],
+  "branches": [
+    {
+      "kind": "psa",
+      "name": "PSA East Avenue, Quezon City",
+      "lat": 14.6391,
+      "lng": 121.0454,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    {
+      "kind": "psa",
+      "name": "PSA Pasay, Macapagal Ave",
+      "lat": 14.5471,
+      "lng": 120.9861,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    {
+      "kind": "psa",
+      "name": "PSA Muntinlupa, Alabang",
+      "lat": 14.4116,
+      "lng": 121.046,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    {
+      "kind": "psa",
+      "name": "PSA Parañaque, Ayala Malls Manila Bay",
+      "lat": 14.5228,
+      "lng": 120.9893,
+      "hours": {
+        "days": [1, 2, 3, 4, 5],
+        "open": "07:00",
+        "close": "17:00"
+      }
+    },
+    {
+      "kind": "dfa",
+      "name": "DFA Aseana, Parañaque",
+      "lat": 14.5298,
+      "lng": 120.9902
+    },
+    {
+      "kind": "dfa",
+      "name": "DFA Megamall, Mandaluyong",
+      "lat": 14.5851,
+      "lng": 121.0564
+    }
+  ],
+  "areas": [
+    {
+      "name": "Cubao, Quezon City",
+      "lat": 14.6195,
+      "lng": 121.0511
+    },
+    {
+      "name": "Fairview, Quezon City",
+      "lat": 14.733,
+      "lng": 121.058
+    },
+    {
+      "name": "Monumento, Caloocan",
+      "lat": 14.657,
+      "lng": 120.984
+    },
+    {
+      "name": "Quiapo, Manila",
+      "lat": 14.599,
+      "lng": 120.983
+    },
+    {
+      "name": "Ayala, Makati",
+      "lat": 14.5547,
+      "lng": 121.0244
+    },
+    {
+      "name": "BGC, Taguig",
+      "lat": 14.551,
+      "lng": 121.05
+    },
+    {
+      "name": "Ortigas, Pasig",
+      "lat": 14.586,
+      "lng": 121.0615
+    },
+    {
+      "name": "Marikina",
+      "lat": 14.633,
+      "lng": 121.099
+    },
+    {
+      "name": "Antipolo, Rizal",
+      "lat": 14.587,
+      "lng": 121.176
+    },
+    {
+      "name": "Pasay Rotonda",
+      "lat": 14.5377,
+      "lng": 121.0015
+    },
+    {
+      "name": "Alabang, Muntinlupa",
+      "lat": 14.423,
+      "lng": 121.045
+    },
+    {
+      "name": "Baguio City",
+      "lat": 16.412,
+      "lng": 120.593
+    },
+    {
+      "name": "Cebu City",
+      "lat": 10.3095,
+      "lng": 123.8938
+    },
+    {
+      "name": "Davao City",
+      "lat": 7.069,
+      "lng": 125.611
+    }
+  ]
+}

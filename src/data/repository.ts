@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { type MyKind, myKindSchema, myTravelSchema, NO_VALUES, paceFrom } from '@/rules/rules';
 import type { Pace } from '@/rules/schema';
 import { placeSchema, rideSchema, type Trip, tripSchema } from '@/trip/model';
+import type { FileStore, SavedFile } from '@/services/explore';
 import type { MeasuredTravel } from '@/trip/trip';
 import { type Database, migrate } from './database';
 
@@ -145,6 +146,23 @@ export class Repository {
     );
   }
 
+  /** Downloaded lists of places. */
+  readonly files: FileStore = {
+    read: async (name) => {
+      const [row] = await this.db.all<SavedFile>(
+        'SELECT text, version FROM saved_files WHERE name = ?',
+        [name],
+      );
+      return row ?? null;
+    },
+    write: (name, { text, version }) =>
+      this.db.run(
+        `INSERT INTO saved_files (name, text, version) VALUES (?, ?, ?)
+         ON CONFLICT (name) DO UPDATE SET text = excluded.text, version = excluded.version`,
+        [name, text, version],
+      ),
+  };
+
   async settings(): Promise<Settings> {
     const rows = await this.db.all<{ key: string; value: string }>(
       'SELECT key, value FROM settings WHERE key <> ?',
@@ -173,7 +191,7 @@ export class Repository {
 
   async deleteEverything(): Promise<void> {
     await this.db.exec(
-      'DELETE FROM trips; DELETE FROM items; DELETE FROM measured_stops; DELETE FROM measured_travels; DELETE FROM my_kinds; DELETE FROM settings;',
+      'DELETE FROM trips; DELETE FROM items; DELETE FROM measured_stops; DELETE FROM measured_travels; DELETE FROM my_kinds; DELETE FROM saved_files; DELETE FROM settings;',
     );
     await this.db.exec('VACUUM');
   }

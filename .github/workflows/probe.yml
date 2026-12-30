@@ -8,11 +8,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: ['unsloth/Qwen3-1.7B-GGUF:Q4_K_M', 'unsloth/Qwen3.5-2B-GGUF:Q4_K_M', 'unsloth/Qwen3.5-4B-GGUF:Q4_K_M', 'unsloth/gemma-4-E2B-it-GGUF:Q4_K_M', 'aisingapore/Gemma-SEA-LION-v4.5-E2B-IT-GGUF:Q4_K_M', 'unsloth/gemma-3-4b-it-GGUF:Q4_K_M', 'ibm-granite/granite-4.2-3b-GGUF:Q4_K_M', 'LiquidAI/LFM3-1.7B-GGUF:Q4_K_M']
+        model: ['unsloth/Qwen3.5-4B-GGUF:Q4_K_M', 'unsloth/gemma-4-E2B-it-GGUF:Q4_K_M']
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
       - run: |
           docker run -d --name llama -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf ${{ matrix.model }} --no-mmproj -c 8192 -np 1 --host 0.0.0.0 --jinja
           for i in $(seq 400); do curl -fs http://127.0.0.1:8080/health >/dev/null && break; sleep 2; done
           docker exec llama sh -c 'ls -lLR /root/.cache 2>/dev/null | grep -i gguf' | awk '{print "LL file", $5, $NF}' || true
-          python3 live/llm.py ${{ matrix.model }} facts && python3 live/llm.py ${{ matrix.model }} plain || docker logs llama | tail -30
+          npx --yes tsx eval/eval.ts || docker logs llama | tail -30

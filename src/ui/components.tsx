@@ -146,6 +146,8 @@ interface ButtonProps {
   grow?: number;
   size?: number;
   isDisabled?: boolean;
+  /** For buttons that switch something on and off. */
+  isSelected?: boolean;
   icon?: ReactNode;
 }
 
@@ -157,6 +159,7 @@ export function Button({
   grow = 1,
   size = 17,
   isDisabled = false,
+  isSelected,
   icon,
 }: ButtonProps) {
   // A quick second tap would land on whatever this button became.
@@ -170,7 +173,8 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: isDisabled }}
+      accessibilityState={{ disabled: isDisabled, selected: isSelected }}
+      aria-pressed={isSelected}
       disabled={isDisabled}
       onPress={press}
       style={({ pressed }) => [
