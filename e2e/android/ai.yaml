@@ -19,6 +19,10 @@ appId: io.github.jsdevuno.lakad
     visible: 'I-download ngayon'
     timeout: 60000
 - tapOn: 'I-download ngayon'
+# The first reading of the instructions happens right after the download.
+- extendedWaitUntil:
+    visible: 'Inihahanda ang AI.*'
+    timeout: 1500000
 - extendedWaitUntil:
     notVisible: 'AI ng E-Lakad'
     timeout: 1500000

@@ -16,7 +16,7 @@ async function freshPosition(): Promise<Location.LocationObject | null> {
   // High also uses the GPS chip. Lower settings fail on phones that only have GPS turned on.
   const reading = Location.getCurrentPositionAsync({
     accuracy: Location.Accuracy.High,
-  }).catch(() => null);
+  }).catch((e: unknown) => { console.error("DIAG loc " + String(e)); return null; });
   try {
     return await Promise.race([reading, limit]);
   } finally {
@@ -35,7 +35,8 @@ export async function currentPlace(label: string): Promise<LocationResult> {
     if (!position) return { ok: false, reason: 'off' };
     const { latitude, longitude } = position.coords;
     return { ok: true, place: { name: label, at: { lat: latitude, lng: longitude } } };
-  } catch {
+  } catch (e) {
+    console.error("DIAG loc2 " + String(e));
     return { ok: false, reason: 'off' };
   }
 }

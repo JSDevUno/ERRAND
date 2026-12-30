@@ -140,7 +140,8 @@ export function viewOf(points: readonly MapPoint[], is3D: boolean): MapView {
   if (!is3D || !here) {
     return { bounds: boundsOf(points), padding: EDGE, pitch: 0, bearing: 0 };
   }
-  const next = points.find((point) => point.kind === 'next');
+  // The next stop has no point when it can be anywhere nearby.
+  const next = points.find((point) => point !== here);
   return {
     center: [here.at.lng, here.at.lat],
     zoom: STREET_ZOOM,
