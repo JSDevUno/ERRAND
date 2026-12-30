@@ -7,7 +7,7 @@ appId: io.github.jsdevuno.lakad
 - takeScreenshot: s01-home
 - tapOn: 'Sabihin'
 - tapOn: 'Saan ka pupunta?'
-- inputText: 'Kape, botika, at grocery. Kung kaya, gupit'
+- inputText: 'Kape, botika, grocery, at mall. Kung kaya, gupit'
 - hideKeyboard
 - takeScreenshot: s02-typed
 - tapOn: 'Intindihin'
@@ -17,9 +17,13 @@ appId: io.github.jsdevuno.lakad
 - extendedWaitUntil: { visible: 'Buuin ang lakad', timeout: 20000 }
 - tapOn: 'Pumili kung saan ka aalis'
 - tapOn: 'Cubao, Quezon City'
+- scrollUntilVisible: { element: { text: 'Kape', below: 'Budget, ₱' }, centerElement: false }
 - waitForAnimationToEnd
-- tapOn: { text: 'Kape', below: 'Ngayon' }
+- tapOn: { text: 'Kape', below: 'Budget, ₱' }
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
+- tapOn: '\?'
+- inputText: '180'
+- hideKeyboard
 - tapOn: 'Kahit saan malapit'
 - extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
 - takeScreenshot: s04-cafes
@@ -28,17 +32,79 @@ appId: io.github.jsdevuno.lakad
 - pressKey: Enter
 - extendedWaitUntil: { visible: 'Starbucks.*km', timeout: 60000 }
 - waitForAnimationToEnd
-- tapOn: { text: 'Starbucks.*km', index: 0 }
+- tapOn: { text: '.*[0-9] km', index: 0 }
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - tapOn: 'Ilagay sa lakad'
 - waitForAnimationToEnd
-- tapOn: { text: 'Botika', below: 'Ngayon' }
+- scrollUntilVisible: { element: { text: 'Botika', below: 'Budget, ₱' }, centerElement: false }
+- waitForAnimationToEnd
+- tapOn: { text: 'Botika', below: 'Budget, ₱' }
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
+- tapOn: '\?'
+- inputText: '350'
+- hideKeyboard
 - tapOn: 'Kahit saan malapit'
 - extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
-- tapOn: { text: 'Mercury Drug.*km', index: 0 }
+- tapOn: 'Pindutin para maghanap sa ibang lugar'
+- tapOn: 'Saang bayan o lungsod\?'
+- inputText: 'Marikina'
+- pressKey: Enter
+- waitForAnimationToEnd: { timeout: 7000 }
+- tapOn: { text: 'Marikina, .*', index: 0, optional: true }
+- extendedWaitUntil: { visible: 'Malapit sa: Marikina.*', timeout: 60000 }
+- extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
+- takeScreenshot: s04b-botika
+- waitForAnimationToEnd
+- tapOn: { text: '.*[0-9] km', index: 0 }
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - tapOn: 'Ilagay sa lakad'
+- waitForAnimationToEnd
+- scrollUntilVisible: { element: { text: 'Grocery', below: 'Budget, ₱' }, centerElement: false }
+- waitForAnimationToEnd
+- tapOn: { text: 'Grocery', below: 'Budget, ₱' }
+- extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
+- tapOn: '\?'
+- inputText: '1200'
+- hideKeyboard
+- tapOn: 'Kahit saan malapit'
+- extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
+- tapOn: 'Pindutin para maghanap sa ibang lugar'
+- tapOn: 'Saang bayan o lungsod\?'
+- inputText: 'San Juan'
+- pressKey: Enter
+- waitForAnimationToEnd: { timeout: 7000 }
+- tapOn: { text: 'San Juan, .*', index: 0, optional: true }
+- extendedWaitUntil: { visible: 'Malapit sa: San Juan.*', timeout: 60000 }
+- extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
+- waitForAnimationToEnd
+- tapOn: { text: '.*[0-9] km', index: 0 }
+- extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
+- tapOn: 'Ilagay sa lakad'
+- waitForAnimationToEnd
+- scrollUntilVisible: { element: { text: 'Mall', below: 'Budget, ₱' }, centerElement: false }
+- waitForAnimationToEnd
+- tapOn: { text: 'Mall', below: 'Budget, ₱' }
+- extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
+- tapOn: '\?'
+- inputText: '500'
+- hideKeyboard
+- tapOn: 'Wala pang lugar'
+- extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
+- tapOn: 'Pindutin para maghanap sa ibang lugar'
+- tapOn: 'Saang bayan o lungsod\?'
+- inputText: 'Mandaluyong'
+- pressKey: Enter
+- waitForAnimationToEnd: { timeout: 7000 }
+- tapOn: { text: 'Mandaluyong, .*', index: 0, optional: true }
+- extendedWaitUntil: { visible: 'Malapit sa: Mandaluyong.*', timeout: 60000 }
+- extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
+- takeScreenshot: s04c-mall
+- waitForAnimationToEnd
+- tapOn: { text: '.*[0-9] km', index: 0 }
+- extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
+- tapOn: 'Ilagay sa lakad'
+- waitForAnimationToEnd
+- scroll
 - waitForAnimationToEnd
 - takeScreenshot: s05-build
 - tapOn: 'Ayusin ang ruta'
