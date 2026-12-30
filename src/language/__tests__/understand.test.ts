@@ -1,9 +1,9 @@
 import { bundledRules as RULES } from '@/rules/rules';
 import { readSentence } from '@testing/readSentence';
 import { addPrerequisites } from '../errands';
-import { answerGrammar, parseAnswer, toErrands, understandPrompt } from '../understand';
+import { answerGrammar, parseAnswer, toErrands, understandPrompt, writeAnswer } from '../understand';
 
-const NOTHING = { errands: [], explore: { place: '', likes: [] }, has: [], ride: 'not said' };
+const NOTHING = { errands: [], explore: { place: '', likes: [] }, has: [], ride: '' };
 const stop = (words: string, kind: string, name = '') => ({ words, kind, name });
 const read = (sentence: string, change: object) =>
   toErrands({ ...NOTHING, ...change }, sentence, RULES);
@@ -14,14 +14,14 @@ describe('what the AI is told', () => {
     const grammar = answerGrammar(RULES);
     for (const kind of RULES.kinds) {
       expect(prompt).toContain(kind.name.en);
-      expect(grammar).toContain(JSON.stringify(JSON.stringify(kind.id)));
+      expect(grammar).toContain(JSON.stringify(kind.id));
     }
     for (const { name } of RULES.explore.interests) expect(grammar).toContain(name.en);
   });
 
   it('is shown only examples it could give itself', () => {
     for (const { text, answer } of RULES.examples) {
-      const parsed = parseAnswer(JSON.stringify(answer));
+      const parsed = parseAnswer(writeAnswer(answer));
       expect(parsed).not.toBeNull();
       const { errands, explore, has } = toErrands(parsed!, text, RULES);
       expect(errands).toHaveLength(parsed!.errands.length);
@@ -97,7 +97,7 @@ describe('what the AI answers', () => {
   });
 
   it('refuses an answer in another shape', () => {
-    for (const bad of ['', 'Sorry', '{}', '{"errands":"DFA"}', '[]'])
+    for (const bad of ['', 'Sorry', '{}', '{"about":"errands"}', 'pharmacy: botika'])
       expect(parseAnswer(bad)).toBeNull();
   });
 });

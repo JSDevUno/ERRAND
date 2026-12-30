@@ -153,6 +153,18 @@ const interestSchema = z.object({
   ifKnown: z.array(z.string().max(60)).max(40),
 });
 
+/** What a sentence means, as the AI says it. Parts that were not said stay empty. */
+export const answerSchema = z.object({
+  errands: z
+    .array(z.object({ words: z.string(), kind: z.string(), name: z.string().default('') }))
+    .default([]),
+  explore: z
+    .object({ place: z.string(), likes: z.array(z.string()).default([]) })
+    .default({ place: '', likes: [] }),
+  has: z.array(z.string()).default([]),
+  ride: z.string().default(''),
+});
+
 export const rulesSchema = z
   .object({
     format: z.literal(FORMAT),
@@ -202,8 +214,7 @@ export const rulesSchema = z
       .array(
         z.object({
           text: z.string().max(200),
-          /** The answer in the shape the AI must use. */
-          answer: z.record(z.string(), z.unknown()),
+          answer: answerSchema,
         }),
       )
       .max(6)

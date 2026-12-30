@@ -1,6 +1,6 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 
-import { type BaseRules, OTHER } from '@/rules/schema';
+import { type answerSchema, type BaseRules, OTHER } from '@/rules/schema';
 import type { Errand, Errands } from './errands';
 import { normalise, readDetails } from './reader';
 
@@ -12,91 +12,102 @@ import { normalise, readDetails } from './reader';
 
 const LONGEST_NAME = 40;
 const RIDES = ['commute', 'motor', 'car'] as const;
-const NO_RIDE = 'not said';
 
 /** What a sentence can be about. Deciding this first keeps the rest consistent. */
 const ABOUT = { errands: 'errands', explore: 'explore', both: 'both', nothing: 'nothing' } as const;
+/** Starts of the lines that are not an errand. An errand starts with its kind. */
+const PLACE = 'explore';
+const HAS = 'has';
+const RIDE = 'ride';
 
-const quoted = (text: string): string => JSON.stringify(JSON.stringify(text));
+export type Answer = z.infer<typeof answerSchema>;
+
+const quoted = (text: string): string => JSON.stringify(text);
 const oneOf = (texts: readonly string[]): string => texts.map(quoted).join(' | ');
-/** Joins exact text and rule names into one line of the grammar. */
-const line = (...parts: readonly string[]): string => parts.join(' ');
-const exact = (text: string): string => JSON.stringify(text);
 
 /**
- * Limits the AI to this exact shape while it writes, with no spaces and nothing
- * empty to fill in. Fewer letters to write is what makes it fast on a phone.
+ * Limits the AI to this exact shape while it writes. One short line for each thing
+ * said, and nothing for what was not said: a phone needs time for every letter.
  */
 export function answerGrammar(rules: BaseRules): string {
-  const errands = line(exact('"errands":['), 'errand', '("," errand){0,9}', exact(']'));
-  const explore = line(
-    exact('"explore":{"place":'),
-    'text',
-    exact(',"likes":['),
-    '(like ("," like){0,4})?',
-    exact(']}'),
-  );
-  const about = (value: string): string => exact(`{"about":"${value}"`);
   return [
-    `root ::= (${line(about(ABOUT.errands), exact(','), 'errands')} | ${line(about(ABOUT.explore), exact(','), 'explore')} | ${line(about(ABOUT.both), exact(','), 'errands', exact(','), 'explore')} | ${about(ABOUT.nothing)}) ${exact(',"has":[')} (item ("," item){0,4})? ${exact('],"ride":')} ride ${exact('}')}`,
-    `errands ::= ${errands}`,
-    `explore ::= ${explore}`,
-    `errand ::= ${line(exact('{"words":'), 'text', exact(',"kind":'), 'kind', exact(',"name":'), 'text', exact('}'))}`,
+    `root ::= (${quoted(ABOUT.errands)} errand+ | ${quoted(ABOUT.explore)} place | ${quoted(ABOUT.both)} errand+ place | ${quoted(ABOUT.nothing)}) item{0,5} ride?`,
+    String.raw`errand ::= "\n" kind ": " text (" = " text)?`,
+    String.raw`place ::= "\n${PLACE}: " text (" = " like (", " like){0,4})?`,
+    String.raw`item ::= "\n${HAS}: " (${oneOf(rules.items.map(({ name }) => name.en))})`,
+    String.raw`ride ::= "\n${RIDE}: " (${oneOf(RIDES)})`,
     `kind ::= ${oneOf(rules.kinds.map(({ id }) => id))}`,
     `like ::= ${oneOf(rules.explore.interests.map(({ name }) => name.en))}`,
-    `item ::= ${oneOf(rules.items.map(({ name }) => name.en))}`,
-    `ride ::= ${oneOf([NO_RIDE, ...RIDES])}`,
-    String.raw`text ::= "\"" [^"\\\x00-\x1F]{0,60} "\""`,
+    String.raw`text ::= [^=\n]{1,60}`,
   ].join('\n');
 }
 
-const answerSchema = z.object({
-  errands: z.array(z.object({ words: z.string(), kind: z.string(), name: z.string() })).default([]),
-  explore: z
-    .object({ place: z.string(), likes: z.array(z.string()) })
-    .default({ place: '', likes: [] }),
-  has: z.array(z.string()),
-  ride: z.string(),
-});
-type Answer = z.infer<typeof answerSchema>;
-
-/** "natural/hot_spring" on the map is "hot spring" to a reader. */
-const readable = (preset: string): string => (preset.split('/').pop() ?? '').replace(/_/g, ' ');
-
-export function understandPrompt(rules: BaseRules): string {
-  const kinds = rules.kinds.map(({ id, name, services }) => {
-    const about = services.map((service) => service.name.en).join(', ');
-    return `${id} (${name.en}, ${name.fil}${about ? `: ${about}` : ''})`;
-  });
-  const likes = rules.explore.interests.map(
-    ({ name, presets, ifKnown }) =>
-      `${name.en} (${[...new Set([...presets, ...ifKnown].map(readable))].join(', ')})`,
-  );
-  const examples = rules.examples.map(
-    ({ text, answer }) => `Example: "${text}"\n${JSON.stringify(answer)}`,
-  );
-  return `You read a Filipino, English, or Taglish sentence about where someone will go. Answer in JSON.
-- "about": "errands" for things to do or places to stop at, "explore" when they want to look around or have a holiday in a town, province, or island, "both", or "nothing" when they are not going anywhere.
-- "errands": each errand or stop, once, in order. "words" is copied exactly from the sentence. "kind" is the closest kind. Use "other" when none fits.
-- "name": the name of the exact shop, place, or person, or which meal it is (${rules.meals.map((meal) => meal.name.fil).join(', ')}). Empty when not said.
-- "explore": "place" is the town, province, or island. "likes" is what they want to find there. Those are not errands.
-- "has": papers or things they say they already have. "ride": how they say they will travel.
-- One stop for one errand: paying two bills is one stop, and an item and the office that gives it are one stop.
-- A day, a time, a budget, going home, or how they travel is not an errand.
-- Never add anything the person did not say.
-Kinds: ${kinds.join(', ')}.
-Likes: ${likes.join(', ')}.
-${examples.join('\n')}`;
+/** The lines the AI should write for an answer. */
+export function writeAnswer({ errands, explore, has, ride }: Answer): string {
+  const about = explore.place
+    ? errands.length > 0
+      ? ABOUT.both
+      : ABOUT.explore
+    : errands.length > 0
+      ? ABOUT.errands
+      : ABOUT.nothing;
+  const line = (start: string, words: string, more: string): string =>
+    `${start}: ${words}${more ? ` = ${more}` : ''}`;
+  return [
+    about,
+    ...errands.map(({ kind, words, name }) => line(kind, words, name)),
+    ...(explore.place ? [line(PLACE, explore.place, explore.likes.join(', '))] : []),
+    ...has.map((item) => line(HAS, item, '')),
+    ...(RIDES.some((known) => known === ride) ? [line(RIDE, ride, '')] : []),
+  ].join('\n');
 }
 
 /** Null when the answer is not in the agreed shape. */
-export function parseAnswer(answer: string): Answer | null {
-  try {
-    const result = answerSchema.safeParse(JSON.parse(answer));
-    return result.success ? result.data : null;
-  } catch {
-    return null;
+export function parseAnswer(text: string): Answer | null {
+  const [about = '', ...lines] = text.trim().split('\n');
+  if (!Object.values<string>(ABOUT).includes(about)) return null;
+  const answer: Answer = { errands: [], explore: { place: '', likes: [] }, has: [], ride: '' };
+  for (const line of lines) {
+    const match = /^([^:]+): ([^=]*[^= ])(?: = (.*))?$/.exec(line.trim());
+    if (!match) continue;
+    const [, start = '', words = '', more = ''] = match;
+    if (start === PLACE) answer.explore = { place: words, likes: more.split(', ').filter(Boolean) };
+    else if (start === HAS) answer.has.push(words);
+    else if (start === RIDE) answer.ride = words;
+    else answer.errands.push({ kind: start, words, name: more });
   }
+  return answer;
+}
+
+/** "natural/hot_spring" on the map is "hot spring" to a reader. */
+const readable = (preset: string): string => (preset.split('/').pop() ?? '').replace(/_/g, ' ');
+const unique = (texts: readonly string[]): string[] => [...new Set(texts)];
+
+/**
+ * The phone reads this once and keeps it, so it stays the same for every sentence.
+ */
+export function understandPrompt(rules: BaseRules): string {
+  const kinds = rules.kinds.map(({ id, name, services }) => {
+    const about = unique([name.en, name.fil, ...services.map((service) => service.name.en)]);
+    return `${id} (${about.join(', ')})`;
+  });
+  const likes = rules.explore.interests.map(
+    ({ name, presets, ifKnown }) =>
+      `${name.en} (${unique([...presets, ...ifKnown].map(readable)).join(', ')})`,
+  );
+  const examples = rules.examples.map(({ text, answer }) => `"${text}"\n${writeAnswer(answer)}`);
+  return `You read a Filipino, English, or Taglish sentence about where someone will go. Answer in short lines.
+First line: "${ABOUT.errands}" for things to do or places to stop at, "${ABOUT.explore}" when they want to look around or have a holiday in a town, province, or island, "${ABOUT.both}", or "${ABOUT.nothing}" when they are not going anywhere.
+Then one line for each errand or stop, once, in order: the closest kind, then words copied exactly from the sentence. Use "${OTHER}" when no kind fits. Add "= name" only for the name of an exact shop, place, or person, or which meal it is (${rules.meals.map((meal) => meal.name.fil).join(', ')}).
+"${PLACE}: " the town, province, or island, then "= " what they want to find there. Those are not errands.
+"${HAS}: " a paper or thing they say they already have. "${RIDE}: " how they say they will travel.
+One stop for one errand: paying two bills is one stop, and an item and the office that gives it are one stop.
+A day, a time, a budget, going home, or how they travel is not an errand.
+Never add anything the person did not say.
+Kinds: ${kinds.join(', ')}.
+Likes: ${likes.join(', ')}.
+Examples:
+${examples.join('\n\n')}`;
 }
 
 const compact = (text: string): string => normalise(text).replace(/[^\p{L}\p{N}' -]/gu, ' ');

@@ -1,9 +1,10 @@
 import { normalise } from '@/language/reader';
+import { writeAnswer } from '@/language/understand';
 import vocabulary from './words.json';
 
 /**
  * Stands in for the AI in tests, where a 2.7 GB model cannot run. It answers in the
- * same JSON shape for the sentences the tests use. The app never contains this file.
+ * same lines for the sentences the tests use. The app never contains this file.
  */
 
 const word = (pattern: string): string => String.raw`(?<![\w-])(?:${pattern})(?!\w)`;
@@ -82,7 +83,7 @@ export function standInAnswer(sentence: string): string {
   const visit = /(?:pupunta|punta|dadaan)(?: ako)? sa (?<name>[a-z]\w*)/.exec(text);
   const isOther = stops.length === 0 && visit?.groups?.name;
 
-  return JSON.stringify({
+  return writeAnswer({
     errands: [
       ...stops.map(({ id, words }) => ({
         words,
@@ -97,6 +98,6 @@ export function standInAnswer(sentence: string): string {
     ],
     explore: { place: asSaid(place), likes: likes.map(({ id }) => id) },
     has,
-    ride: ride?.[0] ?? 'not said',
+    ride: ride?.[0] ?? '',
   });
 }

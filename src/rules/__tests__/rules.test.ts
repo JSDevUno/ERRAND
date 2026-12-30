@@ -45,7 +45,7 @@ describe('combining values', () => {
       kinds: [mine({ id: 'my-1', name: 'Mananahi' })],
     });
     expect(understandPrompt(rules)).toContain('my-1 (Mananahi');
-    expect(answerGrammar(rules)).toContain(String.raw`\"my-1\"`);
+    expect(answerGrammar(rules)).toContain('"my-1"');
   });
 
   it('treats a kind that no longer exists as a plain stop', () => {
