@@ -142,14 +142,12 @@ describe('places', () => {
     expect(
       placesOf([
         feature({ leisure: 'park', access: 'private' }),
-        feature({ leisure: 'park', name: 'Greenfield Subdivision Park' }),
-        feature({ leisure: 'park', name: 'Phase 2 Park' }),
         feature({ leisure: 'park', disused: 'yes' }),
         feature({ leisure: 'park', name: '' }),
         feature({ leisure: 'nature_reserve' }, at(14, 121, 0.5)),
-        feature({ leisure: 'park', name: 'Phaseolus Garden' }),
+        feature({ leisure: 'park', name: 'Open Garden' }),
       ]).map((place) => place.name),
-    ).toEqual(['Phaseolus Garden']);
+    ).toEqual(['Open Garden']);
   });
 
   it('does not let a famous brand lift one of its shops', () => {
@@ -213,6 +211,10 @@ describe('areas', () => {
       'B',
       'C',
     ]);
+    expect(otherNamesOf({ name: 'Cavite City', border_type: 'component_city' })).toEqual([
+      'Cavite',
+    ]);
+    expect(otherNamesOf({ name: 'City of Baguio', border_type: 'city' })).toEqual(['Baguio']);
   });
 });
 

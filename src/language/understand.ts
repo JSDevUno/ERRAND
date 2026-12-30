@@ -168,7 +168,8 @@ export function toErrands(answer: Answer, text: string, rules: BaseRules): Erran
 }
 
 /**
- * Gives each time to the errand it was said with. The closest pairs go first, so
+ * Gives each time to the errand it was said with. Pairs in the same part of the
+ * sentence go first, so
  * "meeting ng 10, lunch ng 12" cannot mix them up. A sentence end keeps them apart.
  */
 function giveTimes(
@@ -176,14 +177,21 @@ function giveTimes(
   times: readonly { at: number; from: number }[],
   sentence: string,
 ): void {
+  const between = (a: number, b: number): string => sentence.slice(Math.min(a, b), Math.max(a, b));
   const pairs = times.flatMap((time) =>
-    errands.map((errand) => ({ time, errand, gap: Math.abs(errand.from - time.from) })),
+    errands
+      .filter((errand) => !/[.;\n]/.test(between(errand.from, time.from)))
+      .map((errand) => ({
+        time,
+        errand,
+        isApart: /,| (?:tapos|then) /.test(between(errand.from, time.from)),
+        gap: Math.abs(errand.from - time.from),
+      })),
   );
-  const isTogether = (a: number, b: number): boolean =>
-    !/[.;\n]/.test(sentence.slice(Math.min(a, b), Math.max(a, b)));
   const used = new Set<object>();
-  for (const { time, errand } of pairs.sort((a, b) => a.gap - b.gap)) {
-    if (errand.at !== null || used.has(time) || !isTogether(errand.from, time.from)) continue;
+  pairs.sort((a, b) => Number(a.isApart) - Number(b.isApart) || a.gap - b.gap);
+  for (const { time, errand } of pairs) {
+    if (errand.at !== null || used.has(time)) continue;
     errand.at = time.at;
     used.add(time);
   }

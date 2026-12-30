@@ -27,7 +27,7 @@ export interface Ai {
 export const MODEL = {
   repo: 'unsloth/Qwen3.5-4B-GGUF',
   file: 'Qwen3.5-4B-Q4_K_M.gguf',
-  sha256: 'PENDING',
+  sha256: '00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4',
   sizeLabel: '2.7 GB',
   /** Phones sold as "6 GB" report a little over 5 GB. */
   minMemoryBytes: 5_000_000_000,

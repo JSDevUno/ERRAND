@@ -5,16 +5,34 @@ appId: io.github.jsdevuno.lakad
     clearState: true
     permissions: { all: deny }
 - extendedWaitUntil:
-    visible: 'WALA PANG LAKAD|Wala pang lakad'
+    visible: 'Saan tayo\?'
     timeout: 60000
 - takeScreenshot: 1-home
+# The AI is a 2.7 GB download, so this trip is built by tapping.
+- assertVisible: '.*2.7 GB ang download.*'
+- tapOn: 'Mamaya na'
 - tapOn: 'Sabihin'
-- tapOn: 'Saan ka pupunta?'
-- inputText: 'Bukas, botika tapos grocery'
-- hideKeyboard
-- assertVisible: '2 hinto ang nakuha'
+- assertVisible: 'Pindutin na lang ang mga hinto'
 - takeScreenshot: 2-speak
-- tapOn: 'Tama, tuloy'
+- tapOn: 'Pindutin na lang ang mga hinto'
+- assertVisible: 'Buuin ang lakad'
+- scrollUntilVisible:
+    element: 'Magdagdag'
+- tapOn: 'Magdagdag'
+- scrollUntilVisible:
+    element: 'Botika'
+- tapOn: 'Botika'
+- tapOn: 'Ilagay sa lakad'
+- scrollUntilVisible:
+    element: 'Magdagdag'
+- tapOn: 'Magdagdag'
+- scrollUntilVisible:
+    element: 'Grocery'
+- tapOn: 'Grocery'
+- tapOn: 'Ilagay sa lakad'
+- scrollUntilVisible:
+    element: 'Pumili kung saan ka aalis'
+    direction: UP
 - tapOn: 'Pumili kung saan ka aalis'
 - tapOn: 'Cubao, Quezon City'
 - tapOn: 'Ayusin ang ruta'
@@ -111,3 +129,22 @@ appId: io.github.jsdevuno.lakad
 - takeScreenshot: 14-done
 - tapOn: 'Balik sa simula'
 - assertVisible: 'Saan tayo\?'
+
+# Finds a real place online, picks one sight, and puts it in a trip.
+- tapOn: 'Gumala.*'
+- tapOn: 'Saan mo gustong gumala\?'
+- inputText: 'Tagaytay'
+- hideKeyboard
+- tapOn: 'Hanapin'
+- extendedWaitUntil:
+    visible: 'Mula sa OpenStreetMap.*|.*Mula sa OpenStreetMap.*'
+    timeout: 60000
+- takeScreenshot: 15-explore
+- scrollUntilVisible:
+    element: 'Isama'
+- tapOn:
+    text: 'Isama'
+    index: 0
+- tapOn: 'Idagdag ang 1 lugar'
+- assertVisible: 'Buuin ang lakad'
+- takeScreenshot: 16-explore-trip

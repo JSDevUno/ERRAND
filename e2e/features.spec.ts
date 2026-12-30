@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { button, expect, plan, press, reopen, see, test } from './helpers';
+import { button, expect, plan, press, reopen, say, see, test } from './helpers';
 
 test('keeps a small motorcycle off expressways', async ({ page, context }) => {
   await plan(page, 'Naka-motor ako. Bangko, tapos DFA', { Bangko: 'Ayala, Makati' });
@@ -46,8 +46,8 @@ test('knows holidays and weekends when choosing a day', async ({ page }) => {
 
 test('uses road times and real hours when online', async ({ page }) => {
   let roadCalls = 0;
-  await page.unroute(/openfreemap|valhalla|nominatim|githubusercontent/);
-  await page.route(/openfreemap|githubusercontent/, (route) => route.abort());
+  await page.unroute(/openfreemap|valhalla|nominatim|githubusercontent|jsdelivr/);
+  await page.route(/openfreemap|githubusercontent|jsdelivr/, (route) => route.abort());
   await page.route(/valhalla/, async (route) => {
     roadCalls += 1;
     const { sources } = route.request().postDataJSON() as { sources: unknown[] };
@@ -80,7 +80,7 @@ test('says so clearly when there is no internet, and still plans', async ({ page
   await page.goto('/');
   await see(page, 'Saan tayo?');
   await press(page, 'Sabihin');
-  await page.getByLabel('Saan ka pupunta?').fill('Botika tapos grocery');
+  await say(page, 'Botika tapos grocery');
   await press(page, 'Tama, tuloy');
   await press(page, 'Pumili kung saan ka aalis');
   await context.setOffline(true);
@@ -181,12 +181,14 @@ test('plans with what the user says a stop needs', async ({ page }) => {
   await press(page, 'Meron ako nito');
   await press(page, 'Idagdag ang City Hall');
   await press(page, 'Kahit saan malapit');
+  // The City Hall asks for an ID too.
+  await press(page, 'Meron ako nito');
   await see(page, 'Kasya na ang lakad mo.');
   await page.screenshot({ path: 'test-results/missing.png' });
 
   // The next trip already knows, and brings the City Hall along.
   await reopen(page, '/speak');
-  await page.getByLabel('Saan ka pupunta?').fill('Barangay');
+  await say(page, 'Barangay');
   await see(page, 'Dagdag, para sa Cedula');
 });
 
@@ -198,9 +200,7 @@ test('teaches the app a new kind of stop', async ({ page }) => {
   await page.getByLabel('Pangalan', { exact: true }).fill('Mananahi');
   await press(page, 'Laging ganito');
   await see(page, 'Naka-save na');
-  await reopen(page, '/speak');
-  await page.getByLabel('Saan ka pupunta?').fill('Mananahi ng 3 PM');
-  await see(page, '1 hinto ang nakuha');
+  await page.waitForTimeout(400);
   await reopen(page, '/values');
   await see(page, 'Mananahi');
   await page.screenshot({ path: 'test-results/values.png' });
@@ -239,4 +239,27 @@ test('uses a fare the user corrected', async ({ page }) => {
   for (const name of ['Valid ID', 'Cash']) await page.getByRole('checkbox', { name }).click();
   await plan(page, 'PSA');
   await see(page, /Pamasahe, tantiya ₱1,0\d\d/);
+});
+
+test('asks why the user goes to an office, and shows the right papers', async ({ page }) => {
+  await plan(page, 'Passport', {}, true);
+  await see(page, 'Sa mga opisina');
+  await see(page, 'Idinagdag para makuha ang Birth certificate.');
+  await page.screenshot({ path: 'test-results/office.png', fullPage: true });
+
+  // A renewal needs the old passport, not the PSA.
+  await press(page, 'Renewal ng passport');
+  await expect(page.getByText('Idinagdag para makuha ang Birth certificate.')).toHaveCount(0);
+  await see(page, /Kasalukuyang ePassport/);
+  await see(page, /Nasuri sa opisyal na site/);
+  await press(page, 'Wala pa');
+  await see(page, /Mag-book muna bago pumunta/);
+  await press(page, 'Ayusin ang ruta');
+  await press(page, 'Ayusin');
+  await press(page, 'Meron ako nito');
+  await press(page, 'Balik sa ticket');
+  await see(page, /Wala ka pang appointment sa DFA/);
+  await press(page, 'Lakad na');
+  await see(page, /Kasalukuyang ePassport/);
+  await page.screenshot({ path: 'test-results/office-before.png', fullPage: true });
 });

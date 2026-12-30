@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { depart, expect, planPassport, press, reopen, see, test } from './helpers';
+import { depart, expect, planPassport, press, reopen, see, serveLists, test } from './helpers';
 
 const SIZES = {
   'small phone': { width: 320, height: 568 },
@@ -128,7 +128,10 @@ for (const language of ['fil', 'en'] as const) {
   test(`every screen fits every size, ${language}`, async ({ page }) => {
     test.setTimeout(900_000);
     const report: string[] = [];
+    await serveLists(page);
     await planPassport(page);
+    // From here on, the way it looks before the AI is downloaded.
+    await page.addInitScript(() => Object.assign(window, { isAiMissing: true }));
     const id = page.url().split('/').pop()!;
     await reopen(page, `/build/${id}`);
     await press(page, 'DFA');
@@ -156,6 +159,11 @@ for (const language of ['fil', 'en'] as const) {
         `/stop/${id}?stop=${stop}`,
         `/needs/${id}?stop=${stop}&side=needs`,
         `/place/${id}?for=${stop}`,
+        `/ask/${id}`,
+        `/explore/${id}`,
+        `/explore/${id}?q=Tagaytay`,
+        `/explore/${id}?q=San%20Jose`,
+        `/explore/${id}?q=Tagatay`,
       ],
       report,
     );

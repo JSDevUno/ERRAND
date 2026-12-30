@@ -1,11 +1,29 @@
-name: Temporary model check
+name: Temporary final checks
 on: { push: { branches: [emulator-check] } }
-permissions: { contents: read }
+permissions: { contents: write, actions: read }
 jobs:
-  file:
+  places:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node tools/explore/build.ts out
       - run: |
-          curl -fsS https://huggingface.co/api/models/unsloth/Qwen3.5-4B-GGUF/tree/main | jq -c '.[]|select(.path=="Qwen3.5-4B-Q4_K_M.gguf")|["SHA",.path,.size,.lfs.oid]'
-          curl -sSL -o piece -H 'Range: bytes=100-1099' -w 'SHA range %{http_code} %{size_download}\n' https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf
-          curl -fsS https://huggingface.co/api/models/unsloth/Qwen3.5-4B-GGUF | jq -c '["SHA",.cardData.license,.cardData.base_model]'
+          cd out
+          git init -q -b explore-data && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Places to visit, $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" explore-data
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          docker run -d --name llama -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf unsloth/Qwen3.5-4B-GGUF:Q4_K_M --no-mmproj -c 3072 -np 1 --host 0.0.0.0 --jinja
+          for i in $(seq 400); do curl -fs http://127.0.0.1:8080/health >/dev/null && break; sleep 2; done
+          npx --yes tsx eval/eval.ts || docker logs llama | tail -30
