@@ -73,6 +73,9 @@ appId: io.github.jsdevuno.lakad
 - takeScreenshot: t22-days
 - tapOn: 'Use this day'
 - waitForAnimationToEnd: { timeout: 12000 }
+- takeScreenshot: t22-fits
+- tapOn: 'Back to ticket'
+- waitForAnimationToEnd: { timeout: 9000 }
 - takeScreenshot: t23-ticket
 - tapOn: 'Map'
 - waitForAnimationToEnd: { timeout: 20000 }
