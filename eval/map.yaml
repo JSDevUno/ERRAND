@@ -1,0 +1,50 @@
+appId: io.github.jsdevuno.lakad
+---
+- launchApp: { clearState: true, permissions: { all: deny } }
+- extendedWaitUntil: { visible: 'Saan tayo\?', timeout: 60000 }
+- tapOn: 'Buuin'
+- tapOn: 'Pumili kung saan ka aalis'
+- tapOn: 'Cubao, Quezon City'
+- scrollUntilVisible: { element: 'Magdagdag' }
+- tapOn: 'Magdagdag'
+- scrollUntilVisible: { element: 'Kape', centerElement: true }
+- waitForAnimationToEnd
+- tapOn: 'Kape'
+- extendedWaitUntil: { visible: '[0-9]+ nahanap, una ang pinakamalapit.*', timeout: 30000 }
+- takeScreenshot: m1-kape
+- tapOn: 'Pangalan ng Kape'
+- inputText: 'starbucks'
+- pressKey: Enter
+- extendedWaitUntil: { visible: 'Starbucks.*', timeout: 30000 }
+- takeScreenshot: m2-starbucks
+- tapOn: { text: 'Starbucks.*', index: 0 }
+- extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
+- takeScreenshot: m3-stop
+- tapOn: 'Ilagay sa lakad'
+- scrollUntilVisible: { element: 'Magdagdag' }
+- tapOn: 'Magdagdag'
+- scrollUntilVisible: { element: 'Botika', centerElement: true }
+- waitForAnimationToEnd
+- tapOn: 'Botika'
+- extendedWaitUntil: { visible: '[0-9]+ nahanap, una ang pinakamalapit.*', timeout: 30000 }
+- takeScreenshot: m4-botika
+- tapOn: 'Pindutin para maghanap sa ibang lugar'
+- tapOn: 'Saang bayan o lungsod\?'
+- inputText: 'Tagaytay'
+- pressKey: Enter
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: m5-tagaytay
+- tapOn: 'Kahit saan malapit'
+- tapOn: 'Ilagay sa lakad'
+- tapOn: 'Ayusin ang ruta'
+- extendedWaitUntil: { visible: 'Ito ang ruta mo', timeout: 30000 }
+- takeScreenshot: m6-ticket
+- tapOn: 'Mapa'
+- waitForAnimationToEnd: { timeout: 20000 }
+- takeScreenshot: m7-map-3d
+- tapOn: '2D'
+- waitForAnimationToEnd: { timeout: 15000 }
+- takeScreenshot: m8-map-2d
+- tapOn: '3D'
+- waitForAnimationToEnd: { timeout: 15000 }
+- takeScreenshot: m9-map-3d-again

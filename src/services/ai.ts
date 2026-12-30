@@ -223,12 +223,14 @@ export const ai: Ai = {
   async read(text, rules): Promise<Errands | null> {
     const sentence = clean(text);
     const answer = await run(rules, async (loaded, { opening, closing }) => {
+      const t0 = Date.now();
       const result = await loaded.completion({
         prompt: opening + sentence + closing,
         temperature: 0,
         n_predict: MAX_ANSWER_TOKENS,
         grammar: answerGrammar(rules),
       });
+      console.error('DIAG ' + (Date.now() - t0) + ' ms ' + JSON.stringify(result.text) + JSON.stringify(result.timings));
       return parseAnswer(result.text);
     });
     return answer && toErrands(answer, sentence, rules);

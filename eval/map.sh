@@ -1,0 +1,7 @@
+#!/bin/sh
+adb shell settings put global hide_error_dialogs 1
+adb install app.apk
+adb emu geo fix 121.0437 14.6760
+maestro test eval/map.yaml && echo 'PHONE passed' || echo 'PHONE failed'
+adb logcat -d -v time ReactNativeJS:V Mbgl:E AndroidRuntime:E '*:S' | tail -n 25 | cut -c1-400
+python3 eval/shots.py

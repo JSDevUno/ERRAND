@@ -1,0 +1,17 @@
+appId: io.github.jsdevuno.lakad
+---
+- launchApp: { permissions: { all: deny } }
+- extendedWaitUntil: { visible: 'Inihahanda ang AI, .*', timeout: 90000 }
+- takeScreenshot: a1-preparing
+- extendedWaitUntil: { visible: 'Inihahanda ang AI, [2-9][0-9]%.*', timeout: 400000 }
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: 'Inihahanda ang AI, [2-9][0-9]%.*', timeout: 90000 }
+- extendedWaitUntil: { notVisible: 'AI ng E-Lakad', timeout: 900000 }
+- tapOn: 'Sabihin'
+- tapOn: 'Saan ka pupunta?'
+- inputText: 'Bukas, botika ng 10 AM tapos grocery'
+- hideKeyboard
+- tapOn: 'Intindihin'
+- extendedWaitUntil: { visible: '2 hinto ang nakuha', timeout: 200000 }
+- assertVisible: '10:00 AM, eksakto'
