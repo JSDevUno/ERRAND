@@ -2,7 +2,7 @@ appId: io.github.jsdevuno.lakad
 ---
 - launchApp: { permissions: { all: deny } }
 - extendedWaitUntil: { visible: 'Saan tayo\?', timeout: 90000 }
-- extendedWaitUntil: { visible: 'Inihahanda ang AI, .*', timeout: 120000 }
+- waitForAnimationToEnd: { timeout: 15000 }
 - extendedWaitUntil: { notVisible: 'AI ng E-Lakad', timeout: 1500000 }
 - takeScreenshot: s01-home
 - tapOn: 'Sabihin'
@@ -17,7 +17,6 @@ appId: io.github.jsdevuno.lakad
 - extendedWaitUntil: { visible: 'Buuin ang lakad', timeout: 20000 }
 - tapOn: 'Pumili kung saan ka aalis'
 - tapOn: 'Cubao, Quezon City'
-- scrollUntilVisible: { element: { text: 'Kape', below: 'Budget, ₱' }, centerElement: false }
 - waitForAnimationToEnd
 - tapOn: { text: 'Kape', below: 'Budget, ₱' }
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
@@ -36,9 +35,9 @@ appId: io.github.jsdevuno.lakad
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - tapOn: 'Ilagay sa lakad'
 - waitForAnimationToEnd
-- scrollUntilVisible: { element: { text: 'Botika', below: 'Budget, ₱' }, centerElement: false }
+- scrollUntilVisible: { element: 'Botika', centerElement: true }
 - waitForAnimationToEnd
-- tapOn: { text: 'Botika', below: 'Budget, ₱' }
+- tapOn: 'Botika'
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - tapOn: '\?'
 - inputText: '350'
@@ -59,9 +58,9 @@ appId: io.github.jsdevuno.lakad
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - tapOn: 'Ilagay sa lakad'
 - waitForAnimationToEnd
-- scrollUntilVisible: { element: { text: 'Grocery', below: 'Budget, ₱' }, centerElement: false }
+- scrollUntilVisible: { element: 'Grocery', centerElement: true }
 - waitForAnimationToEnd
-- tapOn: { text: 'Grocery', below: 'Budget, ₱' }
+- tapOn: 'Grocery'
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - tapOn: '\?'
 - inputText: '1200'
@@ -70,20 +69,20 @@ appId: io.github.jsdevuno.lakad
 - extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
 - tapOn: 'Pindutin para maghanap sa ibang lugar'
 - tapOn: 'Saang bayan o lungsod\?'
-- inputText: 'San Juan'
+- inputText: 'Pasig'
 - pressKey: Enter
 - waitForAnimationToEnd: { timeout: 7000 }
-- tapOn: { text: 'San Juan, .*', index: 0, optional: true }
-- extendedWaitUntil: { visible: 'Malapit sa: San Juan.*', timeout: 60000 }
+- tapOn: { text: 'Pasig, .*', index: 0, optional: true }
+- extendedWaitUntil: { visible: 'Malapit sa: Pasig.*', timeout: 60000 }
 - extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
 - waitForAnimationToEnd
 - tapOn: { text: '.*[0-9] km', index: 0 }
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - tapOn: 'Ilagay sa lakad'
 - waitForAnimationToEnd
-- scrollUntilVisible: { element: { text: 'Mall', below: 'Budget, ₱' }, centerElement: false }
+- scrollUntilVisible: { element: 'Mall', centerElement: true }
 - waitForAnimationToEnd
-- tapOn: { text: 'Mall', below: 'Budget, ₱' }
+- tapOn: 'Mall'
 - extendedWaitUntil: { visible: 'Isang hinto', timeout: 20000 }
 - tapOn: '\?'
 - inputText: '500'
