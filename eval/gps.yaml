@@ -1,0 +1,12 @@
+appId: io.github.jsdevuno.lakad
+---
+- launchApp: { clearState: true, permissions: { all: unset } }
+- extendedWaitUntil: { visible: 'Saan tayo\?', timeout: 60000 }
+- tapOn: { text: 'Buuin', index: 0 }
+- scrollUntilVisible: { element: 'Magdagdag' }
+- tapOn: 'Magdagdag'
+- tapOn: 'DFA'
+- tapOn: 'Malapit sa akin'
+- extendedWaitUntil: { visible: '.*(While using|WHILE USING).*', timeout: 15000 }
+- tapOn: '.*(While using|WHILE USING).*'
+- extendedWaitUntil: { visible: '[0-9]+ nahanap.*', timeout: 60000 }
