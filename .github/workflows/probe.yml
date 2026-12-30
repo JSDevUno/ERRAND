@@ -1,23 +1,37 @@
-name: Temporary AI speed and score
+name: Temporary quick AI test
 on: { push: { branches: [emulator-check] } }
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
-  score:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { size: 4B, on: ubuntu-latest }
-    name: score ${{ matrix.size }} ${{ matrix.on }}
-    runs-on: ${{ matrix.on }}
-    timeout-minutes: 45
+  fast:
+    strategy: { fail-fast: false, matrix: { part: [ai, map] } }
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh run download 52686687309 -R JSDevUno/ERRAND -n lakad-apk -D apk; A=$(find apk -name '*.apk' | head -1)
+          mkdir -p out/assets
+          npx expo export:embed --platform android --dev false --minify true --reset-cache --entry-file node_modules/expo-router/entry.js --bundle-output out/js.bundle --assets-dest out/res
+          H=$(find node_modules -path '*linux64-bin/hermesc' | head -1); echo "$H"
+          $H -emit-binary -O -out out/assets/index.android.bundle out/js.bundle 2>/dev/null
+          cp "$A" un.apk; (cd out && zip -0 ../un.apk assets/index.android.bundle)
+          B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          zip -d un.apk 'META-INF/*.SF' 'META-INF/*.RSA' >/dev/null || true
+          $B/zipalign -p -f 4 un.apk al.apk
+          keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias a -keyalg RSA -validity 1000 -dname CN=t
+          $B/apksigner sign --ks k.jks --ks-pass pass:android --out app.apk al.apk && ls -la app.apk
+          pip install pillow --break-system-packages -q || true
+          [ ${{ matrix.part }} = map ] || curl -fsSL -o model.gguf https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf
       - run: |
-          docker run -d --name llama -p 8080:8080 ghcr.io/ggml-org/llama.cpp:server -hf unsloth/Qwen3.5-${{ matrix.size }}-GGUF:Q4_K_M --no-mmproj -c 3072 -np 1 --host 0.0.0.0 --jinja
-          for i in $(seq 400); do curl -fs http://127.0.0.1:8080/health >/dev/null && break; sleep 2; done
-          npx --yes tsx eval/eval.ts || docker logs llama | tail -30
-          docker logs llama 2>&1 | grep -a "prompt eval time" | head -1 | sed 's/^/EV /'
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, arch: x86_64, target: default, profile: pixel_6, cores: 4, ram-size: "${{ matrix.part == 'ai' && '7168M' || '4096M' }}", disk-size: 12000M, script: 'sh eval/${{ matrix.part }}.sh' }
