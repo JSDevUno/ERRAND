@@ -8,10 +8,9 @@ appId: io.github.jsdevuno.lakad
     visible: 'Saan tayo\?'
     timeout: 60000
 - takeScreenshot: 1-home
-# The AI is a 2.7 GB download, so this trip is built by tapping.
-- assertVisible: '.*2.7 GB ang download.*'
-- tapOn: 'Mamaya na'
+# This test phone has too little memory for the AI, so the trip is built by tapping.
 - tapOn: 'Sabihin'
+- assertVisible: 'Kulang ang memory ng phone na ito.*'
 - assertVisible: 'Pindutin na lang ang mga hinto'
 - takeScreenshot: 2-speak
 - tapOn: 'Pindutin na lang ang mga hinto'

@@ -80,18 +80,20 @@ which area the user wants to explore, what they like there, what they already ha
 and how they travel.
 
 - There are no word lists. The model knows Filipino and English, and gets the choices
-  the app can act on from `rules.json`. Its answer must match a fixed JSON shape.
+  the app can act on from `rules.json`. A grammar limits its answer to one exact shape,
+  written without spaces, because every letter costs time on a phone.
 - Anything it says that is not in the sentence is dropped.
 - Clock times, days, amounts, and "kung kaya" are read by grammar in `reader.ts`,
   because a wrong time breaks a plan.
 - A\* makes the plan, never the AI.
 
-On 40 sentences written after its instructions were finished, it read 34 correctly.
-The word lists it replaced read 16. Other models tried: Gemma 4 E2B (22), and
-Qwen3 1.7B, Qwen3.5 2B, Granite 4.2 3B, LFM3 1.7B, which were clearly worse.
+On 30 sentences written after everything else was finished, it read 22 completely
+right. The word lists it replaced read 8. On all 147 test sentences it is 119 against
+88. Other models tried, all worse: Gemma 4 E2B, SEA-LION 4.5 E2B, Granite 4.2 3B,
+Qwen3.5 2B, Qwen3 1.7B, LFM3 1.7B.
 
-The app offers the download on the first day. It arrives in pieces, so a lost
-connection or a closed app only costs one piece. Phones with less than about 6 GB of
+The app offers the download on the first day. It continues where it stopped after a
+lost connection or a closed app. Phones with less than about 6 GB of
 memory cannot run it. There, and before the download, stops are added by tapping.
 
 Tests use `testing/standInAi.ts` instead of the model. The app never contains it.

@@ -1,7 +1,7 @@
 import { bundledRules as RULES } from '@/rules/rules';
 import { readSentence } from '@testing/readSentence';
 import { addPrerequisites } from '../errands';
-import { answerJsonSchema, parseAnswer, toErrands, understandPrompt } from '../understand';
+import { answerGrammar, parseAnswer, toErrands, understandPrompt } from '../understand';
 
 const NOTHING = { errands: [], explore: { place: '', likes: [] }, has: [], ride: 'not said' };
 const stop = (words: string, kind: string, name = '') => ({ words, kind, name });
@@ -11,12 +11,12 @@ const read = (sentence: string, change: object) =>
 describe('what the AI is told', () => {
   it('gets every choice from the rules', () => {
     const prompt = understandPrompt(RULES);
-    const schema = JSON.stringify(answerJsonSchema(RULES));
+    const grammar = answerGrammar(RULES);
     for (const kind of RULES.kinds) {
       expect(prompt).toContain(kind.name.en);
-      expect(schema).toContain(`"${kind.id}"`);
+      expect(grammar).toContain(JSON.stringify(JSON.stringify(kind.id)));
     }
-    for (const { name } of RULES.explore.interests) expect(schema).toContain(name.en);
+    for (const { name } of RULES.explore.interests) expect(grammar).toContain(name.en);
   });
 
   it('is shown only examples it could give itself', () => {

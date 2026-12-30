@@ -47,8 +47,8 @@ if the step "Build the APK" is green.
 - [x] A\* planner: hours, budget, items, vehicle rules, coding, holidays, commuting,
       Plan B, best day, and ways to make a trip fit
 - [x] A\* compared with every possible order on 3,000 random trips
-- [x] One AI on the phone understands sentences. No word lists. 34 of 40 new sentences right,
-      against 16 for the word lists it replaced
+- [x] One AI on the phone understands sentences. No word lists. 22 of 30 new sentences right,
+      against 8 for the word lists it replaced
 - [x] Saved trips, items, settings, and learned times (SQLite)
 - [x] All app screens, in Filipino and English
 - [x] Finish, repeat, stop halfway, and continue after closing the app
